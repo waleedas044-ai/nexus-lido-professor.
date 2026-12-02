@@ -335,14 +335,14 @@ async function editImage(request, env, url) {
     form.set("width", String(width));
     form.set("height", String(height));
     const multipart = new Response(form);
-    const result = await env.AI.run("@cf/black-forest-labs/flux-2-klein-4b", {
+    const result = await env.AI.run("@cf/black-forest-labs/flux-2-klein-9b", {
       multipart: { body: multipart.body, contentType: multipart.headers.get("content-type") }
     });
     if (typeof result?.image !== "string" || !result.image) {
       console.error("FLUX.2 edit returned no image", { keys: result && typeof result === "object" ? Object.keys(result).slice(0, 10) : [] });
       return json({ error: "نموذج FLUX.2 لم يُرجع صورة. جرّب وصف تعديل أبسط." }, 502);
     }
-    return json({ image: result.image, mimeType: "image/jpeg", model: "@cf/black-forest-labs/flux-2-klein-4b" }, 200);
+    return json({ image: result.image, mimeType: "image/jpeg", model: "@cf/black-forest-labs/flux-2-klein-9b" }, 200);
   } catch (error) {
     const message = String(error?.message || error || "Unknown error").replace(/[\\r\\n\\t]+/g, " ").slice(0, 240);
     console.error("FLUX.2 image edit failed:", { message });
@@ -377,13 +377,13 @@ async function generateImage(request, env, url) {
       form.set("height", String(height));
       form.set("guidance", String(guidance));
       const multipart = new Response(form);
-      const result = await env.AI.run("@cf/black-forest-labs/flux-2-klein-4b", {
+      const result = await env.AI.run("@cf/black-forest-labs/flux-2-klein-9b", {
         multipart: { body: multipart.body, contentType: multipart.headers.get("content-type") }
       });
       if (typeof result?.image === "string" && result.image) images.push({ image: result.image, mimeType: "image/jpeg" });
     }
     if (!images.length) return json({ error: "Cloudflare FLUX.2 لم يُرجع صورة." }, 502);
-    return json({ images, image: images[0].image, mimeType: "image/jpeg", model: "@cf/black-forest-labs/flux-2-klein-4b" }, 200);
+    return json({ images, image: images[0].image, mimeType: "image/jpeg", model: "@cf/black-forest-labs/flux-2-klein-9b" }, 200);
   } catch (error) {
     const message = String(error?.message || error || "Unknown error").replace(/[\\r\\n\\t]+/g, " ").slice(0, 260);
     console.error("FLUX.2 image generation failed:", { message });
