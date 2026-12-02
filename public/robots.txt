@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://nexus-lido-professor.waleedas044.workers.dev/sitemap.xml
