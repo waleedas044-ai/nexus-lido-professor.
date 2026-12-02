@@ -49,61 +49,119 @@ export default {
         "User's goal: " + goal
       ].join("\n");
 
-      try {
-        const model = env.GEMINI_MODEL || "gemini-3.8-flash";
-        const upstream = await fetch(
-          "https://generativelanguage.googleapis.com/v1beta/models/" +
-            encodeURIComponent(model) +
-            ":generateContent",
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "x-goog-api-key": env.GEMINI_API_KEY
-            },
-            body: JSON.stringify({
-              contents: [{ role: "user", parts: [{ text: prompt }] }],
-              generationConfig: {
-                temperature: 0.65,
-                maxOutputTokens: 900
-              }
-            })
-          }
-        );
+      const primaryModel = env.GEMINI_MODEL || "gemini-3.8-flash";
+      const fallbackModel = env.GEMINI_FALLBACK_MODEL || "gemini-3.5-flash-lite";
+      const models = [...new Set([primaryModel, fallbackModel])];
+      let lastFailure = null;
 
-        const data = await upstream.json().catch(() => ({}));
-        if (!upstream.ok) {
-          // Keep diagnostics in Cloudflare logs only; never log the API key.
-          console.error(
-            "Gemini API error:",
-            upstream.status,
-            typeof data?.error?.message === "string" ? data.error.message.slice(0, 500) : "No error message"
+      for (let index = 0; index < models.length; index++) {
+        const model = models[index];
+
+        try {
+          const upstream = await fetch(
+            "https://generativelanguage.googleapis.com/v1beta/models/" +
+              encodeURIComponent(model) +
+              ":generateContent",
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "x-goog-api-key": env.GEMINI_API_KEY
+              },
+              body: JSON.stringify({
+                contents: [{ role: "user", parts: [{ text: prompt }] }],
+                generationConfig: {
+                  temperature: 0.65,
+                  maxOutputTokens: 900
+                }
+              })
+            }
           );
 
-          const message = upstream.status === 429
-            ? "Gemini usage limit reached. Check your Google AI Studio quota and try again later."
-            : upstream.status === 401 || upstream.status === 403
-              ? "Gemini rejected the API key or its access. Check the key and project in Google AI Studio."
-              : "Gemini could not answer. Check the Cloudflare logs for the Google API error.";
-          return json({ error: message }, 502);
-        }
+          const data = await upstream.json().catch(() => ({}));
 
-        const answer = data?.candidates
-          ?.flatMap(candidate => Array.isArray(candidate?.content?.parts) ? candidate.content.parts : [])
-          ?.filter(part => typeof part.text === "string")
-          ?.map(part => part.text)
-          .join("\n")
-          .trim();
+          if (!upstream.ok) {
+            const providerMessage = typeof data?.error?.message === "string"
+              ? data.error.message.slice(0, 400)
+              : "No provider error message";
+            console.error("Gemini API error:", {
+              model,
+              status: upstream.status,
+              code: data?.error?.status || "UNKNOWN",
+              message: providerMessage
+            });
 
-        if (!answer) {
-          console.error("Gemini returned no text. Finish reason:", data?.candidates?.[0]?.finishReason || "unknown");
-          return json({ error: "Gemini returned an empty answer. Please try again." }, 502);
+            lastFailure = {
+              status: upstream.status,
+              model,
+              code: data?.error?.status || "UNKNOWN",
+              message: providerMessage
+            };
+
+            // Google may temporarily overload a model. Try the configured
+            // fallback model only for capacity/service-unavailable responses.
+            if (upstream.status === 503 && index < models.length - 1) {
+              continue;
+            }
+
+            const publicMessage = upstream.status === 429
+              ? "Gemini usage limit reached. Check your Google AI Studio quota and try again later."
+              : upstream.status === 401 || upstream.status === 403
+                ? "Gemini rejected the API key or its access. Check the key and project in Google AI Studio."
+                : upstream.status === 503
+                  ? "Gemini is temporarily busy. Please try again shortly."
+                  : "Gemini request failed. Check the provider status below.";
+
+            return json({
+              error: publicMessage,
+              providerStatus: upstream.status,
+              providerCode: data?.error?.status || null,
+              model
+            }, upstream.status === 429 ? 429 : 502);
+          }
+
+          const answer = data?.candidates
+            ?.flatMap(candidate => Array.isArray(candidate?.content?.parts) ? candidate.content.parts : [])
+            ?.filter(part => typeof part.text === "string")
+            ?.map(part => part.text)
+            .join("\n")
+            .trim();
+
+          if (!answer) {
+            console.error("Gemini returned no text:", {
+              model,
+              finishReason: data?.candidates?.[0]?.finishReason || "unknown"
+            });
+            return json({
+              error: "Gemini returned an empty answer. Please try again.",
+              model,
+              finishReason: data?.candidates?.[0]?.finishReason || "unknown"
+            }, 502);
+          }
+
+          return json({ answer, model }, 200);
+        } catch (error) {
+          console.error("Gemini request failed:", {
+            model,
+            name: error?.name || "Error"
+          });
+          lastFailure = {
+            status: 0,
+            model,
+            code: "NETWORK_ERROR",
+            message: "The request could not reach the Gemini API."
+          };
+
+          if (index < models.length - 1) continue;
         }
-        return json({ answer }, 200);
-      } catch (error) {
-        console.error("Gemini request failed:", error?.name || "Error");
-        return json({ error: "Could not reach Gemini. Please try again shortly." }, 502);
       }
+
+      return json({
+        error: "Gemini could not answer. Please try again shortly.",
+        providerStatus: lastFailure?.status || 0,
+        providerCode: lastFailure?.code || "UNKNOWN",
+        model: lastFailure?.model || primaryModel
+      }, 502);
     }
 
     return env.ASSETS.fetch(request);
