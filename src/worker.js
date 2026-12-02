@@ -272,8 +272,8 @@ async function editImage(request, env, url) {
 
   const gate = await chatGate(env);
   if (gate) return gate;
-  if (!env.AI || typeof env.AI.run !== "function") {
-    return json({ error: "خدمة توليد الصور في Cloudflare AI غير مفعّلة. راجع ربط AI في إعدادات Worker." }, 503);
+  if (!env.FAL_KEY) {
+    return json({ error: "مفتاح fal.ai غير مضاف. أضف FAL_KEY في Cloudflare Secrets ثم أعد النشر." }, 503);
   }
 
   let body;
@@ -295,54 +295,63 @@ async function editImage(request, env, url) {
 
   const editPrompt = [
     "Edit the supplied source image directly. Return a finished edited image, not text, instructions, or a description.",
-    "Treat the input image as the source and preserve the subject's identity and recognizable facial features unless the user specifically asks to change them.",
+    "Preserve the subject's identity, recognizable facial features, pose, and all unrequested details. Change only what the user asks.",
     "Apply this edit faithfully and keep the image coherent and high quality:",
     prompt
   ].join("\n");
 
   try {
-    const imageBytes = Uint8Array.from(atob(data), character => character.charCodeAt(0));
-    const form = new FormData();
-    form.append("prompt", editPrompt);
-    form.append("input_image_0", new Blob([imageBytes], { type: mimeType }), "source-image");
-    form.append("width", "1024");
-    form.append("height", "1024");
-    form.append("guidance", "4");
-
-    // Workers AI FLUX.2 Klein expects multipart form data for prompt + reference image.
-    // Passing a Request body preserves the generated multipart boundary.
-    const multipartRequest = new Request("https://multipart.invalid", { method: "POST", body: form });
-    const model = env.CLOUDFLARE_IMAGE_MODEL || "@cf/black-forest-labs/flux-2-klein-4b";
-    const result = await env.AI.run(model, {
-      multipart: {
-        body: multipartRequest.body,
-        contentType: multipartRequest.headers.get("content-type")
-      }
+    const inputImage = "data:" + mimeType + ";base64," + data;
+    const upstream = await fetch("https://fal.run/google/nano-banana-2.1/edit", {
+      method: "POST",
+      headers: {
+        "Authorization": "Key " + env.FAL_KEY,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        prompt: editPrompt,
+        image_urls: [inputImage],
+        resolution: "1K",
+        output_format: "png",
+        num_images: 1,
+        aspect_ratio: "auto"
+      })
     });
 
-    let imageBase64 = "";
-    if (typeof result?.image === "string") {
-      imageBase64 = result.image;
-    } else if (result?.image instanceof ArrayBuffer) {
-      imageBase64 = bytesToBase64(new Uint8Array(result.image));
-    } else if (ArrayBuffer.isView(result?.image)) {
-      imageBase64 = bytesToBase64(new Uint8Array(result.image.buffer, result.image.byteOffset, result.image.byteLength));
-    } else if (result?.image?.data && typeof result.image.data === "string") {
-      imageBase64 = result.image.data;
+    const result = await upstream.json().catch(() => ({}));
+    if (!upstream.ok) {
+      const detail = typeof result?.detail === "string" ? result.detail : "";
+      console.error("fal image edit error:", { status: upstream.status, detail: detail.slice(0, 250) });
+      if (upstream.status === 401 || upstream.status === 403) {
+        return json({ error: "fal.ai رفض المفتاح. تأكد من صحة FAL_KEY وصلاحية API." }, 502);
+      }
+      if (upstream.status === 429) {
+        return json({ error: "طلبات fal.ai كثيرة أو الرصيد غير كافٍ. راجع رصيدك وحاول لاحقًا." }, 429);
+      }
+      return json({ error: "fal.ai لم يتمكن من تعديل الصورة الآن. جرّب مرة أخرى بعد قليل." }, 502);
     }
 
-    if (!imageBase64) {
-      console.error("Cloudflare image model returned no image data", { model });
-      return json({ error: "موديل الصور رجّع استجابة من غير صورة. جرّب وصف تعديل أبسط أو أعد المحاولة." }, 502);
+    const outputUrl = result?.images?.[0]?.url;
+    if (typeof outputUrl !== "string" || !outputUrl.startsWith("https://")) {
+      console.error("fal image edit returned no image URL");
+      return json({ error: "fal.ai رجّع استجابة بدون صورة." }, 502);
     }
-    return json({ image: imageBase64, mimeType: "image/png", model }, 200);
+
+    const imageResponse = await fetch(outputUrl);
+    if (!imageResponse.ok) return json({ error: "تم إنشاء الصورة لكن تعذّر استلامها. حاول مرة أخرى." }, 502);
+    const outputBytes = new Uint8Array(await imageResponse.arrayBuffer());
+    if (!outputBytes.length || outputBytes.length > 8 * 1024 * 1024) {
+      return json({ error: "الصورة الناتجة كبيرة جدًا لإرسالها إلى الموقع." }, 502);
+    }
+
+    return json({
+      image: bytesToBase64(outputBytes),
+      mimeType: imageResponse.headers.get("content-type")?.split(";")[0] || "image/png",
+      model: "google/nano-banana-2.1/edit"
+    }, 200);
   } catch (error) {
-    const message = String(error?.message || "");
-    console.error("Cloudflare image edit failed:", { model: env.CLOUDFLARE_IMAGE_MODEL || "@cf/black-forest-labs/flux-2-klein-4b", error: message.slice(0, 300) });
-    if (/quota|limit|billing|payment|neurons/i.test(message)) {
-      return json({ error: "حصة Cloudflare Workers AI انتهت أو تحتاج تفعيل الفوترة. جرّب بعد تجدد الحصة." }, 429);
-    }
-    return json({ error: "تعذّر تعديل الصورة عبر Cloudflare AI. تأكد من تفعيل Workers AI في حساب Cloudflare ثم جرّب مرة أخرى." }, 502);
+    console.error("fal image edit failed:", { name: error?.name || "Error" });
+    return json({ error: "تعذّر الاتصال بخدمة fal.ai. حاول مرة أخرى." }, 502);
   }
 }
 
