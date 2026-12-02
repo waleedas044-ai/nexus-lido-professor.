@@ -47,15 +47,17 @@ export default {
       ].join("\n");
 
       try {
-        const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent", {
+        const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
             "x-goog-api-key": env.GEMINI_API_KEY
           },
           body: JSON.stringify({
-            contents: [{ role: "user", parts: [{ text: prompt }] }],
-            generationConfig: { temperature: 0.65, maxOutputTokens: 900 }
+            model: "gemini-3.8-flash",
+            input: prompt,
+            temperature: 0.65,
+            max_output_tokens: 900
           })
         });
 
@@ -65,9 +67,12 @@ export default {
           return json({ error: "Gemini could not answer right now. Check the API key, model access, and quota in Cloudflare/Google AI Studio." }, 502, request);
         }
 
-        const answer = data?.candidates?.[0]?.content?.parts
-          ?.map(part => typeof part.text === "string" ? part.text : "")
-          .join("")
+        const answer = data?.steps
+          ?.filter(step => step.type === "model_output")
+          ?.flatMap(step => Array.isArray(step.content) ? step.content : [])
+          ?.filter(part => part.type === "text" && typeof part.text === "string")
+          ?.map(part => part.text)
+          .join("\\n")
           .trim();
 
         if (!answer) return json({ error: "Gemini returned an empty answer. Please try again." }, 502, request);
