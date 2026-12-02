@@ -4,9 +4,22 @@
   "main": "src/worker.js",
   "compatibility_date": "2026-12-02",
   "workers_dev": true,
+  "vars": {
+    "APP_ENV": "production",
+    "GEMINI_MODEL": "gemini-3.8-flash"
+  },
+  "secrets": {
+    "required": ["GEMINI_API_KEY"]
+  },
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
     "run_worker_first": true
+  },
+  "previews": {
+    "vars": {
+      "APP_ENV": "preview",
+      "GEMINI_MODEL": "gemini-3.8-flash"
+    }
   }
 }
