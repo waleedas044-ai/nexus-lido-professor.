@@ -1,4 +1,4 @@
-export const API_BASE = (process.env.NEXT_PUBLIC_API_URL || "https://professor-lido-api.YOUR_SUBDOMAIN.workers.dev").replace(/\/$/, "");
+export const API_BASE = (process.env.NEXT_PUBLIC_API_URL || "https://professor-lido-api.waleedas044.workers.dev").replace(/\/$/, "");
 export type LidoUser = { id: string; email: string; display_name: string; role: string };
 export function getToken() { if (typeof window === "undefined") return null; return localStorage.getItem("lido.token"); }
 export function saveSession(token: string, user: LidoUser) { localStorage.setItem("lido.token", token); localStorage.setItem("lido.user", JSON.stringify(user)); }
