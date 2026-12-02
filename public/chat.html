@@ -34,6 +34,25 @@ localText.push('\n\nمحتوى الملف '+f.name+':\n'+(await f.text()).slice(
 }else throw new Error('النوع '+ext+' لسه مش مدعوم. حاليًا الصور وPDF والملفات النصية فقط.');
 }
 }catch(e){alert(e.message||'تعذر تجهيز الملف.');return}
+const wantsImageEdit=filePayload.length===1&&attached.length===1&&text&&/(عدّل|عدل|تعديل|غيّر|غير|شيل|احذف|ضيف|اضف|خلي|حوّل|حول|بدّل|بدل|edit|change|remove|add|replace|make it)/i.test(text);
+if(wantsImageEdit){
+const imageFile=filePayload[0],displayText=text+'\\n\\nطلب تعديل الصورة: '+attached[0];
+current.messages.push({role:'user',text:displayText});if(current.messages.length===1)current.title=text.slice(0,42)||'تعديل صورة';current.updated=Date.now();addMessage(displayText,'user');
+$('prompt').value='';$('prompt').style.height='';files=[];renderFiles();pendingFile=null;save();renderHistory();
+const wait=addMessage('جاري تعديل الصورة…','assistant');wait.classList.add('streaming');$('send').disabled=true;
+try{
+const res=await fetch('/api/image/edit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:text,image:{mimeType:imageFile.mimeType,data:imageFile.data}})});
+const result=await res.json().catch(()=>({}));
+if(!res.ok)throw new Error(result.error||'تعذر تعديل الصورة.');
+if(!result.image||!result.mimeType)throw new Error('محرك الصور لم يرجع صورة قابلة للعرض.');
+wait.classList.remove('streaming');wait.querySelector('p').textContent='تم إنشاء الصورة المعدّلة:';
+const img=document.createElement('img');img.src='data:'+result.mimeType+';base64,'+result.image;img.alt='الصورة المعدّلة';img.style.cssText='display:block;max-width:100%;max-height:650px;border-radius:14px;margin-top:12px;border:1px solid #ffffff22';wait.querySelector('.message-body').append(img);
+const link=document.createElement('a');link.href=img.src;link.download='lido-edited-image.png';link.textContent='تحميل الصورة المعدّلة';link.style.cssText='display:inline-block;margin-top:10px;color:#ffc0c5;font-size:12px';wait.querySelector('.message-body').append(link);
+current.messages.push({role:'assistant',text:'تم إنشاء الصورة المعدّلة. الصورة تظهر في هذه الجلسة ويمكنك تحميلها من الرابط أعلاه.'});current.updated=Date.now();save();renderHistory();
+}catch(e){wait.classList.remove('streaming');wait.querySelector('p').textContent=e.message||'تعذر تعديل الصورة. تأكد من تفعيل نموذج الصور في Gemini.';current.messages.push({role:'assistant',text:wait.querySelector('p').textContent});save()}
+finally{$('send').disabled=false;$('prompt').focus()}
+return;
+}
 const fileContext=pendingFile?'\n\nمحتوى الملف '+pendingFile.name+':\n'+String(pendingFile.text||'').slice(0,5000):'';
 const userText=text+(attached.length?'\n\nالملفات المرفقة: '+attached.join('، '):'')+fileContext+localText.join('');
 pendingFile=null;current.messages.push({role:'user',text:userText});if(current.messages.length===1)current.title=text.slice(0,42)||'محادثة مع ملفات';current.updated=Date.now();addMessage(userText,'user');
