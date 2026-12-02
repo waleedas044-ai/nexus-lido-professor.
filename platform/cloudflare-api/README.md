@@ -7,7 +7,7 @@ This Worker is the backend used by the V3 browser client. The deployed legacy si
 - Cloudflare Workers runs the API.
 - D1 stores accounts, conversations, messages, projects, and rate-limit counters.
 - Gemini is called server-side. `GEMINI_API_KEY` is a Worker secret and is never returned to the browser.
-- Browser sessions use a signed, 12-hour `HttpOnly; Secure; SameSite=Lax` cookie. The frontend no longer sends bearer tokens from localStorage.
+- Browser sessions use a signed, 12-hour `HttpOnly; Secure; SameSite=None; Partitioned` cookie because the frontend and API use separate `workers.dev` sites. The frontend sends credentialed requests and no longer stores bearer tokens in localStorage. CHIPS cookie behavior still needs browser end-to-end verification.
 - CORS accepts only exact origins listed in `WEB_ORIGIN`; requests with a different Origin are rejected.
 
 ## Security controls in this branch
