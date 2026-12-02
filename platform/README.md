@@ -26,3 +26,7 @@ A separate development branch; the currently deployed Cloudflare website is unto
 
 ## Not production-ready yet
 The current `x-workspace-user` header is a local-development placeholder, not authentication. Do not expose this API publicly. Verified accounts, JWT/session authorization, admin RBAC, upload validation and private object storage, database migrations, rate limits, audit logs, backups, and isolated code execution are still required. Image editing/generation and document extraction workers are not implemented yet. UI presence does not mean those features work.
+
+
+## Cloudflare API connection status
+The login/register screen, authenticated API helper, chat page, and projects page are wired to the Cloudflare Worker API. The frontend currently expects `https://professor-lido-api.waleedas044.workers.dev`; change `platform/lib/api.ts` if your Worker hostname differs. The Worker still needs D1/R2 resource creation, its D1 database ID in `wrangler.jsonc`, the `GEMINI_API_KEY` and `JWT_SECRET` secrets, an exact `WEB_ORIGIN`, deployment, and live testing. Login tokens are currently stored in browser localStorage; this is a foundation, not a final hardened session design.
