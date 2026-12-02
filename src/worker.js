@@ -174,6 +174,8 @@ export default {
       }, 502);
     }
 
+    const disabledPage = await featureGate(url.pathname, env);
+    if (disabledPage) return disabledPage;
     return env.ASSETS.fetch(request);
   }
 };
@@ -281,14 +283,14 @@ function publicSettings(s) {
 }
 async function adminLogin(request, env) {
   if (request.method !== "POST") return json({ error: "Method not allowed." }, 405);
-  if (!env.ADMIN_TOKEN) return json({ error: "أضف ADMIN_TOKEN إلى Cloudflare Secrets أولًا." }, 503);
+  if (!env.ADMIN_TOKEN || String(env.ADMIN_TOKEN).length < 32) return json({ error: "أضف ADMIN_TOKEN كـ Cloudflare Secret بطول 32 حرفًا على الأقل." }, 503);
   let b; try { b = await request.json(); } catch { return json({ error: "بيانات غير صحيحة." }, 400); }
   if (!safeEqual(String(b.token || ""), String(env.ADMIN_TOKEN))) return json({ error: "رمز الإدارة غير صحيح." }, 401);
   if (!env.ADMIN_KV) return json({ error: "تم التحقق، لكن اربط KV namespace باسم ADMIN_KV لحفظ الإعدادات والإحصائيات." }, 503);
   return json({ ok: true });
 }
 async function adminApi(request, env, path) {
-  if (!env.ADMIN_TOKEN) return json({ error: "ADMIN_TOKEN is not configured." }, 503);
+  if (!env.ADMIN_TOKEN || String(env.ADMIN_TOKEN).length < 32) return json({ error: "ADMIN_TOKEN must be configured as a 32+ character Cloudflare secret." }, 503);
   const token = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
   if (!safeEqual(token, String(env.ADMIN_TOKEN))) return json({ error: "Unauthorized." }, 401);
   if (!env.ADMIN_KV) return json({ error: "Cloudflare KV binding ADMIN_KV is required." }, 503);
@@ -314,4 +316,12 @@ function safeEqual(a, b) {
   let diff = a.length ^ b.length, len = Math.max(a.length, b.length);
   for (let i = 0; i < len; i++) diff |= (a.charCodeAt(i % (a.length || 1)) || 0) ^ (b.charCodeAt(i % (b.length || 1)) || 0);
   return diff === 0;
+}
+
+async function featureGate(path, env) {
+  const feature = path === "/chat.html" ? "featureChat" : path === "/studio.html" ? "featureStudio" : path === "/files.html" ? "featureFiles" : path === "/code.html" ? "featureCode" : null;
+  if (!feature) return null;
+  const settings = await readSettings(env);
+  if (settings[feature] === false) return new Response("This service is temporarily disabled by the site administrator.", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
+  return null;
 }
