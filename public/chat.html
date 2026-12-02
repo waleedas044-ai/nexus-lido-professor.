@@ -22,7 +22,7 @@ pendingFile=null;current.messages.push({role:'user',text:userText});if(current.m
 $('prompt').value='';$('prompt').style.height='';files=[];renderFiles();save();renderHistory();
 const wait=addMessage('جاري تجهيز الرد…','assistant');wait.classList.add('streaming');$('send').disabled=true;
 try{
-const context=current.messages.slice(-8).map(m=>(m.role==='user'?'المستخدم: ':'PROFESSOR LIDO: ')+String(m.text||'').slice(-2400)).join('\n');
+const context=current.messages.slice(-6).map(m=>(m.role==='user'?'المستخدم: ':'PROFESSOR LIDO: ')+String(m.text||'').slice(-1400)).join('\n');
 const res=await fetch('/api/chat/stream',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({goal:context,language:'ar'})});
 if(!res.ok){const err=await res.json().catch(()=>({}));throw new Error((err.error||'تعذر إكمال الطلب')+(err.providerStatus?' ('+err.providerStatus+')':''))}
 let answer='',paintQueued=false,streamError='';
