@@ -3,43 +3,46 @@ export default {
     const url = new URL(request.url);
 
     if (url.pathname === "/api/intent") {
+      const origin = request.headers.get("Origin");
+      if (origin && origin !== url.origin) {
+        return json({ error: "Origin not allowed." }, 403);
+      }
+
       if (request.method === "OPTIONS") {
         return new Response(null, {
           status: 204,
-          headers: corsHeaders(request),
+          headers: corsHeaders(url.origin)
         });
       }
 
       if (request.method !== "POST") {
-        return json({ error: "Method not allowed." }, 405, request);
-      }
-
-      const origin = request.headers.get("Origin");
-      if (origin && origin !== url.origin) {
-        return json({ error: "Origin not allowed." }, 403, request);
+        return json({ error: "Method not allowed." }, 405);
       }
 
       if (!env.GEMINI_API_KEY) {
-        return json({ error: "Gemini is not configured yet. Add GEMINI_API_KEY as a Cloudflare secret." }, 503, request);
+        return json({ error: "Gemini is not configured. Add GEMINI_API_KEY as a Cloudflare Secret." }, 503);
       }
 
       let body;
       try {
         body = await request.json();
       } catch {
-        return json({ error: "Please send valid JSON." }, 400, request);
+        return json({ error: "Please send valid JSON." }, 400);
       }
 
       const goal = typeof body?.goal === "string" ? body.goal.trim() : "";
       const language = body?.language === "en" ? "English" : "Arabic (Egyptian Arabic)";
-      if (!goal) return json({ error: "Write your goal first." }, 400, request);
-      if (goal.length > 1800) return json({ error: "Your goal is too long. Keep it under 1800 characters." }, 413, request);
+
+      if (!goal) return json({ error: "Write your goal first." }, 400);
+      if (goal.length > 1800) {
+        return json({ error: "Your goal is too long. Keep it under 1800 characters." }, 413);
+      }
 
       const prompt = [
         "You are NEXORA, a helpful goal-planning assistant.",
         "Respond in " + language + ".",
         "Help the user turn their stated goal into a realistic, safe, practical plan.",
-        "Return concise, useful plain text with: a one-sentence understanding of the goal, 3 numbered actionable steps, and one small first action they can do today.",
+        "Return concise plain text with: a one-sentence understanding of the goal, 3 numbered actionable steps, and one small first action they can do today.",
         "Ask at most one clarifying question only if the goal is too unclear to plan.",
         "Do not claim to have completed actions or accessed external accounts.",
         "Respect safety, privacy, age-appropriate guidance, and avoid requesting secrets or sensitive personal data.",
@@ -47,24 +50,29 @@ export default {
       ].join("\n");
 
       try {
+        const model = env.GEMINI_MODEL || "gemini-3.8-flash";
         const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            "x-goog-api-key": env.GEMINI_API_KEY
+            "x-goog-api-key": env.GEMINI_API_KEY,
+            "Api-Revision": "2026-05-20"
           },
           body: JSON.stringify({
-            model: "gemini-3.8-flash",
+            model,
             input: prompt,
-            temperature: 0.65,
-            max_output_tokens: 900
+            store: false,
+            generation_config: {
+              temperature: 0.65,
+              max_output_tokens: 900
+            }
           })
         });
 
         const data = await upstream.json().catch(() => ({}));
         if (!upstream.ok) {
           console.error("Gemini API error status:", upstream.status);
-          return json({ error: "Gemini could not answer right now. Check the API key, model access, and quota in Cloudflare/Google AI Studio." }, 502, request);
+          return json({ error: "Gemini could not answer. Check the secret, model access, and API quota in Cloudflare and Google AI Studio." }, 502);
         }
 
         const answer = data?.steps
@@ -75,11 +83,11 @@ export default {
           .join("\n")
           .trim();
 
-        if (!answer) return json({ error: "Gemini returned an empty answer. Please try again." }, 502, request);
-        return json({ answer }, 200, request);
+        if (!answer) return json({ error: "Gemini returned an empty answer. Please try again." }, 502);
+        return json({ answer }, 200);
       } catch (error) {
         console.error("Gemini request failed:", error?.name || "Error");
-        return json({ error: "Could not reach Gemini. Please try again shortly." }, 502, request);
+        return json({ error: "Could not reach Gemini. Please try again shortly." }, 502);
       }
     }
 
@@ -87,24 +95,21 @@ export default {
   }
 };
 
-function corsHeaders(request) {
-  const origin = request.headers.get("Origin");
-  const headers = {
+function corsHeaders(origin) {
+  return {
+    "Access-Control-Allow-Origin": origin,
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type",
     "Vary": "Origin"
   };
-  if (origin) headers["Access-Control-Allow-Origin"] = origin;
-  return headers;
 }
 
-function json(payload, status, request) {
+function json(payload, status) {
   return new Response(JSON.stringify(payload), {
     status,
     headers: {
       "Content-Type": "application/json; charset=utf-8",
-      "Cache-Control": "no-store",
-      ...corsHeaders(request)
+      "Cache-Control": "no-store"
     }
   });
 }
