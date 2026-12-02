@@ -20,7 +20,11 @@ button:hover{border-color:#d6ad6788!important}
 .links .enter,.btn.primary,.primary,.send{background:linear-gradient(135deg,#8e151e,#c12b2e 58%,#7e1119)!important;color:#fff4df!important;border:1px solid #d6ad6777!important;box-shadow:0 8px 28px #7e111944}
 .center h1 span{background:linear-gradient(90deg,#fff1d0,#d9ad62 55%,#a41b25)!important;background-clip:text!important;color:transparent!important}
 .pill{border-color:#d6ad6755!important;background:#1c1512a8!important;color:#e8d8bd!important}
-.dot{background:#d6ad67!important;box-shadow:0 0 12px #d6ad67!important}
+.dot{background:#d6ad67!important;box-shadow:0 0 12px #d6ad67!important;animation:goldPulse 2.6s ease-in-out infinite}
+@keyframes goldPulse{0%,100%{opacity:1;box-shadow:0 0 8px #d6ad67}50%{opacity:.65;box-shadow:0 0 18px #d6ad67}}
+@keyframes norseDrift{from{transform:translate3d(-1%,0,0) scale(1)}to{transform:translate3d(1%,1%,0) scale(1.035)}}
+.hero:before{animation:norseDrift 24s ease-in-out infinite alternate;transform-origin:center}
+@media(max-width:760px){.hero:before{animation:none}}
 .glass{border-color:#d6ad674d!important;background:#181311aa!important;color:#f4e5c8!important}
 .section{background:radial-gradient(ellipse at 50% 0%,#9b63221c,transparent 52%),#09090b!important}
 .heading small{color:#d6ad67!important}
