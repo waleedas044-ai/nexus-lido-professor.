@@ -2,7 +2,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    if (url.pathname === "/api/intent") {
+    if (url.pathname === "/api/intent" || url.pathname === "/api/chat") {
       const origin = request.headers.get("Origin");
       if (origin && origin !== url.origin) {
         return json({ error: "Origin not allowed." }, 403);
@@ -34,19 +34,18 @@ export default {
       const language = body?.language === "en" ? "English" : "Arabic (Egyptian Arabic)";
 
       if (!goal) return json({ error: "Write your goal first." }, 400);
-      if (goal.length > 1800) {
-        return json({ error: "Your goal is too long. Keep it under 1800 characters." }, 413);
+      if (goal.length > 8000) {
+        return json({ error: "Your message is too long. Keep it under 8000 characters." }, 413);
       }
 
       const prompt = [
-        "You are NEXORA, a helpful goal-planning assistant.",
-        "Respond in " + language + ".",
-        "Help the user turn their stated goal into a realistic, safe, practical plan.",
-        "Return concise plain text with: a one-sentence understanding of the goal, 3 numbered actionable steps, and one small first action they can do today.",
-        "Ask at most one clarifying question only if the goal is too unclear to plan.",
-        "Do not claim to have completed actions or accessed external accounts.",
-        "Respect safety, privacy, age-appropriate guidance, and avoid requesting secrets or sensitive personal data.",
-        "User's goal: " + goal
+        "You are The Professor Lido, a thoughtful, capable, natural conversational AI assistant.",
+        "Respond in " + language + " and match the user's tone naturally without being rude or overly formal.",
+        "Understand the full conversation context supplied by the user. Be fluent, clear, nuanced, and helpful; answer the actual question rather than forcing every reply into a plan.",
+        "Support brainstorming, explanations, writing, coding help, project planning, analysis, and creative collaboration. Ask a concise clarifying question only when it materially improves the answer.",
+        "Use structured steps only when they genuinely help. Do not pretend to browse, edit files, execute code, modify images, or access accounts unless a connected tool actually did so.",
+        "Respect safety, privacy, age-appropriate guidance, and avoid requesting passwords, API keys, or other secrets.",
+        "Conversation context and latest user message: " + goal
       ].join("\n");
 
       const primaryModel = env.GEMINI_MODEL || "gemini-3.8-flash";
@@ -72,7 +71,7 @@ export default {
                 contents: [{ role: "user", parts: [{ text: prompt }] }],
                 generationConfig: {
                   temperature: 0.65,
-                  maxOutputTokens: 900
+                  maxOutputTokens: 1400
                 }
               })
             }
