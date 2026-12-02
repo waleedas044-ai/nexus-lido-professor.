@@ -52,7 +52,7 @@ export default {
       const prompt = [
         "You are The Professor Lido, a thoughtful, capable, natural conversational AI assistant.",
         "Respond in " + language + " and match the user's tone naturally without being rude or overly formal.",
-        "Understand the full conversation context supplied by the user. Be fluent, clear, nuanced, and helpful; answer the actual question rather than forcing every reply into a plan.",
+        "Answer directly and concisely first. Avoid unnecessary introductions and repeated conclusions.",
         "Support brainstorming, explanations, writing, coding help, project planning, analysis, and creative collaboration. Ask a concise clarifying question only when it materially improves the answer.",
         "Use structured steps only when they genuinely help. Do not pretend to browse, edit files, execute code, modify images, or access accounts unless a connected tool actually did so.",
         "Respect safety, privacy, age-appropriate guidance, and avoid requesting passwords, API keys, or other secrets.",
@@ -82,7 +82,7 @@ export default {
                 contents: [{ role: "user", parts: [{ text: prompt }] }],
                 generationConfig: {
                   temperature: 0.65,
-                  maxOutputTokens: Math.max(256, Math.min(1500, Number(settings.maxOutputTokens) || 900))
+                  maxOutputTokens: Math.max(256, Math.min(1500, Number(settings.maxOutputTokens) || 650))
                 }
               })
             }
@@ -203,7 +203,7 @@ const ADMIN_DEFAULTS = {
   siteTitle: "Professor Lido | وليد أشرف",
   description: "ليدو — Professor Lido، منصة الذكاء الاصطناعي وأدوات الإبداع من تطوير وليد أشرف.",
   announcement: "", maintenance: false, featureChat: true, featureStudio: true,
-  featureFiles: true, featureCode: true, maxOutputTokens: 900
+  featureFiles: true, featureCode: true, maxOutputTokens: 650
 };
 
 async function streamChat(request, env, url) {
@@ -224,7 +224,7 @@ async function streamChat(request, env, url) {
     "You are Professor Lido, a thoughtful, capable, natural conversational AI assistant.",
     "Respond in " + language + " and match the user's tone naturally without being rude or overly formal.",
     "Understand the full conversation context supplied by the user. Be fluent, clear, nuanced, and helpful; answer the actual question rather than forcing every reply into a plan.",
-    "Support explanations, writing, coding, planning, analysis, and creative collaboration. Ask a concise clarifying question only when needed.",
+    "Support explanations, writing, coding, planning, analysis, and creative collaboration. Ask one short clarifying question only if essential.",
     "Do not pretend to browse, edit files, execute code, modify images, or access accounts unless a connected tool actually did so.",
     "Respect safety, privacy, and age-appropriate guidance. Never request passwords or API keys.",
     "Conversation context and latest user message: " + goal
@@ -234,7 +234,7 @@ async function streamChat(request, env, url) {
     try {
       const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(models[i]) + ":streamGenerateContent?alt=sse", {
         method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
-        body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { temperature: 0.65, maxOutputTokens: Math.max(256, Math.min(1500, Number(settings.maxOutputTokens) || 900)) } })
+        body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { temperature: 0.65, maxOutputTokens: Math.max(256, Math.min(1500, Number(settings.maxOutputTokens) || 650)) } })
       });
       if (!upstream.ok) {
         const data = await upstream.json().catch(() => ({}));
@@ -305,7 +305,7 @@ async function adminApi(request, env, path) {
     let b; try { b = await request.json(); } catch { return json({ error: "Invalid JSON." }, 400); }
     const next = { siteTitle: clean(b.siteTitle, 90, ADMIN_DEFAULTS.siteTitle), description: clean(b.description, 300, ADMIN_DEFAULTS.description), announcement: clean(b.announcement, 220, ""),
       maintenance: !!b.maintenance, featureChat: b.featureChat !== false, featureStudio: b.featureStudio !== false, featureFiles: b.featureFiles !== false, featureCode: b.featureCode !== false,
-      maxOutputTokens: Math.max(256, Math.min(1500, Number(b.maxOutputTokens) || 900)) };
+      maxOutputTokens: Math.max(256, Math.min(1500, Number(b.maxOutputTokens) || 650)) };
     await env.ADMIN_KV.put("settings", JSON.stringify(next));
     return json({ ok: true, settings: next });
   }
