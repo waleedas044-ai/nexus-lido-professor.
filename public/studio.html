@@ -120,8 +120,16 @@
   busy=true;$('generate').disabled=true;$('generate').textContent='جاري التنفيذ…';
   const {turn,status}=appendTurn(prompt);saveHistory(prompt);$('prompt').value='';
   try{
-   const size=dimensions(),body=mode==='edit'?{prompt,image:{data:selectedImage.data,mimeType:selectedImage.mimeType},...size}:{prompt,numImages:Number($('count').value),...size,guidance:Number($('guidance').value)};
+   status.textContent='أراجع وصفك وأحوّله لتعليمات أوضح، ثم أبدأ إنشاء الصورة…';
+   let finalPrompt=prompt;
+   try{
+    const improved=await fetch('/api/image/enhance',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt,mode})});
+    const improvedData=await improved.json().catch(()=>({}));
+    if(improved.ok&&typeof improvedData.prompt==='string'&&improvedData.prompt.trim())finalPrompt=improvedData.prompt.trim();
+   }catch(_){}
+   const size=dimensions(),body=mode==='edit'?{prompt:finalPrompt,image:{data:selectedImage.data,mimeType:selectedImage.mimeType},...size}:{prompt:finalPrompt,numImages:Number($('count').value),...size,guidance:Number($('guidance').value)};
    const endpoint=mode==='edit'?'/api/image/edit':'/api/image/generate';
+   status.textContent='تم تجهيز الوصف بدقة. جاري تنفيذ الصورة…';
    const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
    const data=await response.json().catch(()=>({}));
    if(!response.ok)throw new Error(data.error||'فشل تنفيذ الصورة ('+response.status+').');
