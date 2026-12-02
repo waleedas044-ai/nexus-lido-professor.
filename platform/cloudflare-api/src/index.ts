@@ -157,7 +157,7 @@ async function handle(request: Request, env: Env): Promise<Response> {
     if (!result.meta.changes) return fail("المحادثة غير موجودة.",404);
     return json({ success:true });
   }
-  const projectMatch = path.match(/^\\/api\\/projects\\/([0-9a-f-]+)$/i);
+  const projectMatch = path.match(/^\/api\/projects\/([0-9a-f-]+)$/i);
   if (projectMatch && request.method === "PATCH") {
     const id = projectMatch[1];
     const body = await request.json().catch(()=>null) as {name?:string;description?:string} | null;
