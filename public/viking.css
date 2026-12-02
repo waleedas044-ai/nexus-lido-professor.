@@ -1,7 +1,7 @@
 /* NEXUS LIDO — Fantasy Viking design system */
 @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Marcellus&display=swap');
 :root{color-scheme:dark;--bg:#09090b;--side:#101014;--panel:#171519;--line:#c79b552e;--text:#f6f0e5;--muted:#b7aa98;--accent:#bd2027;--accent2:#e0b568;--gold:#d6ad67}
-*{box-sizing:border-box}
+*{box-sizing:border-box}[hidden]{display:none!important}
 html{scroll-behavior:smooth}
 body{background:radial-gradient(ellipse at 50% -15%,#633d1c55,transparent 52%),radial-gradient(ellipse at 0% 40%,#5b101e2b,transparent 45%),#09090b!important;color:var(--text)!important;font-family:'Cairo',system-ui,Arial,sans-serif!important}
 a{color:#e8c786}
