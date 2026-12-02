@@ -25,7 +25,10 @@ export default {
         return json({ error: "Method not allowed." }, 405);
       }
 
-      const gate = await chatGate(env);\n      if (gate) return gate;\n\n      if (!env.GEMINI_API_KEY) {
+      const gate = await chatGate(env);
+      if (gate) return gate;
+
+      if (!env.GEMINI_API_KEY) {
         return json({ error: "Gemini is not configured. Add GEMINI_API_KEY as a Cloudflare Secret." }, 503);
       }
 
@@ -44,7 +47,9 @@ export default {
         return json({ error: "Your message is too long. Keep it under 8000 characters." }, 413);
       }
 
-      await countChat(env);\n      const prompt = [
+      await countChat(env);
+      const settings = await readSettings(env);
+      const prompt = [
         "You are The Professor Lido, a thoughtful, capable, natural conversational AI assistant.",
         "Respond in " + language + " and match the user's tone naturally without being rude or overly formal.",
         "Understand the full conversation context supplied by the user. Be fluent, clear, nuanced, and helpful; answer the actual question rather than forcing every reply into a plan.",
@@ -77,7 +82,7 @@ export default {
                 contents: [{ role: "user", parts: [{ text: prompt }] }],
                 generationConfig: {
                   temperature: 0.65,
-                  maxOutputTokens: 900
+                  maxOutputTokens: Math.max(256, Math.min(1500, Number(settings.maxOutputTokens) || 900))
                 }
               })
             }
@@ -226,7 +231,7 @@ async function streamChat(request, env, url) {
     try {
       const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(models[i]) + ":streamGenerateContent?alt=sse", {
         method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
-        body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { temperature: 0.65, maxOutputTokens: 900 } })
+        body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { temperature: 0.65, maxOutputTokens: Math.max(256, Math.min(1500, Number(settings.maxOutputTokens) || 900)) } })
       });
       if (!upstream.ok) {
         const data = await upstream.json().catch(() => ({}));
