@@ -4,6 +4,7 @@ export default {
 
     if (url.pathname === "/api/chat/stream") return streamChat(request, env, url);
     if (url.pathname === "/api/image/edit") return editImage(request, env, url);
+    if (url.pathname === "/api/image/enhance") return enhanceImagePrompt(request, env, url);
     if (url.pathname === "/api/image/generate") return generateImage(request, env, url);
     if (url.pathname === "/api/telemetry") return telemetry(request, env);
     if (url.pathname === "/api/site-config" && request.method === "GET") return json(publicSettings(await readSettings(env)), 200);
@@ -266,94 +267,87 @@ async function streamChat(request, env, url) {
   return json({ error: "Gemini could not start streaming. Try again shortly." }, 502);
 }
 
+async function enhanceImagePrompt(request, env, url) {
+  const origin = request.headers.get("Origin");
+  if (origin && origin !== url.origin) return json({ error: "Origin not allowed." }, 403);
+  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders(url.origin) });
+  if (request.method !== "POST") return json({ error: "Method not allowed." }, 405);
+  const gate = await studioGate(env);
+  if (gate) return gate;
+  if (!env.AI || typeof env.AI.run !== "function") return json({ error: "Workers AI غير مربوط." }, 503);
+  let body;
+  try { body = await request.json(); } catch { return json({ error: "بيانات الطلب غير صحيحة." }, 400); }
+  const prompt = typeof body?.prompt === "string" ? body.prompt.trim() : "";
+  const mode = body?.mode === "edit" ? "edit" : "generate";
+  if (prompt.length < 3) return json({ error: "اكتب وصفًا أوضح أولًا." }, 400);
+  if (prompt.length > 1800) return json({ error: "الوصف طويل جدًا." }, 413);
+  try {
+    const result = await env.AI.run("@cf/meta/llama-3.2-3b-instruct", {
+      messages: [
+        { role: "system", content: "You are a precision image-prompt editor. Convert the user's request into one concise, detailed English image prompt. Preserve the exact requested subjects, count, composition, colors, setting, style, camera angle, and constraints. Never invent people, animals, objects, text, logos, scenery, or background elements that the user did not request. For a simple request, keep the image simple. Do not add decorative extras. If editing a supplied image, explicitly preserve identity, face, pose, framing, lighting, and every unrequested detail; change only what the user explicitly asks to change. Return only the final image prompt, with no explanation, headings, or quotation marks." },
+        { role: "user", content: (mode === "edit" ? "This is an image-edit instruction: " : "This is a text-to-image request: ") + prompt }
+      ],
+      max_tokens: 220,
+      temperature: 0.15
+    });
+    const enhanced = String(result?.response || result?.output || "").trim();
+    if (!enhanced || enhanced.length < 8) return json({ error: "مساعد تحسين الوصف لم يُرجع نتيجة. جرّب مرة أخرى." }, 502);
+    return json({ prompt: enhanced.slice(0, 1800) }, 200);
+  } catch (error) {
+    const message = String(error?.message || error || "Unknown error").replace(/[\\r\\n\\t]+/g, " ").slice(0, 220);
+    console.error("Prompt enhancement failed:", { message });
+    return json({ error: "تعذّر تحسين الوصف الآن: " + message }, 502);
+  }
+}
+
 async function editImage(request, env, url) {
   const origin = request.headers.get("Origin");
   if (origin && origin !== url.origin) return json({ error: "Origin not allowed." }, 403);
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders(url.origin) });
   if (request.method !== "POST") return json({ error: "Method not allowed." }, 405);
-
   const gate = await studioGate(env);
   if (gate) return gate;
-  if (!env.FAL_KEY) {
-    return json({ error: "مفتاح fal.ai غير مضاف. أضف FAL_KEY في Cloudflare Secrets ثم أعد النشر." }, 503);
-  }
+  if (!env.AI || typeof env.AI.run !== "function") return json({ error: "Workers AI غير مربوط بالموقع." }, 503);
 
   let body;
-  try { body = await request.json(); }
-  catch { return json({ error: "Please send valid JSON." }, 400); }
-
+  try { body = await request.json(); } catch { return json({ error: "بيانات الطلب غير صحيحة." }, 400); }
   const prompt = typeof body?.prompt === "string" ? body.prompt.trim() : "";
   const image = body?.image;
   const mimeType = typeof image?.mimeType === "string" ? image.mimeType.toLowerCase() : "";
   const data = typeof image?.data === "string" ? image.data : "";
-  if (!prompt) return json({ error: "اكتب وصف التعديل المطلوب على الصورة." }, 400);
-  if (prompt.length > 3000) return json({ error: "وصف التعديل طويل جدًا." }, 413);
-  if (!["image/jpeg", "image/png", "image/webp"].includes(mimeType)) return json({ error: "اختار صورة JPG أو PNG أو WEBP للتعديل." }, 415);
+  const width = Number.isInteger(body?.width) ? Math.max(256, Math.min(1920, body.width)) : 1024;
+  const height = Number.isInteger(body?.height) ? Math.max(256, Math.min(1920, body.height)) : 1024;
+  if (prompt.length < 3) return json({ error: "اكتب التعديل المطلوب بوضوح." }, 400);
+  if (prompt.length > 1800) return json({ error: "وصف التعديل طويل جدًا." }, 413);
+  if (!["image/jpeg", "image/png", "image/webp"].includes(mimeType)) return json({ error: "اختار صورة JPG أو PNG أو WEBP." }, 415);
   if (!data || !/^[A-Za-z0-9+/]+={0,2}$/.test(data)) return json({ error: "بيانات الصورة غير صحيحة." }, 400);
-
   const bytesLength = Math.floor(data.length * 3 / 4) - (data.endsWith("==") ? 2 : data.endsWith("=") ? 1 : 0);
-  if (bytesLength > 5 * 1024 * 1024) return json({ error: "الصورة لازم تكون أقل من 5MB." }, 413);
-  if (bytesLength > 900 * 1024) return json({ error: "الصورة كبيرة على خدمة التعديل. صغّرها إلى أقل من 900KB وحاول مرة أخرى." }, 413);
-
-  const editPrompt = [
-    "Edit the supplied source image directly. Return a finished edited image, not text, instructions, or a description.",
-    "Preserve the subject's identity, recognizable facial features, pose, and all unrequested details. Change only what the user asks.",
-    "Apply this edit faithfully and keep the image coherent and high quality:",
-    prompt
-  ].join("\n");
+  if (bytesLength > 900 * 1024) return json({ error: "الصورة بعد التصغير لازم تكون أقل من 900KB." }, 413);
 
   try {
-    const inputImage = "data:" + mimeType + ";base64," + data;
-    const upstream = await fetch("https://fal.run/google/nano-banana-2.1/edit", {
-      method: "POST",
-      headers: {
-        "Authorization": "Key " + env.FAL_KEY,
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        prompt: editPrompt,
-        image_urls: [inputImage],
-        resolution: "1K",
-        output_format: "png",
-        num_images: 1,
-        aspect_ratio: "auto"
-      })
+    const binary = atob(data);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    const form = new FormData();
+    form.set("prompt", "Edit the provided image. Preserve the original subject identity, facial features, pose, framing, camera perspective, lighting, and all details not explicitly requested. Make only the requested changes. Do not add unrelated objects, people, animals, text, or background elements. User's exact edit request: " + prompt);
+    form.set("input_image_0", new Blob([bytes], { type: mimeType }), "source-image");
+    form.set("guidance", "4.5");
+    form.set("width", String(width));
+    form.set("height", String(height));
+    const multipart = new Response(form);
+    const result = await env.AI.run("@cf/black-forest-labs/flux-2-klein-4b", {
+      multipart: { body: multipart.body, contentType: multipart.headers.get("content-type") }
     });
-
-    const result = await upstream.json().catch(() => ({}));
-    if (!upstream.ok) {
-      const detail = typeof result?.detail === "string" ? result.detail : "";
-      console.error("fal image edit error:", { status: upstream.status, detail: detail.slice(0, 250) });
-      if (upstream.status === 401 || upstream.status === 403) {
-        return json({ error: "fal.ai رفض المفتاح. تأكد من صحة FAL_KEY وصلاحية API." }, 502);
-      }
-      if (upstream.status === 429) {
-        return json({ error: "طلبات fal.ai كثيرة أو الرصيد غير كافٍ. راجع رصيدك وحاول لاحقًا." }, 429);
-      }
-      return json({ error: "fal.ai لم يتمكن من تعديل الصورة الآن. جرّب مرة أخرى بعد قليل." }, 502);
+    if (typeof result?.image !== "string" || !result.image) {
+      console.error("FLUX.2 edit returned no image", { keys: result && typeof result === "object" ? Object.keys(result).slice(0, 10) : [] });
+      return json({ error: "نموذج FLUX.2 لم يُرجع صورة. جرّب وصف تعديل أبسط." }, 502);
     }
-
-    const outputUrl = result?.images?.[0]?.url;
-    if (typeof outputUrl !== "string" || !outputUrl.startsWith("https://")) {
-      console.error("fal image edit returned no image URL");
-      return json({ error: "fal.ai رجّع استجابة بدون صورة." }, 502);
-    }
-
-    const imageResponse = await fetch(outputUrl);
-    if (!imageResponse.ok) return json({ error: "تم إنشاء الصورة لكن تعذّر استلامها. حاول مرة أخرى." }, 502);
-    const outputBytes = new Uint8Array(await imageResponse.arrayBuffer());
-    if (!outputBytes.length || outputBytes.length > 8 * 1024 * 1024) {
-      return json({ error: "الصورة الناتجة كبيرة جدًا لإرسالها إلى الموقع." }, 502);
-    }
-
-    return json({
-      image: bytesToBase64(outputBytes),
-      mimeType: imageResponse.headers.get("content-type")?.split(";")[0] || "image/png",
-      model: "google/nano-banana-2.1/edit"
-    }, 200);
+    return json({ image: result.image, mimeType: "image/jpeg", model: "@cf/black-forest-labs/flux-2-klein-4b" }, 200);
   } catch (error) {
-    console.error("fal image edit failed:", { name: error?.name || "Error" });
-    return json({ error: "تعذّر الاتصال بخدمة fal.ai. حاول مرة أخرى." }, 502);
+    const message = String(error?.message || error || "Unknown error").replace(/[\\r\\n\\t]+/g, " ").slice(0, 240);
+    console.error("FLUX.2 image edit failed:", { message });
+    if (/quota|limit|neurons|billing|payment|exceeded/i.test(message)) return json({ error: "قد يكون حد الاستخدام المجاني انتهى: " + message }, 429);
+    return json({ error: "Cloudflare FLUX.2: " + message }, 502);
   }
 }
 
@@ -364,48 +358,37 @@ async function generateImage(request, env, url) {
   if (request.method !== "POST") return json({ error: "Method not allowed." }, 405);
   const gate = await studioGate(env);
   if (gate) return gate;
-  if (!env.AI || typeof env.AI.run !== "function") {
-    return json({ error: "Workers AI غير مربوط بالموقع بعد. تأكد من نشر ربط AI في إعدادات Cloudflare." }, 503);
-  }
-
+  if (!env.AI || typeof env.AI.run !== "function") return json({ error: "Workers AI غير مربوط بالموقع." }, 503);
   let body;
-  try { body = await request.json(); }
-  catch { return json({ error: "بيانات الطلب غير صحيحة." }, 400); }
-
+  try { body = await request.json(); } catch { return json({ error: "بيانات الطلب غير صحيحة." }, 400); }
   const prompt = typeof body?.prompt === "string" ? body.prompt.trim() : "";
-  const numImages = Number.isInteger(body?.numImages) ? Math.max(1, Math.min(4, body.numImages)) : 1;
-  if (prompt.length < 3) return json({ error: "اكتب وصفًا أوضح للصورة (3 أحرف على الأقل)." }, 400);
-  if (prompt.length > 2048) return json({ error: "وصف الصورة طويل جدًا؛ الحد الأقصى لهذا النموذج 2048 حرفًا." }, 413);
-
+  const numImages = Number.isInteger(body?.numImages) ? Math.max(1, Math.min(2, body.numImages)) : 1;
+  const width = Number.isInteger(body?.width) ? Math.max(256, Math.min(1920, body.width)) : 1024;
+  const height = Number.isInteger(body?.height) ? Math.max(256, Math.min(1920, body.height)) : 1024;
+  const guidance = Number.isFinite(body?.guidance) ? Math.max(1, Math.min(10, body.guidance)) : 4.5;
+  if (prompt.length < 3) return json({ error: "اكتب وصفًا أوضح للصورة." }, 400);
+  if (prompt.length > 1800) return json({ error: "الوصف طويل جدًا." }, 413);
   try {
     const images = [];
     for (let index = 0; index < numImages; index++) {
-      const result = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", {
-        prompt,
-        steps: 4
+      const form = new FormData();
+      form.set("prompt", "Create exactly the scene described. Strict subject fidelity: include only the objects, people, animals, and environment explicitly requested by the user. Do not invent extra subjects, people, animals, buildings, text, logos, or unrelated elements. Respect the requested composition and keep the background simple unless described. " + prompt);
+      form.set("width", String(width));
+      form.set("height", String(height));
+      form.set("guidance", String(guidance));
+      const multipart = new Response(form);
+      const result = await env.AI.run("@cf/black-forest-labs/flux-2-klein-4b", {
+        multipart: { body: multipart.body, contentType: multipart.headers.get("content-type") }
       });
-      if (typeof result?.image !== "string" || !result.image) {
-        const returnedKeys = result && typeof result === "object" ? Object.keys(result).slice(0, 12) : [];
-        console.error("Workers AI image generation returned no image", { index, returnedKeys });
-        continue;
-      }
-      images.push({ image: result.image, mimeType: "image/jpeg" });
+      if (typeof result?.image === "string" && result.image) images.push({ image: result.image, mimeType: "image/jpeg" });
     }
-
-    if (!images.length) return json({ error: "Cloudflare AI لم يُرجع صورة. حاول مرة أخرى." }, 502);
-    return json({
-      images,
-      image: images[0].image,
-      mimeType: images[0].mimeType,
-      model: "@cf/black-forest-labs/flux-1-schnell"
-    }, 200);
+    if (!images.length) return json({ error: "Cloudflare FLUX.2 لم يُرجع صورة." }, 502);
+    return json({ images, image: images[0].image, mimeType: "image/jpeg", model: "@cf/black-forest-labs/flux-2-klein-4b" }, 200);
   } catch (error) {
-    const message = String(error?.message || error || "Unknown Workers AI error").replace(/[\r\n\t]+/g, " ").slice(0, 260);
-    console.error("Workers AI image generation failed:", { name: error?.name || "Error", message });
-    if (/quota|limit|neurons|billing|payment|exceeded/i.test(message)) {
-      return json({ error: "قد يكون هناك حد استخدام أو قيد على Workers AI: " + message }, 429);
-    }
-    return json({ error: "Cloudflare Workers AI: " + message }, 502);
+    const message = String(error?.message || error || "Unknown error").replace(/[\\r\\n\\t]+/g, " ").slice(0, 260);
+    console.error("FLUX.2 image generation failed:", { message });
+    if (/quota|limit|neurons|billing|payment|exceeded/i.test(message)) return json({ error: "قد يكون حد الاستخدام المجاني انتهى: " + message }, 429);
+    return json({ error: "Cloudflare FLUX.2: " + message }, 502);
   }
 }
 
