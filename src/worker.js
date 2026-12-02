@@ -48,6 +48,8 @@ export default {
         return json({ error: "Your message is too long. Keep it under 8000 characters." }, 413);
       }
 
+      const quota = await enforceDailyQuota(env, request, "chat");
+      if (quota) return quota;
       await countChat(env);
       const settings = await readSettings(env);
       const prompt = [
@@ -233,7 +235,10 @@ async function streamChat(request, env, url) {
     if (bytes > 5 * 1024 * 1024 || totalBytes > 8 * 1024 * 1024) return json({ error: "Each file must be under 5 MB and all attachments together under 8 MB." }, 413);
     imageParts.push({ inlineData: { mimeType, data } });
   }
+  const quota = await enforceDailyQuota(env, request, "chat");
+  if (quota) return quota;
   await countChat(env);
+  const settings = await readSettings(env);  await countChat(env);
   const settings = await readSettings(env);
   const language = body.language === "en" ? "English" : "Arabic (Egyptian Arabic)";
   const prompt = [
@@ -293,7 +298,10 @@ async function editImage(request, env, url) {
   if (bytesLength > 5 * 1024 * 1024) return json({ error: "الصورة لازم تكون أقل من 5MB." }, 413);
   if (bytesLength > 900 * 1024) return json({ error: "الصورة كبيرة على خدمة التعديل. صغّرها إلى أقل من 900KB وحاول مرة أخرى." }, 413);
 
-  const editPrompt = [
+  const quota = await enforceDailyQuota(env, request, "image");
+  if (quota) return quota;
+
+  const editPrompt = [  const editPrompt = [
     "Edit the supplied source image directly. Return a finished edited image, not text, instructions, or a description.",
     "Preserve the subject's identity, recognizable facial features, pose, and all unrequested details. Change only what the user asks.",
     "Apply this edit faithfully and keep the image coherent and high quality:",
@@ -380,7 +388,66 @@ async function telemetry(request, env) {
   } catch {}
   return new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
 }
-async function countChat(env) {
+
+async function enforceDailyQuota(env, request, service) {
+  // Fail closed: never spend paid AI credits if persistent quota storage is missing.
+  if (!env.ADMIN_KV) {
+    return json({ error: "الحماية اليومية غير مفعّلة بعد. اربط KV باسم ADMIN_KV في إعدادات Cloudflare قبل استخدام الذكاء الاصطناعي." }, 503);
+  }
+
+  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ip));
+  const fingerprint = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("").slice(0, 32);
+  const day = new Date().toISOString().slice(0, 10);
+  const isImage = service === "image";
+  const perUserLimit = readPositiveLimit(isImage ? env.IMAGE_DAILY_LIMIT : env.CHAT_DAILY_LIMIT, isImage ? 2 : 30);
+  const globalLimit = readPositiveLimit(isImage ? env.IMAGE_GLOBAL_DAILY_LIMIT : env.CHAT_GLOBAL_DAILY_LIMIT, isImage ? 40 : 3000);
+  const userKey = "quota:" + service + ":" + day + ":" + fingerprint;
+  const globalKey = "quota:global:" + service + ":" + day;
+
+  try {
+    const [userCount, globalCount] = await Promise.all([
+      env.ADMIN_KV.get(userKey),
+      env.ADMIN_KV.get(globalKey)
+    ]);
+    const usedByUser = Number(userCount || 0);
+    const usedGlobally = Number(globalCount || 0);
+    if (usedByUser >= perUserLimit) {
+      return json({
+        error: isImage
+          ? "وصلت للحد المجاني اليومي لتعديل الصور (صورتان يوميًا لكل مستخدم). جرّب بعد تجدد الحصة."
+          : "وصلت للحد المجاني اليومي للمحادثات (30 رسالة يوميًا لكل مستخدم). جرّب غدًا.",
+        quota: { service, limit: perUserLimit, remaining: 0, resets: "00:00 UTC" }
+      }, 429);
+    }
+    if (usedGlobally >= globalLimit) {
+      return json({
+        error: "الحصة المجانية اليومية للموقع اكتملت مؤقتًا. ارجع بعد تجدد الحصة اليومية.",
+        quota: { service, globalLimit, exhausted: true, resets: "00:00 UTC" }
+      }, 429);
+    }
+
+    // KV is eventually consistent, so this is a practical abuse guard, not a strict
+    // financial spending cap. Cloudflare rate limiting / provider budget controls
+    // should be added for hard protection against simultaneous requests.
+    const ttl = 30 * 60 * 60;
+    await Promise.all([
+      env.ADMIN_KV.put(userKey, String(usedByUser + 1), { expirationTtl: ttl }),
+      env.ADMIN_KV.put(globalKey, String(usedGlobally + 1), { expirationTtl: ttl })
+    ]);
+    return null;
+  } catch (error) {
+    console.error("Daily quota storage error:", { service, name: error?.name || "Error" });
+    return json({ error: "تعذّر التحقق من الحصة المجانية الآن. لم يتم إرسال الطلب حتى لا نستهلك رصيد الموقع دون حماية." }, 503);
+  }
+}
+
+function readPositiveLimit(value, fallback) {
+  const number = Number(value);
+  return Number.isSafeInteger(number) && number > 0 ? Math.min(number, 1000000) : fallback;
+}
+
+async function countChat(env) {async function countChat(env) {
   if (!env.ADMIN_KV) return;
   const day = new Date().toISOString().slice(0, 10);
   try { await increment(env.ADMIN_KV, "chats:" + day); await increment(env.ADMIN_KV, "chats:total"); } catch {}
