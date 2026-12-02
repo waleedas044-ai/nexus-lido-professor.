@@ -15,6 +15,7 @@
 .main{min-width:0;display:flex;flex-direction:column;height:100dvh}.top{height:60px;flex:none;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 24px;background:#11111add}.top strong{font-size:13px}.top span{font-size:10px;color:var(--muted)}.mobile-menu{display:none;color:#eee;text-decoration:none;font-size:12px}
 .thread{width:min(900px,100%);margin:0 auto;flex:1;overflow:auto;padding:30px 25px 20px;display:flex;flex-direction:column;gap:20px}.welcome{text-align:center;margin:auto 0}.mark{width:55px;height:55px;border:1px solid #ff304766;background:#ff30471b;border-radius:18px;display:grid;place-items:center;margin:0 auto 16px;color:#ff9aa6;font-size:27px}.welcome h1{font-size:clamp(24px,4vw,34px);margin:0 0 10px}.welcome p{color:var(--muted);font-size:13px;line-height:1.9;max-width:550px;margin:0 auto}.suggestions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:22px}.suggestions button{border:1px solid var(--line);background:#ffffff08;color:#ddd7e9;border-radius:99px;padding:9px 13px;font-size:11px}
 .turn{max-width:100%;display:flex;flex-direction:column;gap:10px}.user-prompt{align-self:flex-start;max-width:min(80%,650px);background:#292633;border:1px solid #ffffff16;border-radius:17px 17px 5px 17px;padding:12px 15px;font-size:13px;line-height:1.9;white-space:pre-wrap}.assistant-label{display:flex;align-items:center;gap:9px;color:#e7e1f0;font-size:11px;font-weight:750}.avatar{width:27px;height:27px;border-radius:9px;background:linear-gradient(135deg,#ff3047,#6035a5);display:grid;place-items:center}.status{font-size:12px;color:var(--muted);line-height:1.9;padding:5px 0}.status.error{color:#ff9aa6}.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.image-card{min-width:0;background:#1b1b25;border:1px solid var(--line);border-radius:14px;overflow:hidden}.image-card img{width:100%;display:block;max-height:560px;object-fit:contain;background:#111}.image-actions{padding:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}.image-actions a,.image-actions button{border:1px solid var(--line);border-radius:9px;background:#ffffff08;color:#f4dce1;text-decoration:none;padding:8px 10px;font-size:10px}.image-actions span{font-size:10px;color:var(--muted)}
+.modebar{display:flex;gap:8px;margin-bottom:10px}.modebar button,.toolbtn{border:1px solid var(--line);background:#ffffff08;color:#ddd7e9;border-radius:10px;padding:9px 12px;font-size:10px}.modebar button.active{background:#ff304722;border-color:#ff304788;color:#fff}.uploadbox{display:flex;align-items:center;gap:12px;padding:10px;margin-bottom:10px;border:1px dashed #ffffff35;border-radius:12px;background:#ffffff05}.uploadbox[hidden]{display:none}.uploadbox img{width:74px;height:74px;object-fit:cover;border-radius:9px}.uploadmeta{display:grid;gap:5px;font-size:10px;color:var(--muted)}.toolrow{display:flex;gap:7px;flex-wrap:wrap;margin:5px 0 9px}.toolbtn.primary{border-color:#ff304766;color:#ffb4bd}.toolbtn:disabled{opacity:.5}.settings .range{width:90px;accent-color:var(--red)}.settings .tiny{font-size:9px;color:var(--muted)}
 .composer-wrap{width:min(900px,100%);margin:0 auto;padding:10px 25px 18px}.composer{background:#20202b;border:1px solid #ffffff2a;border-radius:20px;padding:12px 13px 10px;box-shadow:0 12px 40px #0003}.composer textarea{width:100%;min-height:65px;max-height:200px;resize:vertical;border:0;outline:0;background:transparent;color:var(--text);padding:7px 8px;font-size:13px;line-height:1.9}.composer textarea::placeholder{color:#928ba0}.settings{display:flex;gap:7px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--line);padding-top:10px}.settings label{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:10px}.settings select{background:#171720;color:#eee;border:1px solid var(--line);border-radius:9px;padding:7px 9px;font-size:10px;max-width:120px}.sendrow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}.sendrow small{font-size:9px;color:#817a90}.generate{border:0;background:var(--red);color:white;border-radius:11px;padding:10px 17px;font-weight:850;font-size:11px}.generate:disabled{opacity:.55;cursor:wait}.disclaimer{text-align:center;color:#777184;font-size:9px;margin-top:8px}
 @media(max-width:760px){.app{grid-template-columns:1fr}.sidebar{display:none}.main{height:100dvh}.top{padding:0 13px}.mobile-menu{display:block}.top span{display:none}.thread{padding:22px 14px 14px}.composer-wrap{padding:9px 11px 13px}.user-prompt{max-width:94%}.gallery{grid-template-columns:1fr}.welcome{margin:auto 0}.settings{gap:6px}.settings select{max-width:100px}}
 </style>
@@ -35,72 +36,127 @@
 <div class="welcome" id="welcome"><div class="mark">✦</div><h1>ماذا تريد أن نرسم اليوم؟</h1><p>اكتب وصف الصورة كما تتخيلها، وسأحوّله إلى صورة. يستخدم الاستوديو نموذج FLUX من Cloudflare، ويمكنك إنشاء أكثر من نتيجة في الطلب الواحد.</p><div class="suggestions"><button data-prompt="سماء زرقاء واسعة وسحب بيضاء ضخمة ومنفوشة، ضوء شمس ذهبي ناعم، تصوير واقعي سينمائي بتفاصيل مذهلة.">سماء وسحاب</button><button data-prompt="غابة خضراء ساحرة بعد المطر، أشعة الشمس تخترق الأشجار مع ضباب خفيف، تصوير واقعي عالي التفاصيل.">غابة ساحرة</button><button data-prompt="مدينة مستقبلية ليلية بأضواء نيون وانعكاسات المطر، مشهد سينمائي واقعي واسع.">مدينة مستقبلية</button><button data-prompt="قلعة خيالية فوق جبل شاهق وقت الغروب، سماء درامية وسحب ملونة، لوحة رقمية سينمائية.">عالم خيالي</button></div></div>
 </section>
 <div class="composer-wrap">
+<div class="modebar"><button type="button" class="active" data-mode="generate">✦ إنشاء صورة</button><button type="button" data-mode="edit">✎ تعديل صورة موجودة</button></div>
 <div class="composer">
-<textarea id="prompt" maxlength="2048" rows="2" placeholder="اكتب فكرتك هنا..."></textarea>
+<div class="uploadbox" id="uploadbox" hidden><img id="preview" alt="معاينة الصورة"><div class="uploadmeta"><strong id="filename">الصورة المختارة</strong><span>تم تصغير نسخة العمل للحفاظ على سرعة المعالجة.</span><button type="button" class="toolbtn" id="removeImage">إزالة الصورة</button></div></div>
+<input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+<textarea id="prompt" maxlength="1800" rows="2" placeholder="اكتب فكرتك بالتفصيل..."></textarea>
+<div class="toolrow"><button type="button" class="toolbtn" id="chooseImage">＋ رفع صورة للتعديل</button><button type="button" class="toolbtn primary" id="enhance">✧ تحسين الوصف بالذكاء الاصطناعي</button></div>
 <div class="settings">
-<label>محرك الصور <span>FLUX.1 Schnell · Cloudflare</span></label>
-<label>عدد الصور <select id="count"><option value="1">1 صورة</option><option value="2">2 صور</option><option value="3">3 صور</option><option value="4">4 صور</option></select></label>
+<label>النسبة <select id="ratio"><option value="1:1">مربع 1:1</option><option value="4:3">أفقي 4:3</option><option value="16:9">عريض 16:9</option><option value="3:4">رأسي 3:4</option><option value="9:16">طولي 9:16</option></select></label>
+<label>اتباع الوصف <input class="range" id="guidance" type="range" min="2" max="8" step=".5" value="4.5"><span class="tiny" id="guidanceValue">4.5</span></label>
+<label id="countWrap">عدد النتائج <select id="count"><option value="1">1 صورة</option><option value="2">2 صور</option></select></label>
+<label>المحرك <span>FLUX.2 Klein 4B · Cloudflare</span></label>
 </div>
-<div class="sendrow"><small>Enter للإنشاء · Shift + Enter لسطر جديد</small><button class="generate" id="generate">✦ أنشئ الصورة</button></div>
+<div class="sendrow"><small>المجاني محدود بحصة Cloudflare اليومية.</small><button class="generate" id="generate">✦ أنشئ الصورة</button></div>
 </div>
 </div>
 </main>
 </div>
 <script>
 (()=> {
-const $=id=>document.getElementById(id), STORE='lido.studio.history.v2';
-let history=[];try{history=JSON.parse(localStorage.getItem(STORE)||'[]')}catch{}
-let busy=false;
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function saveHistory(prompt){history.unshift({prompt,at:Date.now()});history=history.slice(0,30);try{localStorage.setItem(STORE,JSON.stringify(history))}catch{}renderHistory()}
-function renderHistory(){
- const box=$('history');box.innerHTML='';
- if(!history.length){box.innerHTML='<div style="font-size:10px;color:#827b91;padding:9px">لا توجد طلبات سابقة بعد.</div>';return}
- history.forEach((item,i)=>{const b=document.createElement('button');b.textContent=item.prompt;b.title=item.prompt;b.onclick=()=>{$('prompt').value=item.prompt;$('prompt').focus()};box.append(b)})
-}
-function addWelcome(){const welcome=document.createElement('div');welcome.className='welcome';welcome.innerHTML='<div class="mark">✦</div><h1>ماذا تريد أن نرسم اليوم؟</h1><p>اكتب وصف الصورة كما تتخيلها، وسأحوّله إلى صورة. يستخدم الاستوديو نموذج FLUX من Cloudflare، ويمكنك إنشاء أكثر من نتيجة في الطلب الواحد.</p><div class="suggestions"><button data-prompt="سماء زرقاء واسعة وسحب بيضاء ضخمة ومنفوشة، ضوء شمس ذهبي ناعم، تصوير واقعي سينمائي بتفاصيل مذهلة.">سماء وسحاب</button><button data-prompt="غابة خضراء ساحرة بعد المطر، أشعة الشمس تخترق الأشجار مع ضباب خفيف، تصوير واقعي عالي التفاصيل.">غابة ساحرة</button><button data-prompt="مدينة مستقبلية ليلية بأضواء نيون وانعكاسات المطر، مشهد سينمائي واقعي واسع.">مدينة مستقبلية</button><button data-prompt="قلعة خيالية فوق جبل شاهق وقت الغروب، سماء درامية وسحب ملونة، لوحة رقمية سينمائية.">عالم خيالي</button></div>'; $('thread').replaceChildren(welcome);wireSuggestions(welcome)}
-function wireSuggestions(root){root.querySelectorAll('[data-prompt]').forEach(b=>b.onclick=()=>{$('prompt').value=b.dataset.prompt;$('prompt').focus()})}
-function newChat(){$('prompt').value='';addWelcome();$('prompt').focus()}
-function appendTurn(prompt){
- const turn=document.createElement('article');turn.className='turn';
- const user=document.createElement('div');user.className='user-prompt';user.textContent=prompt;turn.append(user);
- const label=document.createElement('div');label.className='assistant-label';label.innerHTML='<span class="avatar">N</span><span>PROFESSOR LIDO</span>';turn.append(label);
- const status=document.createElement('div');status.className='status';status.textContent='أجهّز الصورة الآن… قد يستغرق ذلك بعض الوقت.';turn.append(status);
- $('thread').append(turn);$('thread').scrollTop=$('thread').scrollHeight;
- return {turn,status};
-}
-async function generate(){
- if(busy)return;
- const prompt=$('prompt').value.trim();if(prompt.length<3){$('prompt').focus();return}
- busy=true;$('generate').disabled=true;$('generate').textContent='جاري الإنشاء…';
- const {turn,status}=appendTurn(prompt);saveHistory(prompt);$('prompt').value='';
- try{
-  const response=await fetch('/api/image/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt,numImages:Number($('count').value)})});
-  const data=await response.json().catch(()=>({}));
-  if(!response.ok)throw new Error(data.error||'فشل إنشاء الصورة ('+response.status+').');
-  const images=Array.isArray(data.images)&&data.images.length?data.images:(data.image?[{image:data.image,mimeType:data.mimeType||'image/png'}]:[]);
-  if(!images.length)throw new Error('لم يصل ملف الصورة من محرك الإنشاء.');
-  status.textContent='اكتمل الإنشاء — '+images.length+' نتيجة.';
-  const gallery=document.createElement('div');gallery.className='gallery';
-  images.forEach((item,index)=>{
-   if(!item.image) return;
-   const src='data:'+(item.mimeType||'image/png')+';base64,'+item.image;
-   const card=document.createElement('div');card.className='image-card';
-   const img=document.createElement('img');img.src=src;img.alt='الصورة المنشأة رقم '+(index+1);img.loading='lazy';
-   const actions=document.createElement('div');actions.className='image-actions';
-   const label=document.createElement('span');label.textContent='النتيجة '+(index+1);
-   const link=document.createElement('a');link.href=src;link.download='lido-image-'+(index+1)+'.png';link.textContent='تنزيل الصورة ↓';
-   actions.append(label,link);card.append(img,actions);gallery.append(card);
-  });
-  if(!gallery.children.length)throw new Error('وصل رد غير مكتمل من محرك الصور.');
-  turn.append(gallery);
- }catch(error){status.classList.add('error');status.textContent='تعذر إنشاء الصورة: '+(error.message||'خطأ غير معروف')+' يمكنك تعديل الوصف والمحاولة مرة أخرى.'}
- finally{busy=false;$('generate').disabled=false;$('generate').textContent='✦ أنشئ الصورة';$('thread').scrollTop=$('thread').scrollHeight;$('prompt').focus()}
-}
-$('generate').onclick=generate;$('newChat').onclick=newChat;
-$('prompt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();generate()}});
-$('prompt').addEventListener('input',()=>{$('prompt').style.height='auto';$('prompt').style.height=Math.min($('prompt').scrollHeight,200)+'px'});
-wireSuggestions(document);renderHistory();
+ const $=id=>document.getElementById(id), STORE='lido.studio.history.v3';
+ let history=[];try{history=JSON.parse(localStorage.getItem(STORE)||'[]')}catch{}
+ let busy=false, mode='generate', selectedImage=null;
+ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ function saveHistory(prompt){history.unshift({prompt,at:Date.now()});history=history.slice(0,30);try{localStorage.setItem(STORE,JSON.stringify(history))}catch{}renderHistory()}
+ function renderHistory(){
+  const box=$('history');box.innerHTML='';
+  if(!history.length){box.innerHTML='<div style="font-size:10px;color:#827b91;padding:9px">لا توجد طلبات سابقة بعد.</div>';return}
+  history.forEach(item=>{const b=document.createElement('button');b.textContent=item.prompt;b.title=item.prompt;b.onclick=()=>{$('prompt').value=item.prompt;$('prompt').focus()};box.append(b)})
+ }
+ function addWelcome(){const welcome=document.createElement('div');welcome.className='welcome';welcome.innerHTML='<div class="mark">✦</div><h1>استوديو الصور الذكي</h1><p>اكتب طلبك بدقة، أو ارفع صورة وحدد التعديلات المطلوبة. استخدم تحسين الوصف لترتيب فكرتك قبل التنفيذ.</p><div class="suggestions"><button data-prompt="سماء زرقاء صافية وسحب بيضاء ناعمة فقط، لا يوجد أي أشخاص أو مبانٍ أو طيور أو عناصر أخرى، تصوير طبيعي واقعي.">سماء وسحاب فقط</button><button data-prompt="غابة خضراء بعد المطر، أشجار وضباب خفيف وأشعة شمس فقط، بدون أشخاص أو مبانٍ.">غابة طبيعية</button><button data-prompt="مدينة مستقبلية ليلية بأضواء نيون وانعكاسات المطر، بدون أشخاص في المقدمة.">مدينة مستقبلية</button><button data-prompt="خلفية سوداء بسيطة وشعار LIDO أحمر أنيق، تصميم نظيف بدون أي كتابة إضافية.">شعار LIDO</button></div>'; $('thread').replaceChildren(welcome);wireSuggestions(welcome)}
+ function wireSuggestions(root){root.querySelectorAll('[data-prompt]').forEach(b=>b.onclick=()=>{$('prompt').value=b.dataset.prompt;$('prompt').focus()})}
+ function newChat(){$('prompt').value='';addWelcome();$('prompt').focus()}
+ function setMode(next){
+  mode=next;
+  document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));
+  $('uploadbox').hidden=!(mode==='edit'&&selectedImage);
+  $('chooseImage').textContent=selectedImage?'تغيير الصورة':'＋ رفع صورة للتعديل';
+  $('prompt').placeholder=mode==='edit'?'اكتب التعديلات المطلوبة فقط، وما الذي يجب الحفاظ عليه...':'اكتب وصف الصورة كما تتخيلها...';
+  $('generate').textContent=mode==='edit'?'✎ نفّذ التعديل':'✦ أنشئ الصورة';
+  $('countWrap').style.display=mode==='edit'?'none':'flex';
+  if(mode==='edit'&&!selectedImage)$('imageFile').click();
+ }
+ function appendTurn(prompt){
+  const turn=document.createElement('article');turn.className='turn';
+  const user=document.createElement('div');user.className='user-prompt';user.textContent=(mode==='edit'?'تعديل صورة: ':'إنشاء صورة: ')+prompt;turn.append(user);
+  const label=document.createElement('div');label.className='assistant-label';label.innerHTML='<span class="avatar">N</span><span>PROFESSOR LIDO</span>';turn.append(label);
+  const status=document.createElement('div');status.className='status';status.textContent='أجهّز الصورة الآن…';turn.append(status);
+  $('thread').append(turn);$('thread').scrollTop=$('thread').scrollHeight;return {turn,status};
+ }
+ function dimensions(){
+  const r=$('ratio').value.split(':').map(Number), base=1024;
+  let w=base,h=base;
+  if(r[0]>r[1]){w=base;h=Math.round(base*r[1]/r[0]/64)*64}
+  else if(r[0]<r[1]){h=base;w=Math.round(base*r[0]/r[1]/64)*64}
+  return {width:Math.max(256,w),height:Math.max(256,h)};
+ }
+ async function prepareImage(file){
+  if(!file||!/^image\/(jpeg|png|webp)$/.test(file.type))throw new Error('اختار صورة JPG أو PNG أو WEBP.');
+  if(file.size>15*1024*1024)throw new Error('حجم الصورة الأصلية يجب ألا يتجاوز 15MB.');
+  const bitmap=await createImageBitmap(file),scale=Math.min(1,512/Math.max(bitmap.width,bitmap.height));
+  const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+  canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();
+  const url=canvas.toDataURL('image/jpeg',.88),data=url.split(',')[1];
+  return {data,mimeType:'image/jpeg',url,name:file.name};
+ }
+ async function enhancePrompt(){
+  if(busy)return;
+  const prompt=$('prompt').value.trim();if(prompt.length<3){$('prompt').focus();return}
+  $('enhance').disabled=true;$('enhance').textContent='جاري تحسين الوصف…';
+  try{
+   const response=await fetch('/api/image/enhance',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt,mode})});
+   const data=await response.json().catch(()=>({}));
+   if(!response.ok)throw new Error(data.error||'تعذّر تحسين الوصف.');
+   $('prompt').value=data.prompt;$('prompt').dispatchEvent(new Event('input'));$('prompt').focus();
+  }catch(e){alert(e.message||'تعذّر تحسين الوصف.')}
+  finally{$('enhance').disabled=false;$('enhance').textContent='✧ تحسين الوصف بالذكاء الاصطناعي'}
+ }
+ async function generate(){
+  if(busy)return;
+  const prompt=$('prompt').value.trim();if(prompt.length<3){$('prompt').focus();return}
+  if(mode==='edit'&&!selectedImage){$('imageFile').click();return}
+  busy=true;$('generate').disabled=true;$('generate').textContent='جاري التنفيذ…';
+  const {turn,status}=appendTurn(prompt);saveHistory(prompt);$('prompt').value='';
+  try{
+   const size=dimensions(),body=mode==='edit'?{prompt,image:{data:selectedImage.data,mimeType:selectedImage.mimeType},...size}:{prompt,numImages:Number($('count').value),...size,guidance:Number($('guidance').value)};
+   const endpoint=mode==='edit'?'/api/image/edit':'/api/image/generate';
+   const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+   const data=await response.json().catch(()=>({}));
+   if(!response.ok)throw new Error(data.error||'فشل تنفيذ الصورة ('+response.status+').');
+   const images=Array.isArray(data.images)&&data.images.length?data.images:(data.image?[{image:data.image,mimeType:data.mimeType||'image/jpeg'}]:[]);
+   if(!images.length)throw new Error('لم يصل ملف الصورة من المحرك.');
+   status.textContent=(mode==='edit'?'اكتمل تعديل الصورة.':'اكتمل الإنشاء.')+' المحرك: FLUX.2 Klein 4B';
+   const gallery=document.createElement('div');gallery.className='gallery';
+   images.forEach((item,index)=>{
+    if(!item.image)return;
+    const src='data:'+(item.mimeType||'image/jpeg')+';base64,'+item.image;
+    const card=document.createElement('div');card.className='image-card';
+    const img=document.createElement('img');img.src=src;img.alt='نتيجة الصورة رقم '+(index+1);img.loading='lazy';
+    const actions=document.createElement('div');actions.className='image-actions';
+    const label=document.createElement('span');label.textContent='النتيجة '+(index+1);
+    const link=document.createElement('a');link.href=src;link.download='lido-image-'+(index+1)+'.jpg';link.textContent='تنزيل الصورة ↓';
+    actions.append(label,link);card.append(img,actions);gallery.append(card);
+   });
+   if(!gallery.children.length)throw new Error('وصل رد غير مكتمل من محرك الصور.');
+   turn.append(gallery);
+  }catch(error){status.classList.add('error');status.textContent='تعذر التنفيذ: '+(error.message||'خطأ غير معروف')}
+  finally{busy=false;$('generate').disabled=false;$('generate').textContent=mode==='edit'?'✎ نفّذ التعديل':'✦ أنشئ الصورة';$('thread').scrollTop=$('thread').scrollHeight;$('prompt').focus()}
+ }
+ $('generate').onclick=generate;$('newChat').onclick=newChat;$('enhance').onclick=enhancePrompt;
+ document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+ $('chooseImage').onclick=()=>$('imageFile').click();
+ $('removeImage').onclick=()=>{selectedImage=null;$('uploadbox').hidden=true;$('imageFile').value='';$('chooseImage').textContent='＋ رفع صورة للتعديل';setMode('generate')};
+ $('imageFile').onchange=async e=>{
+  const file=e.target.files?.[0];if(!file)return;
+  try{selectedImage=await prepareImage(file);$('preview').src=selectedImage.url;$('filename').textContent=selectedImage.name;$('uploadbox').hidden=false;$('chooseImage').textContent='تغيير الصورة';setMode('edit')}
+  catch(err){alert(err.message||'تعذّر قراءة الصورة');e.target.value=''}
+ };
+ $('guidance').oninput=()=>$('guidanceValue').textContent=$('guidance').value;
+ $('prompt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();generate()}});
+ $('prompt').addEventListener('input',()=>{$('prompt').style.height='auto';$('prompt').style.height=Math.min($('prompt').scrollHeight,200)+'px'});
+ wireSuggestions(document);renderHistory();
 })();
 </script>
 </body></html>
