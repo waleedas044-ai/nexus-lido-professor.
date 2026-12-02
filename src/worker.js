@@ -215,8 +215,23 @@ async function streamChat(request, env, url) {
   if (!env.GEMINI_API_KEY) return json({ error: "Gemini is not configured. Add GEMINI_API_KEY as a Cloudflare Secret." }, 503);
   let body; try { body = await request.json(); } catch { return json({ error: "Please send valid JSON." }, 400); }
   const goal = typeof body?.goal === "string" ? body.goal.trim() : "";
-  if (!goal) return json({ error: "Write your goal first." }, 400);
+  const attachments = Array.isArray(body?.attachments) ? body.attachments : [];
+  if (!goal && !attachments.length) return json({ error: "Write a message or attach a supported file." }, 400);
   if (goal.length > 8000) return json({ error: "Your message is too long. Keep it under 8000 characters." }, 413);
+  const imageParts = [];
+  let totalBytes = 0;
+  for (const file of attachments) {
+    const mimeType = typeof file?.mimeType === "string" ? file.mimeType.toLowerCase() : "";
+    const data = typeof file?.data === "string" ? file.data : "";
+    if (!["image/jpeg", "image/png", "image/webp", "image/gif", "application/pdf"].includes(mimeType)) {
+      return json({ error: "Supported attachments are JPG, PNG, WEBP, GIF, and PDF." }, 415);
+    }
+    if (!data || !/^[A-Za-z0-9+/]+={0,2}$/.test(data)) return json({ error: "Attachment data is invalid." }, 400);
+    const bytes = Math.floor(data.length * 3 / 4) - (data.endsWith("==") ? 2 : data.endsWith("=") ? 1 : 0);
+    totalBytes += bytes;
+    if (bytes > 5 * 1024 * 1024 || totalBytes > 8 * 1024 * 1024) return json({ error: "Each file must be under 5 MB and all attachments together under 8 MB." }, 413);
+    imageParts.push({ inlineData: { mimeType, data } });
+  }
   await countChat(env);
   const settings = await readSettings(env);
   const language = body.language === "en" ? "English" : "Arabic (Egyptian Arabic)";
@@ -234,7 +249,7 @@ async function streamChat(request, env, url) {
     try {
       const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(models[i]) + ":streamGenerateContent?alt=sse", {
         method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
-        body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { temperature: 0.65, maxOutputTokens: Math.max(256, Math.min(500, Number(settings.maxOutputTokens) || 400)) } })
+        body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }, ...imageParts] }], generationConfig: { temperature: 0.65, maxOutputTokens: Math.max(256, Math.min(500, Number(settings.maxOutputTokens) || 400)) } })
       });
       if (!upstream.ok) {
         const data = await upstream.json().catch(() => ({}));
