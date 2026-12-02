@@ -20,6 +20,7 @@
 @media(max-width:760px){.app{grid-template-columns:1fr}.sidebar{display:none}.main{height:100dvh}.top{padding:0 13px}.mobile-menu{display:block}.top span{display:none}.thread{padding:22px 14px 14px}.composer-wrap{padding:9px 11px 13px}.user-prompt{max-width:94%}.gallery{grid-template-columns:1fr}.welcome{margin:auto 0}.settings{gap:6px}.settings select{max-width:100px}}
 </style>
 <link rel="stylesheet" href="/viking.css">
+<script src="https://js.puter.com/v2/"></script>
 </head>
 <body>
 <div class="app">
@@ -33,7 +34,7 @@
 <main class="main">
 <header class="top"><a class="mobile-menu" href="/">← الرئيسية</a><strong>استوديو إنشاء الصور</strong><span>حوّل وصفك إلى صورة</span></header>
 <section class="thread" id="thread">
-<div class="welcome" id="welcome"><div class="mark">✦</div><h1>ماذا تريد أن نرسم اليوم؟</h1><p>اكتب وصف الصورة كما تتخيلها، وسأحوّله إلى صورة. يستخدم الاستوديو نموذج FLUX من Cloudflare، ويمكنك إنشاء أكثر من نتيجة في الطلب الواحد.</p><div class="suggestions"><button data-prompt="سماء زرقاء واسعة وسحب بيضاء ضخمة ومنفوشة، ضوء شمس ذهبي ناعم، تصوير واقعي سينمائي بتفاصيل مذهلة.">سماء وسحاب</button><button data-prompt="غابة خضراء ساحرة بعد المطر، أشعة الشمس تخترق الأشجار مع ضباب خفيف، تصوير واقعي عالي التفاصيل.">غابة ساحرة</button><button data-prompt="مدينة مستقبلية ليلية بأضواء نيون وانعكاسات المطر، مشهد سينمائي واقعي واسع.">مدينة مستقبلية</button><button data-prompt="قلعة خيالية فوق جبل شاهق وقت الغروب، سماء درامية وسحب ملونة، لوحة رقمية سينمائية.">عالم خيالي</button></div></div>
+<div class="welcome" id="welcome"><div class="mark">✦</div><h1>ماذا تريد أن نرسم اليوم؟</h1><p>اكتب وصف الصورة كما تتخيلها. المحرك الأساسي FLUX من Cloudflare، مع محرك احتياطي عبر Puter عند نفاد الحصة.</p><div class="suggestions"><button data-prompt="سماء زرقاء واسعة وسحب بيضاء ضخمة ومنفوشة، ضوء شمس ذهبي ناعم، تصوير واقعي سينمائي بتفاصيل مذهلة.">سماء وسحاب</button><button data-prompt="غابة خضراء ساحرة بعد المطر، أشعة الشمس تخترق الأشجار مع ضباب خفيف، تصوير واقعي عالي التفاصيل.">غابة ساحرة</button><button data-prompt="مدينة مستقبلية ليلية بأضواء نيون وانعكاسات المطر، مشهد سينمائي واقعي واسع.">مدينة مستقبلية</button><button data-prompt="قلعة خيالية فوق جبل شاهق وقت الغروب، سماء درامية وسحب ملونة، لوحة رقمية سينمائية.">عالم خيالي</button></div></div>
 </section>
 <div class="composer-wrap">
 <div class="modebar"><button type="button" class="active" data-mode="generate">✦ إنشاء صورة</button><button type="button" data-mode="edit">✎ تعديل صورة موجودة</button></div>
@@ -41,14 +42,14 @@
 <div class="uploadbox" id="uploadbox" hidden><img id="preview" alt="معاينة الصورة"><div class="uploadmeta"><strong id="filename">الصورة المختارة</strong><span>تم تصغير نسخة العمل للحفاظ على سرعة المعالجة.</span><button type="button" class="toolbtn" id="removeImage">إزالة الصورة</button></div></div>
 <input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp" hidden>
 <textarea id="prompt" maxlength="1800" rows="2" placeholder="اكتب فكرتك بالتفصيل..."></textarea>
-<div class="toolrow"><button type="button" class="toolbtn" id="chooseImage">＋ رفع صورة للتعديل</button><button type="button" class="toolbtn primary" id="enhance">✧ تحسين الوصف بالذكاء الاصطناعي</button></div>
+<div class="toolrow"><button type="button" class="toolbtn" id="chooseImage">＋ رفع صورة للتعديل</button><button type="button" class="toolbtn primary" id="enhance">✧ تحسين الوصف بالذكاء الاصطناعي</button><button type="button" class="toolbtn" id="puterConnect">ربط المحرك الاحتياطي Puter</button><span id="puterStatus" class="tiny" role="status">المحرك الاحتياطي غير مربوط</span></div>
 <div class="settings">
 <label>النسبة <select id="ratio"><option value="1:1">مربع 1:1</option><option value="4:3">أفقي 4:3</option><option value="16:9">عريض 16:9</option><option value="3:4">رأسي 3:4</option><option value="9:16">طولي 9:16</option></select></label>
 <label>اتباع الوصف <input class="range" id="guidance" type="range" min="2" max="8" step=".5" value="4.5"><span class="tiny" id="guidanceValue">4.5</span></label>
 <label id="countWrap">عدد النتائج <select id="count"><option value="1">1 صورة</option><option value="2">2 صور</option></select></label>
-<label>المحرك <span>FLUX.2 Klein 9B · Cloudflare</span></label>
+<label>المحرك <span>FLUX.2 Klein 9B · Cloudflare / Puter احتياطي</span></label>
 </div>
-<div class="sendrow"><small>المجاني محدود بحصة Cloudflare اليومية.</small><button class="generate" id="generate">✦ أنشئ الصورة</button></div>
+<div class="sendrow"><small>Cloudflare له حصة يومية؛ وPuter يستخدم الرصيد المجاني الشهري لحسابك فقط.</small><button class="generate" id="generate">✦ أنشئ الصورة</button></div>
 </div>
 </div>
 </main>
@@ -125,19 +126,43 @@
    status.textContent='سأرسل وصفك كما كتبته دون إعادة صياغة تلقائية. جاري تنفيذ الصورة…';
    const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
    const data=await response.json().catch(()=>({}));
-   if(!response.ok)throw new Error(data.error||'فشل تنفيذ الصورة ('+response.status+').');
-   const images=Array.isArray(data.images)&&data.images.length?data.images:(data.image?[{image:data.image,mimeType:data.mimeType||'image/jpeg'}]:[]);
+   let images=[],engine='FLUX.2 Klein 9B · Cloudflare';
+   const quotaHit=!response.ok&&(response.status===429||/quota|daily free allocation|neurons|free allocation/i.test(String(data.error||'')));
+   if(response.ok){
+    images=Array.isArray(data.images)&&data.images.length?data.images:(data.image?[{src:'data:'+(data.mimeType||'image/jpeg')+';base64,'+data.image}]:[]);
+   }else if(quotaHit){
+    if(!window.puter?.ai?.txt2img||!window.puter?.auth?.isSignedIn)throw new Error('انتهت حصة Cloudflare. اربط Puter من زر «ربط المحرك الاحتياطي» ثم أعد المحاولة.');
+    if(!puter.auth.isSignedIn())throw new Error('انتهت حصة Cloudflare. اربط حساب Puter أولًا من زر «ربط المحرك الاحتياطي».');
+    status.textContent='حصة Cloudflare انتهت. أفحص الرصيد المجاني الشهري في Puter…';
+    let usage;
+    try{usage=await puter.auth.getMonthlyUsage()}catch{throw new Error('لم أستطع التأكد من الرصيد المجاني في Puter؛ أوقفت التحويل لتجنب أي استخدام غير مقصود.')}
+    const remaining=Number(usage?.allowanceInfo?.remaining);
+    if(!Number.isFinite(remaining)||remaining<=0)throw new Error('انتهى الرصيد المجاني الشهري في Puter أيضًا. لم يتم إرسال طلب مدفوع؛ انتظر تجدد الرصيد.');
+    status.textContent='جاري استخدام المحرك الاحتياطي من Puter…';
+    const puterOptions={model:'google/gemini-3.1-flash-image',width:size.width,height:size.height};
+    if(mode==='edit')puterOptions.input_image='data:'+selectedImage.mimeType+';base64,'+selectedImage.data;
+    let puterImage;
+    try{puterImage=await puter.ai.txt2img(prompt,puterOptions)}catch(err){
+     const code=String(err?.code||err?.errorCode||'');
+     if(code==='insufficient_funds'||/insufficient_funds|402/.test(String(err?.message||err)))throw new Error('رصيد Puter المجاني غير كافٍ. لم نطلب ترقية أو شراء رصيد؛ انتظر التجديد الشهري.');
+     throw new Error('تعذّر تشغيل Puter: '+String(err?.message||'خطأ غير معروف').slice(0,180));
+    }
+    if(!puterImage?.src)throw new Error('Puter لم يُرجع صورة صالحة.');
+    images=[{src:puterImage.src}];engine='Gemini 3.1 Flash Image · Puter';
+   }else{
+    throw new Error(data.error||'فشل تنفيذ الصورة ('+response.status+').');
+   }
    if(!images.length)throw new Error('لم يصل ملف الصورة من المحرك.');
-   status.textContent=(mode==='edit'?'اكتمل تعديل الصورة.':'اكتمل الإنشاء.')+' المحرك: FLUX.2 Klein 9B';
+   status.textContent=(mode==='edit'?'اكتمل تعديل الصورة.':'اكتمل الإنشاء.')+' المحرك: '+engine;
    const gallery=document.createElement('div');gallery.className='gallery';
    images.forEach((item,index)=>{
-    if(!item.image)return;
-    const src='data:'+(item.mimeType||'image/jpeg')+';base64,'+item.image;
+    const src=item.src||(item.image?'data:'+(item.mimeType||'image/jpeg')+';base64,'+item.image:'');
+    if(!src)return;
     const card=document.createElement('div');card.className='image-card';
     const img=document.createElement('img');img.src=src;img.alt='نتيجة الصورة رقم '+(index+1);img.loading='lazy';
     const actions=document.createElement('div');actions.className='image-actions';
     const label=document.createElement('span');label.textContent='النتيجة '+(index+1);
-    const link=document.createElement('a');link.href=src;link.download='lido-image-'+(index+1)+'.jpg';link.textContent='تنزيل الصورة ↓';
+    const link=document.createElement('a');link.href=src;link.download='lido-image-'+(index+1)+'.png';link.target='_blank';link.rel='noopener';link.textContent='فتح / تنزيل الصورة ↓';
     actions.append(label,link);card.append(img,actions);gallery.append(card);
    });
    if(!gallery.children.length)throw new Error('وصل رد غير مكتمل من محرك الصور.');
@@ -146,6 +171,15 @@
   finally{busy=false;$('generate').disabled=false;$('generate').textContent=mode==='edit'?'✎ نفّذ التعديل':'✦ أنشئ الصورة';$('thread').scrollTop=$('thread').scrollHeight;$('prompt').focus()}
  }
  $('generate').onclick=generate;$('newChat').onclick=newChat;$('enhance').onclick=enhancePrompt;
+ $('puterConnect').onclick=async()=>{
+  const button=$('puterConnect'),label=$('puterStatus');
+  if(!window.puter?.auth?.signIn){label.textContent='تعذّر تحميل Puter؛ أعد تحميل الصفحة.';return}
+  button.disabled=true;label.textContent='جاري ربط الحساب…';
+  try{await puter.auth.signIn();label.textContent=puter.auth.isSignedIn()?'Puter متصل — المحرك الاحتياطي جاهز':'لم يكتمل تسجيل الدخول.'}
+  catch(err){label.textContent='لم يتم الربط: '+String(err?.message||'ألغيت العملية').slice(0,100)}
+  finally{button.disabled=false}
+ };
+ try{if(window.puter?.auth?.isSignedIn?.())$('puterStatus').textContent='Puter متصل — المحرك الاحتياطي جاهز'}catch{}
  document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
  $('chooseImage').onclick=()=>$('imageFile').click();
  $('removeImage').onclick=()=>{selectedImage=null;$('uploadbox').hidden=true;$('imageFile').value='';$('chooseImage').textContent='＋ رفع صورة للتعديل';setMode('generate')};
