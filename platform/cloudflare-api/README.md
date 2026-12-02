@@ -1,40 +1,62 @@
-# Professor Lido — Cloudflare API
+# NEXUS LIDO PROFESSOR — Cloudflare API
 
-This Worker is the Cloudflare-native API foundation for the platform.
+This Worker is the backend used by the V3 browser client. The deployed legacy site is not changed by work on this branch.
 
-## Cloudflare resources
+## Architecture
 
-- Workers: API runtime.
-- D1: accounts, conversations, messages, projects.
-- R2: private file bucket binding reserved for the upcoming upload endpoints.
-- Gemini: called server-side; the API key is a Worker secret, never sent to the browser.
+- Cloudflare Workers runs the API.
+- D1 stores accounts, conversations, messages, projects, and rate-limit counters.
+- Gemini is called server-side. `GEMINI_API_KEY` is a Worker secret and is never returned to the browser.
+- Browser sessions use a signed, 12-hour `HttpOnly; Secure; SameSite=Lax` cookie. The frontend no longer sends bearer tokens from localStorage.
+- CORS accepts only exact origins listed in `WEB_ORIGIN`; requests with a different Origin are rejected.
 
-## Configure and deploy
+## Security controls in this branch
 
-From this directory:
+- Registration: at most 3 attempts per IP hash per hour.
+- Login: at most 5 attempts per IP hash per 15-minute window; successful login clears that IP's failed-attempt counter.
+- Chat: at most 30 requests per account per hour and 60 per IP hash per hour.
+- Project and conversation writes: at most 60 per account per hour.
+- IP addresses are SHA-256 hashed before being used as rate-limit keys; raw IPs are not stored in D1.
+- Request bodies have route-specific size limits.
+- Login responses do not reveal whether an email address exists.
+- User-owned conversation and project queries always include the authenticated account ID.
+- Public registration can only create the `user` role.
+- `/api/admin/*` routes require a database-backed `admin` role; `GET /api/admin/users` is the initial protected admin endpoint.
+- Responses include basic browser security headers.
 
-1. Install Node.js LTS, then run `npm install`.
-2. Create the D1 database with `npx wrangler d1 create professor-lido-db` and create the R2 bucket with `npx wrangler r2 bucket create professor-lido-uploads`.
-3. Copy the D1 `database_id` printed by Wrangler into `wrangler.jsonc` under `d1_databases[0].database_id`. Keep the R2 bucket name aligned with the config.
-4. Apply the schema: `npx wrangler d1 migrations apply professor-lido-db --remote`.
-5. Add secrets (never put them in Git):
+These are first-layer protections, not a claim that the platform is fully penetration-tested or production-certified. The limits are per-IP/account and do not stop a distributed attack by themselves.
+
+## Configure and deploy (not performed by this change)
+
+1. From this directory run `npm install`.
+2. Confirm `wrangler.jsonc` points to the intended existing D1 database. Do not create a second database unless that is explicitly intended.
+3. Review and apply the migrations to the intended database:
+   `npx wrangler d1 migrations apply professor-lido-db --remote`
+   This applies both the original schema and the new `0002_rate_limits.sql` migration when they have not already been applied.
+4. Add/update Worker secrets through Wrangler (never commit them):
    - `npx wrangler secret put GEMINI_API_KEY`
-   - `npx wrangler secret put JWT_SECRET` (use a unique random value of at least 32 characters)
-6. Deploy: `npm run deploy`.
-7. Deploy the API with `npm run deploy`. Test `/health`, then register a test account using `POST /api/auth/register`.
-8. The frontend currently points to `https://professor-lido-api.waleedas044.workers.dev` in `platform/lib/api.ts`. If Cloudflare assigns a different hostname, update that constant. Set `WEB_ORIGIN` to the exact deployed frontend origin (scheme + hostname, no path) before testing browser requests.
+   - `npx wrangler secret put JWT_SECRET` (unique random value, at least 32 characters).
+5. Set `WEB_ORIGIN` to the exact V3 frontend origin (scheme + hostname, no path). For local development, use the local origin in a local-only configuration; do not leave localhost in production.
+6. Run `npm run typecheck`, then test locally against a non-production D1 database.
+7. Only after review and explicit approval, deploy with `npm run deploy`.
+
+Do not run database migrations or deploy against production until the database ID, current schema state, and frontend origin have been verified. The V3 API now uses cookie sessions, so the frontend and API must be deployed as a coordinated release; deploying only this Worker would break older clients that still expect bearer tokens.
 
 ## API
 
-- `POST /api/auth/register` — creates a standard user account.
-- `POST /api/auth/login` — returns a 12-hour signed bearer token.
-- `GET /api/auth/me` — validates the token.
+- `POST /api/auth/register` — creates a standard user and sets an HttpOnly session cookie.
+- `POST /api/auth/login` — verifies credentials and sets an HttpOnly session cookie.
+- `POST /api/auth/logout` — clears the session cookie.
+- `GET /api/auth/me` — returns the current authenticated user.
 - `GET /api/conversations`, `GET /api/conversations/:id`
 - `POST /api/chat`
-- `GET /api/projects`, `POST /api/projects`
+- `GET /api/projects`, `POST /api/projects`, `PATCH/DELETE /api/projects/:id`
+- `GET /api/admin/users` — administrators only.
 
-All account-owned routes require `Authorization: Bearer <token>`. Public registration can only create the `user` role; it cannot self-assign administrator access.
+## Admin bootstrap
 
-## Important status
+New accounts are always created with role `user`. There is intentionally no public endpoint for granting admin rights. A trusted owner must verify the intended account, then promote that exact account through a reviewed, authenticated D1 administrative operation. Never expose an admin bootstrap token or create an admin password in frontend code.
 
-This is a first backend foundation, not a complete production release. Before public launch, add email verification and password reset, rate limiting / abuse protection, a controlled first-admin bootstrap process, audit logging, data export/deletion flows, and automated security tests. R2 is bound but private upload/download endpoints and file scanning are not implemented. Admin screens, shared knowledge, image editing, document extraction, and safe code execution are not implemented by this Worker yet.
+## Not implemented yet
+
+Email verification, password recovery, session revocation, audit logs, automated security tests, upload validation/scanning and private R2 endpoints, image generation/editing, document extraction, and isolated code execution. Admin user listing is present, but full role-management UI is not. UI placeholders must not be treated as working features.
