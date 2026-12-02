@@ -196,6 +196,36 @@ export default function Home() {
             <div className="v3Version">VERSION <b>03</b><span>EARLY ACCESS</span></div>
           </div>
 
+          <section className="v3Announcement" aria-labelledby="v3-announcement-title">
+            <div className="v3AnnouncementTop">
+              <span className="v3AnnouncementBadge"><span /> COMING SOON</span>
+              <span className="v3AnnouncementEdition">THE NEXT GENERATION · V3</span>
+            </div>
+            <div className="v3AnnouncementBody">
+              <div>
+                <small className="v3AnnouncementKicker">A NEW ERA OF INTELLIGENCE</small>
+                <h2 id="v3-announcement-title">جيل جديد من الذكاء الاصطناعي <em>يبدأ من هنا.</em></h2>
+                <p>NEXUS LIDO PROFESSOR V3 — منصة واحدة تجمع المحادثة والإبداع والإنتاج وإدارة العمل في تجربة متكاملة.</p>
+              </div>
+              <div className="v3AnnouncementMark" aria-hidden="true"><span>N</span><small>V3</small></div>
+            </div>
+            <div className="v3AnnouncementFeatures">
+              <span>واجهة سينمائية فاخرة</span>
+              <span>شات ذكاء اصطناعي مستقل</span>
+              <span>استوديو صور متقدم</span>
+              <span>مركز ملفات ومستندات</span>
+              <span>مختبر برمجة</span>
+              <span>وكلاء ذكاء اصطناعي متخصصون</span>
+              <span>مشاريع وذاكرة ذكية</span>
+              <span>لوحة تحكم احترافية للمالك</span>
+            </div>
+            <div className="v3AnnouncementFooter">
+              <strong>NEXUS LIDO PROFESSOR V3</strong>
+              <span>BEYOND AI. BEYOND LIMITS.</span>
+              <b>قريبًا... <i>✦</i></b><a className="v3OldSiteLink" href="https://nexus-lido-professor.waleedas044.workers.dev/" target="_blank" rel="noreferrer">ارجع إلى الموقع الأساسي ↗</a>
+            </div>
+          </section>
+
           <section className="v3Hero">
             <div className="v3HeroCopy">
               <div className="v3Eyebrow"><Sparkles size={14} /> INTELLIGENCE · CREATIVITY · CONTROL</div>
