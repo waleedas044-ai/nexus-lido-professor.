@@ -1,5 +1,280 @@
 "use client";
-import Link from "next/link";import{useState}from"react";import{Activity,Aperture,ArrowUpLeft,Bot,Boxes,BrainCircuit,Code2,FileText,FolderKanban,Gauge,Image as ImageIcon,LayoutDashboard,Search,Settings2,ShieldCheck,Sparkles,Users,Workflow,Menu,X,Paperclip,Plus,Crown}from"lucide-react";
-const groups=[["مساحة العمل",[["الرئيسية",LayoutDashboard,"/"],["المحادثة الذكية",Bot,"/chat"],["المشروعات",FolderKanban,"/projects"]]],["الإبداع والإنتاج",[["الملفات والمعرفة",FileText,"/files"],["استوديو الصور",ImageIcon,"/studio"],["محرر البرمجة",Code2,"/code"]]],["الذكاء الاصطناعي",[["الوكلاء الذكيون",BrainCircuit,"/agents"],["سير العمل",Workflow,"/workflows"],["قاعدة المعرفة",Boxes,"/knowledge"]]],["الإدارة",[["لوحة الإدارة",ShieldCheck,"/admin"],["المستخدمون والصلاحيات",Users,"/admin/users"],["التحليلات والمراقبة",Gauge,"/admin/metrics"]]],["النظام",[["الإعدادات",Settings2,"/settings"]]]];
-const cards=[["المحادثة الذكية","محادثة طبيعية ومساحة مستقلة تحفظ سياق عملك.",Bot,"AI CHAT","/chat"],["استوديو الصور","ارفع صورك وابدأ أدوات التحرير.",ImageIcon,"IMAGE STUDIO","/studio"],["الملفات والمعرفة","اجمع مستنداتك وجهّزها للتحليل.",FileText,"DOCUMENTS","/files"],["محرر البرمجة","افتح مساحة الكود واعمل على ملفاتك.",Code2,"CODE STUDIO","/code"],["إدارة المشروعات","حوّل الأفكار إلى مراحل ومهام.",FolderKanban,"PROJECTS","/projects"],["الوكلاء الذكيون","أدوار متخصصة للبحث والتخطيط والمراجعة.",BrainCircuit,"AI AGENTS","/agents"]];
-export default function Home(){const[mobile,setMobile]=useState(false),[search,setSearch]=useState("");return <main className="shell"><aside className={mobile?"sidebar open":"sidebar"}><div className="brand"><div className="mark">PL</div><div><b>THE PROFESSOR</b><strong>LIDO</strong><small>INTELLIGENCE WORKSPACE</small></div><button className="close" onClick={()=>setMobile(false)}><X/></button></div><div className="workspace"><span className="avatar">W</span><span><b>مساحة وليد</b><small>Personal workspace</small></span></div><Link className="new" href="/projects"><Plus size={16}/> مشروع جديد</Link><div className="nav">{groups.map(([g,items])=><section key={g as string}><small>{g as string}</small>{(items as any[]).map(([label,Icon,url])=><Link key={label} href={url} className={label==="الرئيسية"?"navItem active":"navItem"} onClick={()=>setMobile(false)}><Icon size={17}/>{label}</Link>)}</section>)}</div><div className="user"><div className="avatar">WA</div><span><b>Waleed Ashraf</b><small>Founder & Owner</small></span><Settings2/></div></aside>{mobile&&<button className="scrim" onClick={()=>setMobile(false)}/>}<section className="main"><header className="top"><button className="menu" onClick={()=>setMobile(true)}><Menu/></button><span>مساحة العمل　/　<b>الرئيسية</b></span><label><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="ابحث في المنصة..."/></label><Link className="topLogin" href="/login">تسجيل الدخول</Link><div className="avatar">WA</div></header><div className="content"><div className="welcome"><div><small>● PROFESSOR LIDO · PLATFORM V3</small><h1>أهلاً وليد، <em>أفكارك تستحق مساحة أكبر.</em></h1><p>مساحة واحدة للمحادثة والإبداع وبناء المشاريع وإدارة العمل.</p></div><div className="founder"><Crown/> FOUNDER WORKSPACE</div></div><section className="hero"><div><small>INTELLIGENCE · CREATIVITY · CONTROL</small><h2>من الفكرة إلى<br/><em>الإنجاز الحقيقي.</em></h2><p>محادثة طبيعية، أدوات إبداع، ملفات ومشروعات — كل أداة في مساحة مستقلة.</p><Link href="/chat">ابدأ محادثة <ArrowUpLeft size={16}/></Link></div><div className="orb"><span>PL</span></div></section><div className="sectionTitle"><div><small>YOUR TOOLKIT</small><h2>مركز الأدوات</h2><p>مساحات مستقلة لكل نوع من العمل.</p></div><span>CORE MODULES</span></div><div className="grid">{cards.filter(c=>(c[0]+c[1]).includes(search)).map(([title,desc,Icon,tag,url])=><Link className="card" href={url as string} key={title as string}><div className="cardIcon"><Icon size={22}/></div><small>{tag as string} ↗</small><h3>{title as string}</h3><p>{desc as string}</p><ArrowUpLeft className="arrow" size={16}/></Link>)}</div><div className="bottom"><section className="panel"><small>RECENT ACTIVITY</small><h3>النشاط الأخير</h3><div className="empty"><Activity/><b>مساحة جديدة تنتظر أفكارك</b><p>ستظهر هنا محادثاتك ومشروعاتك بعد تفعيل الحسابات والتخزين.</p></div></section><section className="panel"><small>QUICK ACTIONS</small><h3>ابدأ بسرعة</h3>{[["محادثة جديدة",Bot,"/chat"],["إضافة ملف",Paperclip,"/files"],["فتح محرر البرمجة",Code2,"/code"],["إنشاء مشروع",Plus,"/projects"]].map(([t,I,u]:any)=><Link className="quick" key={t} href={u}><I size={16}/>{t}<ArrowUpLeft size={14}/></Link>)}</section></div><footer>THE PROFESSOR LIDO · V3 <span>Designed for Waleed Ashraf · Founder & Owner</span></footer></div></section></main>}
+
+import Link from "next/link";
+import { useMemo, useState } from "react";
+import {
+  Activity, ArrowUpLeft, Bot, Boxes, BrainCircuit, Code2, FileText,
+  FolderKanban, Gauge, Image as ImageIcon, LayoutDashboard, Menu,
+  Plus, Search, Settings2, ShieldCheck, Sparkles, Users, Workflow, X,
+  type LucideIcon
+} from "lucide-react";
+
+type NavItem = { label: string; href: string; icon: LucideIcon };
+type ToolItem = {
+  title: string;
+  description: string;
+  tag: string;
+  href: string;
+  status: string;
+  statusTone: "preview" | "building";
+  icon: LucideIcon;
+};
+
+const groups: { label: string; items: NavItem[] }[] = [
+  { label: "مساحة العمل", items: [
+    { label: "الرئيسية", href: "/", icon: LayoutDashboard },
+    { label: "المحادثة الذكية", href: "/chat", icon: Bot },
+    { label: "المشروعات", href: "/projects", icon: FolderKanban }
+  ]},
+  { label: "الإبداع والإنتاج", items: [
+    { label: "الملفات والمعرفة", href: "/files", icon: FileText },
+    { label: "استوديو الصور", href: "/studio", icon: ImageIcon },
+    { label: "محرر البرمجة", href: "/code", icon: Code2 }
+  ]},
+  { label: "الذكاء الاصطناعي", items: [
+    { label: "الوكلاء الذكيون", href: "/agents", icon: BrainCircuit },
+    { label: "سير العمل", href: "/workflows", icon: Workflow },
+    { label: "قاعدة المعرفة", href: "/knowledge", icon: Boxes }
+  ]},
+  { label: "الإدارة", items: [
+    { label: "لوحة الإدارة", href: "/admin", icon: ShieldCheck },
+    { label: "المستخدمون والصلاحيات", href: "/admin/users", icon: Users },
+    { label: "التحليلات والمراقبة", href: "/admin/metrics", icon: Gauge }
+  ]},
+  { label: "النظام", items: [
+    { label: "الإعدادات", href: "/settings", icon: Settings2 }
+  ]}
+];
+
+const tools: ToolItem[] = [
+  {
+    title: "المحادثة الذكية",
+    description: "مساحة حوار مستقلة مع سجل محادثات وسياق مستمر.",
+    tag: "AI CHAT",
+    href: "/chat",
+    status: "تجربة أولية",
+    statusTone: "preview",
+    icon: Bot
+  },
+  {
+    title: "إدارة المشروعات",
+    description: "نظّم أفكارك في مشروعات، وأضف وصفًا لكل مشروع.",
+    tag: "PROJECTS",
+    href: "/projects",
+    status: "تجربة أولية",
+    statusTone: "preview",
+    icon: FolderKanban
+  },
+  {
+    title: "استوديو الصور",
+    description: "مساحة مخصصة لتجهيز أدوات إنشاء الصور وتعديلها.",
+    tag: "IMAGE STUDIO",
+    href: "/studio",
+    status: "قيد التطوير",
+    statusTone: "building",
+    icon: ImageIcon
+  },
+  {
+    title: "الملفات والمعرفة",
+    description: "واجهة مستقبلية لإدارة المستندات وتجهيزها للتحليل.",
+    tag: "DOCUMENTS",
+    href: "/files",
+    status: "قيد التطوير",
+    statusTone: "building",
+    icon: FileText
+  },
+  {
+    title: "محرر البرمجة",
+    description: "مساحة عمل للكود والمراجعة — دون تشغيل أكواد غير معزولة.",
+    tag: "CODE STUDIO",
+    href: "/code",
+    status: "قيد التطوير",
+    statusTone: "building",
+    icon: Code2
+  },
+  {
+    title: "الوكلاء الذكيون",
+    description: "تصميم أدوار متخصصة للمساعدة في التخطيط والمراجعة.",
+    tag: "AI AGENTS",
+    href: "/agents",
+    status: "قيد التطوير",
+    statusTone: "building",
+    icon: BrainCircuit
+  }
+];
+
+export default function Home() {
+  const [mobile, setMobile] = useState(false);
+  const [search, setSearch] = useState("");
+
+  const filteredTools = useMemo(() => {
+    const query = search.trim().toLocaleLowerCase("ar");
+    if (!query) return tools;
+    return tools.filter((tool) =>
+      `${tool.title} ${tool.description} ${tool.tag}`.toLocaleLowerCase("ar").includes(query)
+    );
+  }, [search]);
+
+  return (
+    <main className="shell v3Shell">
+      <aside className={mobile ? "sidebar v3Sidebar open" : "sidebar v3Sidebar"}>
+        <div className="brand v3Brand">
+          <div className="mark">N</div>
+          <div>
+            <b>NEXUS SYSTEM</b>
+            <strong>LIDO</strong>
+            <small>PROFESSOR · V3</small>
+          </div>
+          <button className="close" onClick={() => setMobile(false)} aria-label="إغلاق القائمة">
+            <X size={19} />
+          </button>
+        </div>
+
+        <div className="workspace v3Workspace">
+          <span className="avatar">NL</span>
+          <span><b>مساحة العمل</b><small>بيئة تطوير V3</small></span>
+          <span className="v3Pulse" aria-label="معاينة محلية" />
+        </div>
+
+        <Link className="new v3New" href="/projects" onClick={() => setMobile(false)}>
+          <Plus size={16} /> مشروع جديد
+        </Link>
+
+        <nav className="nav v3Nav" aria-label="التنقل الرئيسي">
+          {groups.map((group) => (
+            <section key={group.label}>
+              <small>{group.label}</small>
+              {group.items.map(({ label, href, icon: Icon }) => (
+                <Link
+                  key={href}
+                  href={href}
+                  className={href === "/" ? "navItem active" : "navItem"}
+                  onClick={() => setMobile(false)}
+                >
+                  <Icon size={17} />{label}
+                </Link>
+              ))}
+            </section>
+          ))}
+        </nav>
+
+        <div className="user v3User">
+          <div className="avatar">PL</div>
+          <span><b>PROFESSOR LIDO</b><small>Development workspace</small></span>
+          <Settings2 size={16} />
+        </div>
+      </aside>
+
+      {mobile && <button className="scrim" onClick={() => setMobile(false)} aria-label="إغلاق القائمة" />}
+
+      <section className="main v3Main">
+        <header className="top v3Topbar">
+          <button className="menu" onClick={() => setMobile(true)} aria-label="فتح القائمة">
+            <Menu size={20} />
+          </button>
+          <span className="v3Breadcrumb">NEXUS LIDO <i>/</i> <b>الرئيسية</b></span>
+          <label className="v3Search">
+            <Search size={16} />
+            <input
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="ابحث عن أداة..."
+              aria-label="ابحث عن أداة"
+            />
+          </label>
+          <span className="v3PreviewLabel">DEVELOPMENT PREVIEW</span>
+          <Link className="topLogin" href="/login">تسجيل الدخول</Link>
+        </header>
+
+        <div className="content v3Content">
+          <div className="v3Welcome">
+            <div>
+              <small><span /> NEXUS LIDO · INTELLIGENCE WORKSPACE</small>
+              <h1>مساحة واحدة، <em>احتمالات بلا حدود.</em></h1>
+              <p>ابدأ من الفكرة، وانتقل إلى المحادثة والإبداع وتنظيم مشروعاتك.</p>
+            </div>
+            <div className="v3Version">VERSION <b>03</b><span>EARLY ACCESS</span></div>
+          </div>
+
+          <section className="v3Hero">
+            <div className="v3HeroCopy">
+              <div className="v3Eyebrow"><Sparkles size={14} /> INTELLIGENCE · CREATIVITY · CONTROL</div>
+              <h2>فكرتك تستحق<br /><em>نظامًا أقوى.</em></h2>
+              <p>منصة LIDO تتطور لتجمع أدوات الذكاء الاصطناعي في تجربة واحدة واضحة ومنظمة.</p>
+              <div className="v3HeroActions">
+                <Link href="/chat" className="v3PrimaryAction">ابدأ المحادثة <ArrowUpLeft size={16} /></Link>
+                <Link href="/projects" className="v3SecondaryAction">استكشف المشروعات</Link>
+              </div>
+            </div>
+
+            <div className="v3CoreVisual" aria-label="رسم تجريدي لنواة NEXUS">
+              <div className="v3Orbit v3OrbitOne" />
+              <div className="v3Orbit v3OrbitTwo" />
+              <div className="v3Orbit v3OrbitThree" />
+              <div className="v3CoreGlow" />
+              <div className="v3Core"><span>N</span><small>NEXUS CORE</small></div>
+              <div className="v3FloatTag v3FloatTop">THINK <b>↗</b></div>
+              <div className="v3FloatTag v3FloatBottom">CREATE <b>✦</b></div>
+            </div>
+
+            <div className="v3HeroFoot">
+              <span>01 <b>SMART WORKSPACE</b></span>
+              <span>02 <b>CREATIVE TOOLS</b></span>
+              <span>03 <b>SECURE BY DESIGN</b></span>
+            </div>
+          </section>
+
+          <div className="v3SectionHead">
+            <div><small>YOUR TOOLKIT</small><h2>مركز الأدوات</h2><p>بعض المساحات في مرحلة المعاينة، والباقي قيد البناء.</p></div>
+            <span>{filteredTools.length.toString().padStart(2, "0")} / {tools.length.toString().padStart(2, "0")} MODULES</span>
+          </div>
+
+          {filteredTools.length > 0 ? (
+            <div className="v3ToolGrid">
+              {filteredTools.map(({ title, description, tag, href, status, statusTone, icon: Icon }, index) => (
+                <Link className="v3ToolCard" href={href} key={href}>
+                  <div className="v3ToolTop">
+                    <span className="v3ToolIcon"><Icon size={21} /></span>
+                    <span className="v3ToolIndex">0{index + 1}</span>
+                  </div>
+                  <small className="v3ToolTag">{tag}</small>
+                  <h3>{title}</h3>
+                  <p>{description}</p>
+                  <div className="v3ToolBottom">
+                    <span className={`v3Status ${statusTone}`}>{status}</span>
+                    <ArrowUpLeft size={16} />
+                  </div>
+                </Link>
+              ))}
+            </div>
+          ) : (
+            <div className="v3NoResults">لا توجد أداة تطابق كلمة البحث. جرّب كلمة أخرى.</div>
+          )}
+
+          <div className="v3BottomGrid">
+            <section className="v3InfoPanel">
+              <small>BUILD STATUS</small>
+              <h3>حالة تطوير المنصة</h3>
+              <div className="v3StatusLine"><span className="v3StatusDot preview" /><b>المحادثة والمشروعات</b><em>نسخة أولية تحتاج إعداد الخادم</em></div>
+              <div className="v3StatusLine"><span className="v3StatusDot building" /><b>الاستوديو والملفات والكود</b><em>قيد التطوير والاختبار</em></div>
+              <div className="v3StatusLine"><span className="v3StatusDot building" /><b>الإدارة والتحليلات</b><em>تحتاج ربط الصلاحيات والبيانات</em></div>
+            </section>
+
+            <section className="v3InfoPanel v3QuickPanel">
+              <small>QUICK ACCESS</small>
+              <h3>اختصارات سريعة</h3>
+              <Link href="/chat"><Bot size={16} /> محادثة جديدة <ArrowUpLeft size={14} /></Link>
+              <Link href="/projects"><FolderKanban size={16} /> مشروعاتي <ArrowUpLeft size={14} /></Link>
+              <Link href="/settings"><Settings2 size={16} /> إعدادات المنصة <ArrowUpLeft size={14} /></Link>
+            </section>
+          </div>
+
+          <footer className="v3Footer">
+            <span>NEXUS LIDO PROFESSOR · V3</span>
+            <span>نسخة تطوير منفصلة — لم يتم نشرها على الموقع العام</span>
+          </footer>
+        </div>
+      </section>
+    </main>
+  );
+}
