@@ -16,20 +16,20 @@
 async function send(){
 const text=$('prompt').value.trim();if(!text&&!files.length)return;if(!current)newSession();if(!current)return;
 const attached=files.map(f=>f.name);
-const fileContext=pendingFile?'\\n\\nمحتوى الملف '+pendingFile.name+':\\n'+String(pendingFile.text||'').slice(0,5000):'';
-const userText=text+(attached.length?'\\n\\nالملفات المختارة (أسماؤها فقط): '+attached.join('، '):'')+fileContext;
+const fileContext=pendingFile?'\n\nمحتوى الملف '+pendingFile.name+':\n'+String(pendingFile.text||'').slice(0,5000):'';
+const userText=text+(attached.length?'\n\nالملفات المختارة (أسماؤها فقط): '+attached.join('، '):'')+fileContext;
 pendingFile=null;current.messages.push({role:'user',text:userText});if(current.messages.length===1)current.title=text.slice(0,42)||'محادثة مع ملفات';current.updated=Date.now();addMessage(userText,'user');
 $('prompt').value='';$('prompt').style.height='';files=[];renderFiles();save();renderHistory();
 const wait=addMessage('جاري تجهيز الرد…','assistant');wait.classList.add('streaming');$('send').disabled=true;
 try{
-const context=current.messages.slice(-8).map(m=>(m.role==='user'?'المستخدم: ':'PROFESSOR LIDO: ')+String(m.text||'').slice(-2400)).join('\\n');
+const context=current.messages.slice(-8).map(m=>(m.role==='user'?'المستخدم: ':'PROFESSOR LIDO: ')+String(m.text||'').slice(-2400)).join('\n');
 const res=await fetch('/api/chat/stream',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({goal:context,language:'ar'})});
 if(!res.ok){const err=await res.json().catch(()=>({}));throw new Error((err.error||'تعذر إكمال الطلب')+(err.providerStatus?' ('+err.providerStatus+')':''))}
 let answer='',paintQueued=false;
 if(res.headers.get('content-type')?.includes('text/event-stream')){
 const reader=res.body.getReader(),decoder=new TextDecoder();let buffer='';
-const consume=event=>{for(const line of event.split('\\n')){if(!line.startsWith('data:'))continue;const raw=line.slice(5).trim();if(!raw||raw==='[DONE]')continue;try{const packet=JSON.parse(raw);const piece=packet.candidates?.flatMap(c=>c.content?.parts||[]).map(p=>p.text||'').join('')||'';if(piece){answer+=piece;if(!paintQueued){paintQueued=true;requestAnimationFrame(()=>{paintQueued=false;wait.querySelector('p').textContent=answer;const t=$('thread');if(t.scrollHeight-t.scrollTop-t.clientHeight<180)t.scrollTop=t.scrollHeight})}}catch{}}};
-while(true){const chunk=await reader.read();if(chunk.done)break;buffer+=decoder.decode(chunk.value,{stream:true}).replace(/\\r\\n/g,'\\n');const events=buffer.split('\\n\\n');buffer=events.pop()||'';events.forEach(consume)}
+const consume=event=>{for(const line of event.split('\n')){if(!line.startsWith('data:'))continue;const raw=line.slice(5).trim();if(!raw||raw==='[DONE]')continue;try{const packet=JSON.parse(raw);const piece=packet.candidates?.flatMap(c=>c.content?.parts||[]).map(p=>p.text||'').join('')||'';if(piece){answer+=piece;if(!paintQueued){paintQueued=true;requestAnimationFrame(()=>{paintQueued=false;wait.querySelector('p').textContent=answer;const t=$('thread');if(t.scrollHeight-t.scrollTop-t.clientHeight<180)t.scrollTop=t.scrollHeight})}}catch{}}};
+while(true){const chunk=await reader.read();if(chunk.done)break;buffer+=decoder.decode(chunk.value,{stream:true}).replace(/\\r\n/g,'\n');const events=buffer.split('\n\n');buffer=events.pop()||'';events.forEach(consume)}
 if(buffer.trim())consume(buffer);
 }else{const data=await res.json();answer=data.answer||''}
 if(!answer)throw new Error('لم يصل رد نصي.');
