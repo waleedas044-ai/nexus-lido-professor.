@@ -87,6 +87,7 @@ async function clientKey(request: Request) {
 }
 async function rateLimit(env: Env, key: string, limit: number, windowSeconds: number) {
   const now = Math.floor(Date.now() / 1000);
+  await env.DB.prepare("DELETE FROM rate_limits WHERE expires_at < ?").bind(now).run();
   const windowStart = Math.floor(now / windowSeconds) * windowSeconds;
   const expiresAt = windowStart + windowSeconds;
   const row = await env.DB.prepare(
@@ -387,6 +388,8 @@ async function handle(request: Request, env: Env): Promise<Response> {
   }
 
   if (path === "/api/projects" && method === "POST") {
+    const writeLimit = await rateLimit(env, `write:user:${user.id}`, 60, 3600);
+    if (!writeLimit.allowed) return retryResponse(writeLimit.retryAfter);
     const body = await readJson<{ name?: string; description?: string }>(request, 8192);
     const name = body?.name?.trim() || "";
     const description = body?.description?.trim() || "";
@@ -402,6 +405,8 @@ async function handle(request: Request, env: Env): Promise<Response> {
   }
 
   if (conversationMatch && method === "DELETE") {
+    const writeLimit = await rateLimit(env, `write:user:${user.id}`, 60, 3600);
+    if (!writeLimit.allowed) return retryResponse(writeLimit.retryAfter);
     const result = await env.DB.prepare(
       "DELETE FROM conversations WHERE id=? AND owner_id=?"
     ).bind(conversationMatch[1], user.id).run();
@@ -411,6 +416,8 @@ async function handle(request: Request, env: Env): Promise<Response> {
 
   const projectMatch = path.match(/^\/api\/projects\/([0-9a-f-]+)$/i);
   if (projectMatch && method === "PATCH") {
+    const writeLimit = await rateLimit(env, `write:user:${user.id}`, 60, 3600);
+    if (!writeLimit.allowed) return retryResponse(writeLimit.retryAfter);
     const body = await readJson<{ name?: string; description?: string }>(request, 8192);
     const name = body?.name?.trim() || "";
     const description = body?.description?.trim() || "";
@@ -424,6 +431,8 @@ async function handle(request: Request, env: Env): Promise<Response> {
     return json({ success: true, id: projectMatch[1], name, description });
   }
   if (projectMatch && method === "DELETE") {
+    const writeLimit = await rateLimit(env, `write:user:${user.id}`, 60, 3600);
+    if (!writeLimit.allowed) return retryResponse(writeLimit.retryAfter);
     const result = await env.DB.prepare(
       "DELETE FROM projects WHERE id=? AND owner_id=?"
     ).bind(projectMatch[1], user.id).run();
