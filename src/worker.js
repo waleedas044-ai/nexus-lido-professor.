@@ -51,39 +51,54 @@ export default {
 
       try {
         const model = env.GEMINI_MODEL || "gemini-3.8-flash";
-        const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "x-goog-api-key": env.GEMINI_API_KEY,
-            "Api-Revision": "2026-05-20"
-          },
-          body: JSON.stringify({
-            model,
-            input: prompt,
-            store: false,
-            generation_config: {
-              temperature: 0.65,
-              max_output_tokens: 900
-            }
-          })
-        });
+        const upstream = await fetch(
+          "https://generativelanguage.googleapis.com/v1beta/models/" +
+            encodeURIComponent(model) +
+            ":generateContent",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "x-goog-api-key": env.GEMINI_API_KEY
+            },
+            body: JSON.stringify({
+              contents: [{ role: "user", parts: [{ text: prompt }] }],
+              generationConfig: {
+                temperature: 0.65,
+                maxOutputTokens: 900
+              }
+            })
+          }
+        );
 
         const data = await upstream.json().catch(() => ({}));
         if (!upstream.ok) {
-          console.error("Gemini API error status:", upstream.status);
-          return json({ error: "Gemini could not answer. Check the secret, model access, and API quota in Cloudflare and Google AI Studio." }, 502);
+          // Keep diagnostics in Cloudflare logs only; never log the API key.
+          console.error(
+            "Gemini API error:",
+            upstream.status,
+            typeof data?.error?.message === "string" ? data.error.message.slice(0, 500) : "No error message"
+          );
+
+          const message = upstream.status === 429
+            ? "Gemini usage limit reached. Check your Google AI Studio quota and try again later."
+            : upstream.status === 401 || upstream.status === 403
+              ? "Gemini rejected the API key or its access. Check the key and project in Google AI Studio."
+              : "Gemini could not answer. Check the Cloudflare logs for the Google API error.";
+          return json({ error: message }, 502);
         }
 
-        const answer = data?.steps
-          ?.filter(step => step.type === "model_output")
-          ?.flatMap(step => Array.isArray(step.content) ? step.content : [])
-          ?.filter(part => part.type === "text" && typeof part.text === "string")
+        const answer = data?.candidates
+          ?.flatMap(candidate => Array.isArray(candidate?.content?.parts) ? candidate.content.parts : [])
+          ?.filter(part => typeof part.text === "string")
           ?.map(part => part.text)
           .join("\n")
           .trim();
 
-        if (!answer) return json({ error: "Gemini returned an empty answer. Please try again." }, 502);
+        if (!answer) {
+          console.error("Gemini returned no text. Finish reason:", data?.candidates?.[0]?.finishReason || "unknown");
+          return json({ error: "Gemini returned an empty answer. Please try again." }, 502);
+        }
         return json({ answer }, 200);
       } catch (error) {
         console.error("Gemini request failed:", error?.name || "Error");
