@@ -82,7 +82,7 @@ export default {
                 contents: [{ role: "user", parts: [{ text: prompt }] }],
                 generationConfig: {
                   temperature: 0.65,
-                  maxOutputTokens: Math.max(256, Math.min(1500, Number(settings.maxOutputTokens) || 650))
+                  maxOutputTokens: Math.max(256, Math.min(800, Number(settings.maxOutputTokens) || 650))
                 }
               })
             }
@@ -234,7 +234,7 @@ async function streamChat(request, env, url) {
     try {
       const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(models[i]) + ":streamGenerateContent?alt=sse", {
         method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
-        body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { temperature: 0.65, maxOutputTokens: Math.max(256, Math.min(1500, Number(settings.maxOutputTokens) || 650)) } })
+        body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { temperature: 0.65, maxOutputTokens: Math.max(256, Math.min(800, Number(settings.maxOutputTokens) || 650)) } })
       });
       if (!upstream.ok) {
         const data = await upstream.json().catch(() => ({}));
@@ -305,7 +305,7 @@ async function adminApi(request, env, path) {
     let b; try { b = await request.json(); } catch { return json({ error: "Invalid JSON." }, 400); }
     const next = { siteTitle: clean(b.siteTitle, 90, ADMIN_DEFAULTS.siteTitle), description: clean(b.description, 300, ADMIN_DEFAULTS.description), announcement: clean(b.announcement, 220, ""),
       maintenance: !!b.maintenance, featureChat: b.featureChat !== false, featureStudio: b.featureStudio !== false, featureFiles: b.featureFiles !== false, featureCode: b.featureCode !== false,
-      maxOutputTokens: Math.max(256, Math.min(1500, Number(b.maxOutputTokens) || 650)) };
+      maxOutputTokens: Math.max(256, Math.min(800, Number(b.maxOutputTokens) || 650)) };
     await env.ADMIN_KV.put("settings", JSON.stringify(next));
     return json({ ok: true, settings: next });
   }
