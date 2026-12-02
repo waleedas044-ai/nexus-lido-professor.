@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#080912"/><stop offset=".48" stop-color="#28121b"/><stop offset=".78" stop-color="#8c4827"/><stop offset="1" stop-color="#130e15"/></linearGradient>
+ <radialGradient id="sun"><stop stop-color="#ffd994" stop-opacity=".95"/><stop offset=".3" stop-color="#e7a64e" stop-opacity=".34"/><stop offset="1" stop-color="#b54a32" stop-opacity="0"/></radialGradient>
+ <linearGradient id="mountain" x2="0" y2="1"><stop stop-color="#5b3b43"/><stop offset="1" stop-color="#151522"/></linearGradient>
+ <linearGradient id="water" x2="0" y2="1"><stop stop-color="#31202b"/><stop offset="1" stop-color="#050912"/></linearGradient>
+ <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#f7d58d"/><stop offset="1" stop-color="#9b5b2c"/></linearGradient>
+ <filter id="blur"><feGaussianBlur stdDeviation="32"/></filter>
+</defs>
+<rect width="1600" height="1000" fill="url(#sky)"/>
+<ellipse cx="1060" cy="350" rx="430" ry="270" fill="url(#sun)"/>
+<g opacity=".45" fill="#f0c27d"><circle cx="180" cy="115" r="2"/><circle cx="365" cy="190" r="1.5"/><circle cx="620" cy="100" r="2"/><circle cx="1300" cy="130" r="2"/><circle cx="1480" cy="230" r="1.5"/><circle cx="980" cy="75" r="1.5"/></g>
+<path d="M0 545 130 390 230 455 390 260 520 420 670 220 820 430 980 250 1130 425 1290 205 1430 400 1600 260 1600 710 0 710Z" fill="#382b39"/>
+<path d="M0 600 160 430 270 540 440 330 590 520 770 305 940 540 1100 345 1240 530 1400 310 1600 500 1600 760 0 760Z" fill="url(#mountain)"/>
+<path d="M390 260 350 326 402 308 440 354 480 322 520 420 460 395 430 370 390 390 365 350Z M670 220 620 310 680 286 720 330 760 282 820 430 770 384 720 362 680 390 645 340Z M1290 205 1240 290 1300 270 1340 318 1380 280 1430 400 1380 360 1340 342 1300 355 1265 315Z" fill="#d9c0aa" opacity=".28"/>
+<path d="M0 680 190 580 340 650 500 520 670 665 850 500 1020 650 1190 530 1360 660 1510 560 1600 625 1600 800 0 800Z" fill="#1a1724"/>
+<g opacity=".8" fill="#0c0d18"><path d="M0 640 80 570 150 640 220 555 300 650 370 590 450 675 0 730Z"/><path d="M1110 650 1190 565 1270 650 1340 570 1420 660 1500 590 1600 670 1600 760Z"/></g>
+<!-- far castle -->
+<g transform="translate(1110 325)" fill="#17121c" stroke="#b88b55" stroke-opacity=".45" stroke-width="4">
+ <path d="M-85 300V120H-45V70H-10V135H28V40H70V150H115V300Z"/>
+ <path d="M-60 120-60 40-42 20-24 40-24 120M10 135V0L28-25 46 0V135M80 150V75L98 55 116 75V150" fill="#201722"/>
+ <path d="M-120 300H150V330H-120Z" fill="#100f18"/>
+ <g fill="#e8b96a" stroke="none"><rect x="-43" y="155" width="10" height="30"/><rect x="35" y="180" width="10" height="28"/><rect x="92" y="190" width="8" height="24"/><rect x="-3" y="220" width="12" height="45"/></g>
+</g>
+<!-- bridge lights -->
+<path d="M900 615 Q1080 555 1200 610 T1510 600" fill="none" stroke="#d49b54" stroke-width="5" opacity=".7"/>
+<g fill="#f7c977"><circle cx="980" cy="598" r="5"/><circle cx="1080" cy="590" r="5"/><circle cx="1180" cy="595" r="5"/><circle cx="1280" cy="608" r="5"/><circle cx="1380" cy="606" r="5"/><circle cx="1480" cy="600" r="5"/></g>
+<!-- fjord -->
+<path d="M0 690 Q240 650 460 710 T900 690 T1300 705 T1600 675V1000H0Z" fill="url(#water)"/>
+<path d="M0 745 Q260 710 510 760 T1000 740 T1600 755" fill="none" stroke="#c38c53" stroke-opacity=".25" stroke-width="3"/>
+<path d="M0 825 Q300 785 600 835 T1200 815 T1600 830" fill="none" stroke="#b7804c" stroke-opacity=".18" stroke-width="2"/>
+<g opacity=".25" stroke="#e5b777" stroke-width="2"><path d="M950 700h250"/><path d="M1030 730h180"/><path d="M1210 770h190"/><path d="M780 790h240"/><path d="M400 850h250"/></g>
+<!-- longship silhouette -->
+<g transform="translate(320 730)" fill="#090b12" stroke="#b9824d" stroke-opacity=".5" stroke-width="4">
+ <path d="M-190 15 Q-120 85 50 80 Q160 70 220 0 L165 30 Q40 52 -120 30Z"/>
+ <path d="M-45 10V-145M-45-140 90-35H-45Z" fill="#6b2028" stroke="#d5a25f"/>
+ <path d="M-45-140-145-40H-45Z" fill="#321720" stroke="#d5a25f"/>
+ <path d="M-45-145V-175" stroke="#d5a25f" stroke-width="6"/>
+ <g fill="#d9b16d" stroke="none"><circle cx="-120" cy="28" r="7"/><circle cx="-70" cy="38" r="7"/><circle cx="-20" cy="42" r="7"/><circle cx="30" cy="40" r="7"/><circle cx="80" cy="34" r="7"/><circle cx="130" cy="25" r="7"/></g>
+</g>
+<!-- foreground rocks and pines -->
+<path d="M0 900 150 800 260 870 390 810 500 900 650 830 790 900 0 1000Z" fill="#080a12"/>
+<path d="M1150 1000 1280 840 1390 910 1500 790 1600 870V1000Z" fill="#070912"/>
+<g fill="#080b13"><path d="M1320 850 1360 760 1400 850Z"/><path d="M1350 900 1390 790 1430 900Z"/><path d="M1450 870 1490 755 1530 870Z"/><path d="M1500 920 1540 810 1580 920Z"/></g>
+<!-- subtle rune halo -->
+<circle cx="800" cy="435" r="265" fill="none" stroke="#d9a75c" stroke-opacity=".12" stroke-width="3" stroke-dasharray="3 22"/>
+<circle cx="800" cy="435" r="225" fill="none" stroke="#d9a75c" stroke-opacity=".08" stroke-width="2"/>
+<rect width="1600" height="1000" fill="#070811" opacity=".2"/>
+</svg>
