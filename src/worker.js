@@ -267,10 +267,19 @@ async function streamChat(request, env, url) {
 async function editImage(request, env, url) {
   const origin = request.headers.get("Origin");
   if (origin && origin !== url.origin) return json({ error: "Origin not allowed." }, 403);
+  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders(url.origin) });
   if (request.method !== "POST") return json({ error: "Method not allowed." }, 405);
-  const gate = await chatGate(env); if (gate) return gate;
-  if (!env.GEMINI_API_KEY) return json({ error: "Gemini is not configured. Add GEMINI_API_KEY as a Cloudflare Secret." }, 503);
-  let body; try { body = await request.json(); } catch { return json({ error: "Please send valid JSON." }, 400); }
+
+  const gate = await chatGate(env);
+  if (gate) return gate;
+  if (!env.AI || typeof env.AI.run !== "function") {
+    return json({ error: "خدمة توليد الصور في Cloudflare AI غير مفعّلة. راجع ربط AI في إعدادات Worker." }, 503);
+  }
+
+  let body;
+  try { body = await request.json(); }
+  catch { return json({ error: "Please send valid JSON." }, 400); }
+
   const prompt = typeof body?.prompt === "string" ? body.prompt.trim() : "";
   const image = body?.image;
   const mimeType = typeof image?.mimeType === "string" ? image.mimeType.toLowerCase() : "";
@@ -279,53 +288,71 @@ async function editImage(request, env, url) {
   if (prompt.length > 3000) return json({ error: "وصف التعديل طويل جدًا." }, 413);
   if (!["image/jpeg", "image/png", "image/webp"].includes(mimeType)) return json({ error: "اختار صورة JPG أو PNG أو WEBP للتعديل." }, 415);
   if (!data || !/^[A-Za-z0-9+/]+={0,2}$/.test(data)) return json({ error: "بيانات الصورة غير صحيحة." }, 400);
-  const bytes = Math.floor(data.length * 3 / 4) - (data.endsWith("==") ? 2 : data.endsWith("=") ? 1 : 0);
-  if (bytes > 5 * 1024 * 1024) return json({ error: "الصورة لازم تكون أقل من 5MB." }, 413);
 
-  // Current Gemini image models require TEXT+IMAGE output; image-only and the old
-  // preview model name can cause text-only/error responses instead of an image.
-  const models = [...new Set([env.GEMINI_IMAGE_MODEL || "gemini-3.1-flash-image", "gemini-3.1-flash-lite-image"])];
+  const bytesLength = Math.floor(data.length * 3 / 4) - (data.endsWith("==") ? 2 : data.endsWith("=") ? 1 : 0);
+  if (bytesLength > 5 * 1024 * 1024) return json({ error: "الصورة لازم تكون أقل من 5MB." }, 413);
+  if (bytesLength > 900 * 1024) return json({ error: "الصورة كبيرة على خدمة التعديل. صغّرها إلى أقل من 900KB وحاول مرة أخرى." }, 413);
+
   const editPrompt = [
-    "You are an image-editing engine. Return an edited image, not instructions or a refusal in text.",
-    "Use the attached image as the source image.",
-    "Preserve the person's identity, facial features, pose, and composition unless the user explicitly asks to change them.",
-    "Make the requested edit directly and keep the result visually coherent.",
-    "User's edit request: " + prompt
+    "Edit the supplied source image directly. Return a finished edited image, not text, instructions, or a description.",
+    "Treat the input image as the source and preserve the subject's identity and recognizable facial features unless the user specifically asks to change them.",
+    "Apply this edit faithfully and keep the image coherent and high quality:",
+    prompt
   ].join("\n");
-  let lastError = null;
-  for (let index = 0; index < models.length; index++) {
-    const model = models[index];
-    try {
-      const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
-        body: JSON.stringify({
-          contents: [{ role: "user", parts: [{ text: editPrompt }, { inlineData: { mimeType, data } }] }],
-          generationConfig: { responseModalities: ["TEXT", "IMAGE"], imageConfig: { imageSize: "1K" }, temperature: 0.4 }
-        })
-      });
-      const result = await upstream.json().catch(() => ({}));
-      const parts = result?.candidates?.flatMap(c => Array.isArray(c?.content?.parts) ? c.content.parts : []) || [];
-      const output = parts.find(p => p?.inlineData?.data && p?.inlineData?.mimeType);
-      if (upstream.ok && output) return json({ image: output.inlineData.data, mimeType: output.inlineData.mimeType, model }, 200);
 
-      const providerMessage = typeof result?.error?.message === "string" ? result.error.message.slice(0, 300) : "";
-      console.error("Gemini image edit attempt failed", { status: upstream.status, model, reason: output ? "image-part-missing" : "no-image-output" });
-      lastError = { status: upstream.status, message: providerMessage, model };
-      // Retry once with the faster image-capable fallback if the primary model
-      // rejects the request, is busy, or returns text without an image.
-      if (index < models.length - 1) continue;
-      if (upstream.status === 429) return json({ error: "وصل حد استخدام توليد الصور. جرّب لاحقًا.", providerStatus: 429 }, 429);
-      if (upstream.status === 401 || upstream.status === 403) return json({ error: "مفتاح Gemini لا يملك صلاحية نموذج الصور. راجع تفعيل النموذج في مشروع Google AI.", providerStatus: upstream.status }, 502);
-      if (upstream.status === 503) return json({ error: "محرك الصور مشغول حاليًا بعد محاولة إعادة تلقائية. جرّب بعد قليل.", providerStatus: 503 }, 502);
-      return json({ error: "محرك الصور لم يُرجع صورة بعد إعادة المحاولة. تأكد من إتاحة نماذج الصور لحساب Gemini.", providerStatus: upstream.status || 502 }, 502);
-    } catch (error) {
-      console.error("Image edit request failed", { model, name: error?.name || "Error" });
-      lastError = { status: 0, model };
-      if (index === models.length - 1) return json({ error: "تعذر الاتصال بمحرك الصور بعد إعادة المحاولة." }, 502);
+  try {
+    const imageBytes = Uint8Array.from(atob(data), character => character.charCodeAt(0));
+    const form = new FormData();
+    form.append("prompt", editPrompt);
+    form.append("input_image_0", new Blob([imageBytes], { type: mimeType }), "source-image");
+    form.append("width", "1024");
+    form.append("height", "1024");
+    form.append("guidance", "4");
+
+    // Workers AI FLUX.2 Klein expects multipart form data for prompt + reference image.
+    // Passing a Request body preserves the generated multipart boundary.
+    const multipartRequest = new Request("https://multipart.invalid", { method: "POST", body: form });
+    const model = env.CLOUDFLARE_IMAGE_MODEL || "@cf/black-forest-labs/flux-2-klein-4b";
+    const result = await env.AI.run(model, {
+      multipart: {
+        body: multipartRequest.body,
+        contentType: multipartRequest.headers.get("content-type")
+      }
+    });
+
+    let imageBase64 = "";
+    if (typeof result?.image === "string") {
+      imageBase64 = result.image;
+    } else if (result?.image instanceof ArrayBuffer) {
+      imageBase64 = bytesToBase64(new Uint8Array(result.image));
+    } else if (ArrayBuffer.isView(result?.image)) {
+      imageBase64 = bytesToBase64(new Uint8Array(result.image.buffer, result.image.byteOffset, result.image.byteLength));
+    } else if (result?.image?.data && typeof result.image.data === "string") {
+      imageBase64 = result.image.data;
     }
+
+    if (!imageBase64) {
+      console.error("Cloudflare image model returned no image data", { model });
+      return json({ error: "موديل الصور رجّع استجابة من غير صورة. جرّب وصف تعديل أبسط أو أعد المحاولة." }, 502);
+    }
+    return json({ image: imageBase64, mimeType: "image/png", model }, 200);
+  } catch (error) {
+    const message = String(error?.message || "");
+    console.error("Cloudflare image edit failed:", { model: env.CLOUDFLARE_IMAGE_MODEL || "@cf/black-forest-labs/flux-2-klein-4b", error: message.slice(0, 300) });
+    if (/quota|limit|billing|payment|neurons/i.test(message)) {
+      return json({ error: "حصة Cloudflare Workers AI انتهت أو تحتاج تفعيل الفوترة. جرّب بعد تجدد الحصة." }, 429);
+    }
+    return json({ error: "تعذّر تعديل الصورة عبر Cloudflare AI. تأكد من تفعيل Workers AI في حساب Cloudflare ثم جرّب مرة أخرى." }, 502);
   }
-  return json({ error: "تعذر تعديل الصورة.", providerStatus: lastError?.status || 502 }, 502);
+}
+
+function bytesToBase64(bytes) {
+  let binary = "";
+  const chunkSize = 0x8000;
+  for (let offset = 0; offset < bytes.length; offset += chunkSize) {
+    binary += String.fromCharCode(...bytes.subarray(offset, offset + chunkSize));
+  }
+  return btoa(binary);
 }
 
 async function chatGate(env) {
