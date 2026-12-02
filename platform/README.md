@@ -1,32 +1,45 @@
-# THE PROFESSOR LIDO — Platform V3
+# NEXUS LIDO PROFESSOR — Platform V3
 
-A separate development branch; the currently deployed Cloudflare website is untouched.
+This is a separate development platform. The currently deployed Cloudflare website and `main` branch remain untouched.
 
-## Stack
-- Next.js 15 + TypeScript frontend
-- FastAPI + SQLAlchemy async backend
-- PostgreSQL (pgvector-ready) for persistent conversations and projects
-- Redis service provisioned for future queues/cache
-- Docker Compose for local development
+## Browser application and active API
 
-## Windows startup
-1. Install Docker Desktop and Node.js LTS.
+- Next.js 15 + TypeScript frontend.
+- Cloudflare Worker API in `cloudflare-api/` is the API configured in `lib/api.ts`.
+- Cloudflare D1 stores accounts, conversations, messages, projects, and rate-limit counters.
+- Gemini is called only from the Worker; keep `GEMINI_API_KEY` in Worker secrets.
+- Browser login uses an HttpOnly cookie session; the frontend keeps only a display hint in localStorage.
+
+The separate `apps/api/` FastAPI + PostgreSQL implementation is an earlier local prototype. Its `x-workspace-user` development header is not authentication. Do not expose that prototype publicly or use it as the V3 production API.
+
+## Local frontend development
+
+1. Install Node.js LTS.
 2. Open PowerShell in the `platform` directory.
-3. Copy `.env.example` to `.env` and add your Gemini key locally (never commit it).
-4. Run `docker compose up --build`.
-5. In a second PowerShell window run `npm install`, then `npm run dev`.
-6. Open http://localhost:3000 and API docs at http://localhost:8000/docs.
+3. Run `npm install`.
+4. Configure the local frontend API URL and a local/test API environment. Do not point experimental work at production data.
+5. Run `npm run dev` and open `http://localhost:3000`.
 
-## Current implemented foundation
-- Responsive bilingual-ready RTL workspace shell (Arabic first).
-- Dedicated chat page with persistent conversation history in PostgreSQL.
-- Gemini server-side chat endpoint; key is read only from backend environment.
-- Project create/list API and PostgreSQL tables.
-- PostgreSQL and Redis services.
+For the Cloudflare API's local setup, read `cloudflare-api/README.md`. The V3 frontend requires the API's exact CORS origin and cookie credentials to be configured consistently.
 
-## Not production-ready yet
-The current `x-workspace-user` header is a local-development placeholder, not authentication. Do not expose this API publicly. Verified accounts, JWT/session authorization, admin RBAC, upload validation and private object storage, database migrations, rate limits, audit logs, backups, and isolated code execution are still required. Image editing/generation and document extraction workers are not implemented yet. UI presence does not mean those features work.
+## Implemented foundation
 
+- Responsive Arabic-first RTL workspace dashboard.
+- Separate chat page with conversation history stored in D1.
+- Gemini chat requests are made server-side.
+- Account registration/login with signed HttpOnly cookie sessions.
+- Owner-scoped conversation and project reads/writes.
+- Initial admin-only user listing endpoint.
+- D1-backed rate limits for authentication, chat, and write operations.
+- Explicit in-development labels for modules that are not implemented.
 
-## Cloudflare API connection status
-The login/register screen, authenticated API helper, chat page, and projects page are wired to the Cloudflare Worker API. The frontend currently expects `https://professor-lido-api.waleedas044.workers.dev`; change `platform/lib/api.ts` if your Worker hostname differs. The Worker still needs D1/R2 resource creation, its D1 database ID in `wrangler.jsonc`, the `GEMINI_API_KEY` and `JWT_SECRET` secrets, an exact `WEB_ORIGIN`, deployment, and live testing. Login tokens are currently stored in browser localStorage; this is a foundation, not a final hardened session design.
+## Not production-ready
+
+- This branch has not been built, deployed, or live-tested as part of the current changes.
+- D1 migrations and Worker secrets must be checked in the intended Cloudflare environment.
+- The frontend and API must be deployed together because the V3 API now uses cookie sessions rather than browser-stored bearer tokens.
+- Email verification, password recovery, session revocation, admin role-management UI, audit logs, backups, upload validation/scanning, private R2 endpoints, image generation/editing, document extraction, and isolated code execution remain incomplete.
+- The first administrator must be provisioned through a controlled owner operation; public registration cannot create an administrator.
+- No automated penetration test or production security certification has been performed.
+
+Never commit API keys, JWT secrets, database passwords, or real user data. Do not deploy this branch without explicit approval and a tested rollback plan.
