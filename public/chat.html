@@ -35,7 +35,11 @@ localText.push('\n\nمحتوى الملف '+f.name+':\n'+(await f.text()).slice(
 }else throw new Error('النوع '+ext+' لسه مش مدعوم. حاليًا الصور وPDF والملفات النصية فقط.');
 }
 }catch(e){alert(e.message||'تعذر تجهيز الملف.');return}
-const imageEditIntent=/(عدّل|عدل|تعديل|غيّر|غير|شيل|احذف|ضيف|اضف|خلي|حوّل|حول|بدّل|بدل|اعمل|عايز|عاوز|اريد|أريد|ارسم|صمم|ظبط|حسّن|حسن|طلّع|طلع|اعملها|خلفية|ملامح|قناع|إضاءة|اضاءة|لون|ألوان|الوان|صورة|الصورة|صورتي|بسرعة|نفس|جمّل|جمل|ستايل|edit|change|remove|add|replace|make it|image|background|face|portrait|style|generate|create|retouch|enhance)/i.test(text||'');\nconst wantsImageEdit=filePayload.length===1&&attached.length===1&&['image/jpeg','image/png','image/webp'].includes(filePayload[0].mimeType)&&imageEditIntent;
+const explicitImageAnalysis=/(حلل|تحليل|اشرح|وصف|اوصف|ما الذي|ماذا يوجد|اقرأ|استخرج النص|تعرف على|ما نوع|what is|describe|analyze|analyse|read the text|ocr)/i.test(text||'');
+const imageEditIntent=/(عدّل|عدل|تعديل|غيّر|غير|شيل|احذف|ضيف|اضف|خلي|حوّل|حول|بدّل|بدل|اعمل|عايز|عاوز|اريد|أريد|ارسم|صمم|ظبط|حسّن|حسن|طلّع|طلع|اعملها|خلفية|ملامح|قناع|إضاءة|اضاءة|لون|ألوان|الوان|صورة|الصورة|صورتي|بسرعة|نفس|جمّل|جمل|ستايل|edit|change|remove|add|replace|make it|image|background|face|portrait|style|generate|create|retouch|enhance)/i.test(text||'');
+// One attached image goes straight to image editing unless the user clearly
+// requests image analysis. Do not let the text-only assistant intercept edits.
+const wantsImageEdit=filePayload.length===1&&attached.length===1&&['image/jpeg','image/png','image/webp'].includes(filePayload[0].mimeType)&&!!text&&!explicitImageAnalysis;
 if(wantsImageEdit){
 const imageFile=filePayload[0],displayText=text+'\n\nطلب تعديل الصورة: '+attached[0];
 current.messages.push({role:'user',text:displayText});if(current.messages.length===1)current.title=text.slice(0,42)||'تعديل صورة';current.updated=Date.now();addMessage(displayText,'user');
