@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import {
-  Activity, ArrowUpLeft, Bot, Boxes, BrainCircuit, Code2, FileText,
+  ArrowUpLeft, Bot, Boxes, BrainCircuit, Code2, FileText,
   FolderKanban, Gauge, Image as ImageIcon, LayoutDashboard, Menu,
   Plus, Search, Settings2, ShieldCheck, Sparkles, Users, Workflow, X,
   type LucideIcon
@@ -220,7 +220,7 @@ export default function Home() {
             <div className="v3HeroFoot">
               <span>01 <b>SMART WORKSPACE</b></span>
               <span>02 <b>CREATIVE TOOLS</b></span>
-              <span>03 <b>SECURE BY DESIGN</b></span>
+              <span>03 <b>SECURITY ROADMAP</b></span>
             </div>
           </section>
 
