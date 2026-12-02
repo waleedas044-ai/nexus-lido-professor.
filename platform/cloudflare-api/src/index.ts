@@ -63,7 +63,7 @@ async function handle(request: Request, env: Env): Promise<Response> {
   if (!env.JWT_SECRET || env.JWT_SECRET.length < 32) return fail("إعداد JWT_SECRET غير مكتمل على الخادم.", 503);
 
   if (path === "/api/auth/register" && request.method === "POST") {
-    const body = await request.json<{ email?: string; password?: string; display_name?: string }>().catch(() => null);
+    const body = await request.json().catch(() => null) as { email?: string; password?: string; display_name?: string } | null;
     const email = body?.email?.trim().toLowerCase() || "";
     const password = body?.password || "";
     const displayName = body?.display_name?.trim().slice(0, 80) || "";
@@ -80,7 +80,7 @@ async function handle(request: Request, env: Env): Promise<Response> {
   }
 
   if (path === "/api/auth/login" && request.method === "POST") {
-    const body = await request.json<{ email?: string; password?: string }>().catch(() => null);
+    const body = await request.json().catch(() => null) as { email?: string; password?: string } | null;
     const email = body?.email?.trim().toLowerCase() || "";
     const user = await env.DB.prepare("SELECT id,email,display_name,password_hash,role,is_active FROM users WHERE email=?").bind(email).first<UserRow>();
     if (!user || !user.is_active || !(await verifyPassword(body?.password || "", user.password_hash))) return fail("بيانات الدخول غير صحيحة.", 401);
@@ -110,7 +110,7 @@ async function handle(request: Request, env: Env): Promise<Response> {
     return json({ ...conversation, messages: results });
   }
   if (path === "/api/chat" && request.method === "POST") {
-    const body = await request.json<{ message?: string; conversation_id?: string | null }>().catch(() => null);
+    const body = await request.json().catch(() => null) as { message?: string; conversation_id?: string | null } | null;
     const message = body?.message?.trim() || "";
     if (!message || message.length > 12000) return fail("الرسالة مطلوبة وبحد أقصى 12000 حرف.",400);
     if (!env.GEMINI_API_KEY) return fail("مفتاح مزود الذكاء الاصطناعي غير مضبوط على الخادم.",503);
@@ -145,7 +145,7 @@ async function handle(request: Request, env: Env): Promise<Response> {
     return json(results);
   }
   if (path === "/api/projects" && request.method === "POST") {
-    const body = await request.json<{name?:string;description?:string}>().catch(()=>null);
+    const body = await request.json().catch(()=>null) as {name?:string;description?:string} | null;
     const name = body?.name?.trim() || "", description = body?.description?.trim() || "";
     if (!name || name.length>160 || description.length>4000) return fail("اسم المشروع مطلوب، والوصف يجب ألا يتجاوز 4000 حرف.",400);
     const id=randomId(), createdAt=new Date().toISOString();
