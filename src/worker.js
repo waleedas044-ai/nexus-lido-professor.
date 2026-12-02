@@ -364,70 +364,48 @@ async function generateImage(request, env, url) {
   if (request.method !== "POST") return json({ error: "Method not allowed." }, 405);
   const gate = await studioGate(env);
   if (gate) return gate;
-  if (!env.FAL_KEY) return json({ error: "مفتاح fal.ai غير مضاف في Cloudflare Secrets باسم FAL_KEY." }, 503);
+  if (!env.AI || typeof env.AI.run !== "function") {
+    return json({ error: "Workers AI غير مربوط بالموقع بعد. تأكد من نشر ربط AI في إعدادات Cloudflare." }, 503);
+  }
 
   let body;
   try { body = await request.json(); }
   catch { return json({ error: "بيانات الطلب غير صحيحة." }, 400); }
 
   const prompt = typeof body?.prompt === "string" ? body.prompt.trim() : "";
-  const ratios = ["auto","21:9","16:9","3:2","4:3","5:4","1:1","4:5","3:4","2:3","9:16","4:1","1:4","8:1","1:8"];
-  const resolutions = ["1K","2K","4K"];
-  const ratio = ratios.includes(body?.aspectRatio) ? body.aspectRatio : "auto";
-  const resolution = resolutions.includes(body?.resolution) ? body.resolution : "1K";
   const numImages = Number.isInteger(body?.numImages) ? Math.max(1, Math.min(4, body.numImages)) : 1;
   if (prompt.length < 3) return json({ error: "اكتب وصفًا أوضح للصورة (3 أحرف على الأقل)." }, 400);
-  if (prompt.length > 50000) return json({ error: "الوصف طويل جدًا؛ الحد الأقصى 50000 حرف." }, 413);
+  if (prompt.length > 2048) return json({ error: "وصف الصورة طويل جدًا؛ الحد الأقصى لهذا النموذج 2048 حرفًا." }, 413);
 
   try {
-    const upstream = await fetch("https://fal.run/google/nano-banana-2.1", {
-      method: "POST",
-      headers: { "Authorization": "Key " + env.FAL_KEY, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        prompt,
-        aspect_ratio: ratio,
-        resolution,
-        output_format: "png",
-        num_images: numImages,
-        thinking_level: "medium",
-        limit_generations: true
-      })
-    });
-    const result = await upstream.json().catch(() => ({}));
-    if (!upstream.ok) {
-      const detail = typeof result?.detail === "string"
-        ? result.detail
-        : Array.isArray(result?.detail)
-          ? result.detail.map(item => item?.msg || item?.message || "").filter(Boolean).join("؛ ")
-          : "";
-      console.error("fal image generation error:", { status: upstream.status, detail: String(detail).slice(0, 400) });
-      if (upstream.status === 401 || upstream.status === 403) return json({ error: "fal.ai رفض مفتاح FAL_KEY أو أن صلاحياته غير كافية. راجع المفتاح في Cloudflare." }, 502);
-      if (upstream.status === 422) return json({ error: "وصف الصورة أو أحد الإعدادات غير مقبول من محرك الصور. جرّب وصفًا آخر أو أعد الإعدادات الافتراضية.", providerStatus: 422 }, 422);
-      if (upstream.status === 429) return json({ error: "خدمة fal.ai رفضت الطلب بسبب حدّ الطلبات أو عدم كفاية رصيد مزوّد الخدمة. هذا ليس حدًا يوميًا من الموقع." }, 429);
-      return json({ error: "محرك الصور أعاد خطأ (" + upstream.status + "). حاول مرة أخرى بعد قليل.", providerStatus: upstream.status }, 502);
-    }
-
-    const sourceImages = Array.isArray(result?.images) ? result.images.slice(0, numImages) : [];
-    if (!sourceImages.length) return json({ error: "محرك الصور لم يُرجع أي صورة." }, 502);
-
     const images = [];
-    for (const item of sourceImages) {
-      const outputUrl = item?.url;
-      if (typeof outputUrl !== "string" || !outputUrl.startsWith("https://")) continue;
-      const imageResponse = await fetch(outputUrl);
-      if (!imageResponse.ok) continue;
-      const bytes = new Uint8Array(await imageResponse.arrayBuffer());
-      if (!bytes.length || bytes.length > 8 * 1024 * 1024) continue;
-      images.push({
-        image: bytesToBase64(bytes),
-        mimeType: imageResponse.headers.get("content-type")?.split(";")[0] || item?.content_type || "image/png"
+    for (let index = 0; index < numImages; index++) {
+      const result = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", {
+        prompt,
+        steps: 4,
+        seed: Math.floor(Math.random() * 2147483647)
       });
+      if (typeof result?.image !== "string" || !result.image) {
+        console.error("Workers AI image generation returned no image", { index });
+        continue;
+      }
+      images.push({ image: result.image, mimeType: "image/jpeg" });
     }
-    if (!images.length) return json({ error: "تم إنشاء النتيجة لكن تعذّر تنزيل الصورة من خدمة الاستضافة. حاول مرة أخرى." }, 502);
-    return json({ images, image: images[0].image, mimeType: images[0].mimeType, model: "google/nano-banana-2.1" }, 200);
+
+    if (!images.length) return json({ error: "Cloudflare AI لم يُرجع صورة. حاول مرة أخرى." }, 502);
+    return json({
+      images,
+      image: images[0].image,
+      mimeType: images[0].mimeType,
+      model: "@cf/black-forest-labs/flux-1-schnell"
+    }, 200);
   } catch (error) {
-    console.error("fal image generation failed:", { name: error?.name || "Error", message: String(error?.message || "").slice(0, 180) });
-    return json({ error: "تعذّر الاتصال بخدمة إنشاء الصور. تحقق من اتصال الخادم وحاول مرة أخرى." }, 502);
+    const message = String(error?.message || "");
+    console.error("Workers AI image generation failed:", { name: error?.name || "Error", message: message.slice(0, 250) });
+    if (/quota|limit|neurons|billing|payment/i.test(message)) {
+      return json({ error: "تم الوصول إلى حد استخدام Workers AI المجاني أو يوجد قيد على الحساب. جرّب بعد تجدد الحد اليومي، ولن نفعّل أي خدمة مدفوعة." }, 429);
+    }
+    return json({ error: "تعذّر إنشاء الصورة عبر Cloudflare Workers AI الآن. حاول مرة أخرى بعد قليل." }, 502);
   }
 }
 
