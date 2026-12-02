@@ -238,7 +238,6 @@ async function streamChat(request, env, url) {
   const quota = await enforceDailyQuota(env, request, "chat");
   if (quota) return quota;
   await countChat(env);
-  const settings = await readSettings(env);  await countChat(env);
   const settings = await readSettings(env);
   const language = body.language === "en" ? "English" : "Arabic (Egyptian Arabic)";
   const prompt = [
@@ -301,7 +300,7 @@ async function editImage(request, env, url) {
   const quota = await enforceDailyQuota(env, request, "image");
   if (quota) return quota;
 
-  const editPrompt = [  const editPrompt = [
+  const editPrompt = [
     "Edit the supplied source image directly. Return a finished edited image, not text, instructions, or a description.",
     "Preserve the subject's identity, recognizable facial features, pose, and all unrequested details. Change only what the user asks.",
     "Apply this edit faithfully and keep the image coherent and high quality:",
@@ -447,7 +446,7 @@ function readPositiveLimit(value, fallback) {
   return Number.isSafeInteger(number) && number > 0 ? Math.min(number, 1000000) : fallback;
 }
 
-async function countChat(env) {async function countChat(env) {
+async function countChat(env) {
   if (!env.ADMIN_KV) return;
   const day = new Date().toISOString().slice(0, 10);
   try { await increment(env.ADMIN_KV, "chats:" + day); await increment(env.ADMIN_KV, "chats:total"); } catch {}
