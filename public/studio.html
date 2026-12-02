@@ -1,55 +1,108 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#11111a">
-<title>استوديو إنشاء الصور | Professor Lido</title>
-<meta name="description" content="أنشئ صورًا بالذكاء الاصطناعي من وصفك النصي في استوديو Professor Lido.">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101018">
+<title>إنشاء الصور | PROFESSOR LIDO</title>
+<meta name="description" content="أنشئ صورًا أصلية بالذكاء الاصطناعي في استوديو Professor Lido.">
 <style>
-:root{color-scheme:dark;--bg:#101018;--panel:#191923;--line:#ffffff1c;--muted:#aaa4b8;--red:#ff2638}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#43202b 0,transparent 48%),var(--bg);color:#f5f2ff;font-family:system-ui,"Cairo",Arial,sans-serif}button,textarea,select{font:inherit}.top{height:66px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 24px}.top a{color:#e3d8f5;text-decoration:none;font-size:12px}.top strong{font-size:14px}.wrap{max-width:1050px;margin:38px auto;padding:0 18px}.intro{text-align:center;margin-bottom:26px}.intro h1{font-size:clamp(25px,5vw,38px);margin:0 0 10px}.intro p{color:var(--muted);font-size:13px;line-height:1.9;margin:0}.layout{display:grid;grid-template-columns:minmax(280px,360px) 1fr;gap:16px}.panel,.preview{background:#ffffff08;border:1px solid var(--line);border-radius:18px;padding:19px}.panel h2{font-size:15px;margin:0 0 15px}.label{display:block;font-size:12px;color:#d6cfe2;margin:15px 0 8px}textarea,select{width:100%;background:#101019;color:#f5f2ff;border:1px solid #ffffff25;border-radius:11px;padding:12px;outline:none}textarea{min-height:150px;resize:vertical;line-height:1.8;font-size:13px}select{font-size:12px}.generate{width:100%;margin-top:16px;border:0;border-radius:11px;background:var(--red);color:#fff;padding:13px;font-weight:800;cursor:pointer}.generate:disabled{opacity:.55;cursor:wait}.hint,.status{font-size:11px;line-height:1.8;color:var(--muted);margin-top:12px}.preview{min-height:500px;display:flex;flex-direction:column}.previewhead{display:flex;justify-content:space-between;gap:8px;font-size:12px;margin-bottom:12px}.canvas{flex:1;min-height:420px;border-radius:13px;background:repeating-conic-gradient(#ffffff0a 0% 25%,transparent 0% 50%) 50%/22px 22px;display:grid;place-items:center;overflow:hidden;padding:12px}.canvas img{display:block;max-width:100%;max-height:620px;object-fit:contain;border-radius:9px}.placeholder{text-align:center;color:#9d96ad;font-size:12px;line-height:2}.download{display:none;color:#ffc0c5;text-decoration:none;font-size:12px;margin-top:12px}.examples{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.examples button{background:#ffffff0a;border:1px solid var(--line);border-radius:99px;color:#ddd4ed;padding:7px 10px;font-size:10px;cursor:pointer}
-@media(max-width:760px){.top{padding:0 13px}.layout{grid-template-columns:1fr}.wrap{margin:25px auto}.preview{min-height:390px}.canvas{min-height:300px}}
-</style><link rel="stylesheet" href="/viking.css">
+:root{color-scheme:dark;--bg:#101018;--side:#15151f;--panel:#20202b;--line:#ffffff19;--text:#f4f1fb;--muted:#a49db2;--red:#ff3047;--soft:#292633}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,"Cairo",Arial,sans-serif}button,textarea,select{font:inherit}button{cursor:pointer}
+.app{min-height:100dvh;display:grid;grid-template-columns:270px minmax(0,1fr)}
+.sidebar{height:100dvh;position:sticky;top:0;background:var(--side);border-left:1px solid var(--line);padding:18px 14px;display:flex;flex-direction:column;gap:14px}
+.brand{display:flex;align-items:center;gap:10px;padding:7px 5px;color:#fff;text-decoration:none;font-weight:850;font-size:13px;letter-spacing:.4px}.logo{width:35px;height:35px;border:1px solid #ff304766;background:#ff30471a;border-radius:12px;display:grid;place-items:center;color:#ff8d9b;font-size:20px}
+.new{border:1px solid #ff304766;background:#ff30471b;color:#fff;border-radius:12px;padding:12px;text-align:right;font-size:12px;font-weight:750}.side-label{font-size:10px;color:var(--muted);padding:4px 5px 0}.history{display:grid;gap:5px;overflow:auto}.history button{border:0;background:transparent;color:#d2cddd;text-align:right;border-radius:9px;padding:10px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.history button:hover{background:#ffffff0b}.sidefoot{margin-top:auto;border-top:1px solid var(--line);padding-top:12px;display:grid;gap:5px}.sidefoot a{color:#c9c3d5;text-decoration:none;font-size:11px;padding:8px}.sidefoot a:hover{color:white}
+.main{min-width:0;display:flex;flex-direction:column;height:100dvh}.top{height:60px;flex:none;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 24px;background:#11111add}.top strong{font-size:13px}.top span{font-size:10px;color:var(--muted)}.mobile-menu{display:none;color:#eee;text-decoration:none;font-size:12px}
+.thread{width:min(900px,100%);margin:0 auto;flex:1;overflow:auto;padding:30px 25px 20px;display:flex;flex-direction:column;gap:20px}.welcome{text-align:center;margin:auto 0}.mark{width:55px;height:55px;border:1px solid #ff304766;background:#ff30471b;border-radius:18px;display:grid;place-items:center;margin:0 auto 16px;color:#ff9aa6;font-size:27px}.welcome h1{font-size:clamp(24px,4vw,34px);margin:0 0 10px}.welcome p{color:var(--muted);font-size:13px;line-height:1.9;max-width:550px;margin:0 auto}.suggestions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:22px}.suggestions button{border:1px solid var(--line);background:#ffffff08;color:#ddd7e9;border-radius:99px;padding:9px 13px;font-size:11px}
+.turn{max-width:100%;display:flex;flex-direction:column;gap:10px}.user-prompt{align-self:flex-start;max-width:min(80%,650px);background:#292633;border:1px solid #ffffff16;border-radius:17px 17px 5px 17px;padding:12px 15px;font-size:13px;line-height:1.9;white-space:pre-wrap}.assistant-label{display:flex;align-items:center;gap:9px;color:#e7e1f0;font-size:11px;font-weight:750}.avatar{width:27px;height:27px;border-radius:9px;background:linear-gradient(135deg,#ff3047,#6035a5);display:grid;place-items:center}.status{font-size:12px;color:var(--muted);line-height:1.9;padding:5px 0}.status.error{color:#ff9aa6}.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.image-card{min-width:0;background:#1b1b25;border:1px solid var(--line);border-radius:14px;overflow:hidden}.image-card img{width:100%;display:block;max-height:560px;object-fit:contain;background:#111}.image-actions{padding:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}.image-actions a,.image-actions button{border:1px solid var(--line);border-radius:9px;background:#ffffff08;color:#f4dce1;text-decoration:none;padding:8px 10px;font-size:10px}.image-actions span{font-size:10px;color:var(--muted)}
+.composer-wrap{width:min(900px,100%);margin:0 auto;padding:10px 25px 18px}.composer{background:#20202b;border:1px solid #ffffff2a;border-radius:20px;padding:12px 13px 10px;box-shadow:0 12px 40px #0003}.composer textarea{width:100%;min-height:65px;max-height:200px;resize:vertical;border:0;outline:0;background:transparent;color:var(--text);padding:7px 8px;font-size:13px;line-height:1.9}.composer textarea::placeholder{color:#928ba0}.settings{display:flex;gap:7px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--line);padding-top:10px}.settings label{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:10px}.settings select{background:#171720;color:#eee;border:1px solid var(--line);border-radius:9px;padding:7px 9px;font-size:10px;max-width:120px}.sendrow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}.sendrow small{font-size:9px;color:#817a90}.generate{border:0;background:var(--red);color:white;border-radius:11px;padding:10px 17px;font-weight:850;font-size:11px}.generate:disabled{opacity:.55;cursor:wait}.disclaimer{text-align:center;color:#777184;font-size:9px;margin-top:8px}
+@media(max-width:760px){.app{grid-template-columns:1fr}.sidebar{display:none}.main{height:100dvh}.top{padding:0 13px}.mobile-menu{display:block}.top span{display:none}.thread{padding:22px 14px 14px}.composer-wrap{padding:9px 11px 13px}.user-prompt{max-width:94%}.gallery{grid-template-columns:1fr}.welcome{margin:auto 0}.settings{gap:6px}.settings select{max-width:100px}}
+</style>
+<link rel="stylesheet" href="/viking.css">
 </head>
 <body>
-<header class="top"><a href="/">← الرئيسية</a><strong>N PROFESSOR LIDO / استوديو الصور</strong><a href="/chat.html">المحادثة ↗</a></header>
-<main class="wrap">
-<section class="intro"><h1>استوديو إنشاء الصور</h1><p>اكتب فكرتك بالكلمات، وسيحوّلها ليدو إلى صورة جديدة من الصفر.<br>لا تحتاج إلى رفع صورة.</p></section>
-<div class="layout">
-<section class="panel">
-<h2>صمّم صورتك</h2>
-<label class="label" for="prompt">وصف الصورة التي تريدها</label>
-<textarea id="prompt" maxlength="3000" placeholder="مثال: سماء زرقاء واسعة مليئة بسحب بيضاء ضخمة ومنفوشة، ضوء شمس ذهبي ناعم، منظر طبيعي واقعي وهادئ بتفاصيل سينمائية..."></textarea>
-<div class="examples"><button data-prompt="سماء زرقاء واسعة مليئة بسحب بيضاء ضخمة ومنفوشة، ضوء شمس ذهبي ناعم، منظر طبيعي واقعي وهادئ بتفاصيل سينمائية.">سماء وسحاب</button><button data-prompt="منظر جبال شاهقة خضراء يحيط بها الضباب وقت شروق الشمس، تصوير فوتوغرافي واقعي وتفاصيل دقيقة.">جبال وضباب</button><button data-prompt="مدينة مستقبلية ليلية بأضواء نيون وانعكاسات المطر، مشهد سينمائي واقعي واسع.">مدينة مستقبلية</button></div>
-<label class="label" for="ratio">أبعاد الصورة</label>
-<select id="ratio"><option value="16:9">عريضة 16:9</option><option value="1:1">مربعة 1:1</option><option value="9:16">طولية للهاتف 9:16</option><option value="4:3">أفقية 4:3</option><option value="3:2">تصوير 3:2</option><option value="auto">تلقائي</option></select>
-<button class="generate" id="generate">✦ أنشئ الصورة</button>
-<p class="status" id="status" aria-live="polite">الجودة 1K. إنشاء الصور يستهلك رصيد خدمة الصور، وتُطبق الحصة اليومية المجانية للموقع.</p>
-<p class="hint">اكتب وصفًا واضحًا يتضمن المشهد والإضاءة والألوان والأسلوب. لا تضع مفتاح API هنا؛ الاتصال يتم بأمان من الخادم.</p>
+<div class="app">
+<aside class="sidebar">
+<a class="brand" href="/"><span class="logo">N</span><span>PROFESSOR LIDO</span></a>
+<button class="new" id="newChat">＋ إنشاء صور جديدة</button>
+<div class="side-label">أفكارك السابقة</div>
+<div class="history" id="history"></div>
+<div class="sidefoot"><a href="/">← الصفحة الرئيسية</a><a href="/chat.html">▤ المحادثة</a></div>
+</aside>
+<main class="main">
+<header class="top"><a class="mobile-menu" href="/">← الرئيسية</a><strong>استوديو إنشاء الصور</strong><span>حوّل وصفك إلى صورة</span></header>
+<section class="thread" id="thread">
+<div class="welcome" id="welcome"><div class="mark">✦</div><h1>ماذا تريد أن نرسم اليوم؟</h1><p>اكتب وصف الصورة كما تتخيلها، وسأحوّله إلى صورة. يمكنك اختيار أبعاد الصورة وجودتها وإنشاء أكثر من نتيجة في الطلب الواحد.</p><div class="suggestions"><button data-prompt="سماء زرقاء واسعة وسحب بيضاء ضخمة ومنفوشة، ضوء شمس ذهبي ناعم، تصوير واقعي سينمائي بتفاصيل مذهلة.">سماء وسحاب</button><button data-prompt="غابة خضراء ساحرة بعد المطر، أشعة الشمس تخترق الأشجار مع ضباب خفيف، تصوير واقعي عالي التفاصيل.">غابة ساحرة</button><button data-prompt="مدينة مستقبلية ليلية بأضواء نيون وانعكاسات المطر، مشهد سينمائي واقعي واسع.">مدينة مستقبلية</button><button data-prompt="قلعة خيالية فوق جبل شاهق وقت الغروب، سماء درامية وسحب ملونة، لوحة رقمية سينمائية.">عالم خيالي</button></div></div>
 </section>
-<section class="preview">
-<div class="previewhead"><strong>معاينة النتيجة</strong><span id="model">Nano Banana 2.1</span></div>
-<div class="canvas" id="canvas"><div class="placeholder">ستظهر الصورة التي تنشئها هنا<br>✧</div></div>
-<a class="download" id="download" download="lido-generated-image.png">تنزيل الصورة ↓</a>
-</section>
+<div class="composer-wrap">
+<div class="composer">
+<textarea id="prompt" maxlength="50000" rows="2" placeholder="اكتب وصف الصورة بالتفصيل..."></textarea>
+<div class="settings">
+<label>الأبعاد <select id="ratio"><option value="auto">تلقائي</option><option value="16:9">عريض 16:9</option><option value="1:1">مربع 1:1</option><option value="9:16">طولي 9:16</option><option value="4:3">4:3</option><option value="3:2">3:2</option><option value="21:9">سينمائي 21:9</option></select></label>
+<label>الجودة <select id="resolution"><option value="1K">1K</option><option value="2K">2K</option><option value="4K">4K</option></select></label>
+<label>عدد الصور <select id="count"><option value="1">1 صورة</option><option value="2">2 صور</option><option value="3">3 صور</option><option value="4">4 صور</option></select></label>
+</div>
+<div class="sendrow"><small>Enter للإنشاء · Shift + Enter لسطر جديد</small><button class="generate" id="generate">✦ أنشئ الصورة</button></div>
+</div>
+<div class="disclaimer">تُعالج الطلبات عبر محرك صور خارجي. لا تكتب أي مفاتيح سرية داخل الوصف.</div>
 </div>
 </main>
+</div>
 <script>
-(()=>{const $=id=>document.getElementById(id);let busy=false;
-document.querySelectorAll('[data-prompt]').forEach(b=>b.addEventListener('click',()=>{$('prompt').value=b.dataset.prompt;$('prompt').focus()}));
-$('generate').addEventListener('click',async()=>{
- if(busy)return;const prompt=$('prompt').value.trim();if(prompt.length<3){$('status').textContent='اكتب وصفًا للصورة أولًا.';return}
- busy=true;$('generate').disabled=true;$('generate').textContent='جاري إنشاء الصورة…';$('status').textContent='يتم الآن إنشاء صورتك، قد يستغرق الأمر بعض الوقت…';$('download').style.display='none';
+(()=> {
+const $=id=>document.getElementById(id), STORE='lido.studio.history.v2';
+let history=[];try{history=JSON.parse(localStorage.getItem(STORE)||'[]')}catch{}
+let busy=false;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function saveHistory(prompt){history.unshift({prompt,at:Date.now()});history=history.slice(0,30);try{localStorage.setItem(STORE,JSON.stringify(history))}catch{}renderHistory()}
+function renderHistory(){
+ const box=$('history');box.innerHTML='';
+ if(!history.length){box.innerHTML='<div style="font-size:10px;color:#827b91;padding:9px">لا توجد طلبات سابقة بعد.</div>';return}
+ history.forEach((item,i)=>{const b=document.createElement('button');b.textContent=item.prompt;b.title=item.prompt;b.onclick=()=>{$('prompt').value=item.prompt;$('prompt').focus()};box.append(b)})
+}
+function addWelcome(){const welcome=document.createElement('div');welcome.className='welcome';welcome.innerHTML='<div class="mark">✦</div><h1>ماذا تريد أن نرسم اليوم؟</h1><p>اكتب وصف الصورة كما تتخيلها، وسأحوّله إلى صورة. يمكنك اختيار أبعاد الصورة وجودتها وإنشاء أكثر من نتيجة في الطلب الواحد.</p><div class="suggestions"><button data-prompt="سماء زرقاء واسعة وسحب بيضاء ضخمة ومنفوشة، ضوء شمس ذهبي ناعم، تصوير واقعي سينمائي بتفاصيل مذهلة.">سماء وسحاب</button><button data-prompt="غابة خضراء ساحرة بعد المطر، أشعة الشمس تخترق الأشجار مع ضباب خفيف، تصوير واقعي عالي التفاصيل.">غابة ساحرة</button><button data-prompt="مدينة مستقبلية ليلية بأضواء نيون وانعكاسات المطر، مشهد سينمائي واقعي واسع.">مدينة مستقبلية</button><button data-prompt="قلعة خيالية فوق جبل شاهق وقت الغروب، سماء درامية وسحب ملونة، لوحة رقمية سينمائية.">عالم خيالي</button></div>'; $('thread').replaceChildren(welcome);wireSuggestions(welcome)}
+function wireSuggestions(root){root.querySelectorAll('[data-prompt]').forEach(b=>b.onclick=()=>{$('prompt').value=b.dataset.prompt;$('prompt').focus()})}
+function newChat(){$('prompt').value='';addWelcome();$('prompt').focus()}
+function appendTurn(prompt){
+ const turn=document.createElement('article');turn.className='turn';
+ const user=document.createElement('div');user.className='user-prompt';user.textContent=prompt;turn.append(user);
+ const label=document.createElement('div');label.className='assistant-label';label.innerHTML='<span class="avatar">N</span><span>PROFESSOR LIDO</span>';turn.append(label);
+ const status=document.createElement('div');status.className='status';status.textContent='أجهّز الصورة الآن… قد يستغرق ذلك بعض الوقت.';turn.append(status);
+ $('thread').append(turn);$('thread').scrollTop=$('thread').scrollHeight;
+ return {turn,status};
+}
+async function generate(){
+ if(busy)return;
+ const prompt=$('prompt').value.trim();if(prompt.length<3){$('prompt').focus();return}
+ busy=true;$('generate').disabled=true;$('generate').textContent='جاري الإنشاء…';
+ const {turn,status}=appendTurn(prompt);saveHistory(prompt);$('prompt').value='';
  try{
-  const response=await fetch('/api/image/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt,aspectRatio:$('ratio').value})});
+  const response=await fetch('/api/image/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt,aspectRatio:$('ratio').value,resolution:$('resolution').value,numImages:Number($('count').value)})});
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(data.error||'فشل إنشاء الصورة ('+response.status+').');
-  if(!data.image||!data.mimeType)throw new Error('لم تصل الصورة من محرك الإنشاء.');
-  const src='data:'+data.mimeType+';base64,'+data.image;const img=document.createElement('img');img.src=src;img.alt='صورة منشأة بالذكاء الاصطناعي';$('canvas').replaceChildren(img);
-  $('download').href=src;$('download').style.display='inline-block';$('status').textContent='تم إنشاء الصورة بنجاح. يمكنك معاينتها وتنزيلها.';
- }catch(error){$('status').textContent='تعذر إنشاء الصورة: '+(error.message||'خطأ غير معروف');}
- finally{busy=false;$('generate').disabled=false;$('generate').textContent='✦ أنشئ الصورة';}
-});
+  const images=Array.isArray(data.images)&&data.images.length?data.images:(data.image?[{image:data.image,mimeType:data.mimeType||'image/png'}]:[]);
+  if(!images.length)throw new Error('لم يصل ملف الصورة من محرك الإنشاء.');
+  status.textContent='اكتمل الإنشاء — '+images.length+' نتيجة.';
+  const gallery=document.createElement('div');gallery.className='gallery';
+  images.forEach((item,index)=>{
+   if(!item.image) return;
+   const src='data:'+(item.mimeType||'image/png')+';base64,'+item.image;
+   const card=document.createElement('div');card.className='image-card';
+   const img=document.createElement('img');img.src=src;img.alt='الصورة المنشأة رقم '+(index+1);img.loading='lazy';
+   const actions=document.createElement('div');actions.className='image-actions';
+   const label=document.createElement('span');label.textContent='النتيجة '+(index+1);
+   const link=document.createElement('a');link.href=src;link.download='lido-image-'+(index+1)+'.png';link.textContent='تنزيل الصورة ↓';
+   actions.append(label,link);card.append(img,actions);gallery.append(card);
+  });
+  if(!gallery.children.length)throw new Error('وصل رد غير مكتمل من محرك الصور.');
+  turn.append(gallery);
+ }catch(error){status.classList.add('error');status.textContent='تعذر إنشاء الصورة: '+(error.message||'خطأ غير معروف')+' يمكنك تعديل الوصف والمحاولة مرة أخرى.'}
+ finally{busy=false;$('generate').disabled=false;$('generate').textContent='✦ أنشئ الصورة';$('thread').scrollTop=$('thread').scrollHeight;$('prompt').focus()}
+}
+$('generate').onclick=generate;$('newChat').onclick=newChat;
+$('prompt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();generate()}});
+$('prompt').addEventListener('input',()=>{$('prompt').style.height='auto';$('prompt').style.height=Math.min($('prompt').scrollHeight,200)+'px'});
+wireSuggestions(document);renderHistory();
 })();
 </script>
 </body></html>
