@@ -59,7 +59,7 @@ export default {
         "Conversation context and latest user message: " + goal
       ].join("\n");
 
-      const primaryModel = env.GEMINI_MODEL || "gemini-3.8-flash";
+      const primaryModel = env.GEMINI_MODEL || "gemini-3.5-flash-lite";
       const fallbackModel = env.GEMINI_FALLBACK_MODEL || "gemini-3.5-flash-lite";
       const models = [...new Set([primaryModel, fallbackModel])];
       let lastFailure = null;
@@ -82,7 +82,7 @@ export default {
                 contents: [{ role: "user", parts: [{ text: prompt }] }],
                 generationConfig: {
                   temperature: 0.65,
-                  maxOutputTokens: Math.max(256, Math.min(800, Number(settings.maxOutputTokens) || 650))
+                  maxOutputTokens: Math.max(256, Math.min(500, Number(settings.maxOutputTokens) || 400))
                 }
               })
             }
@@ -229,12 +229,12 @@ async function streamChat(request, env, url) {
     "Respect safety, privacy, and age-appropriate guidance. Never request passwords or API keys.",
     "Conversation context and latest user message: " + goal
   ].join("\n");
-  const models = [...new Set([env.GEMINI_MODEL || "gemini-3.8-flash", env.GEMINI_FALLBACK_MODEL || "gemini-3.5-flash-lite"])];
+  const models = [...new Set([env.GEMINI_MODEL || "gemini-3.5-flash-lite", env.GEMINI_FALLBACK_MODEL || "gemini-3.5-flash-lite"])];
   for (let i = 0; i < models.length; i++) {
     try {
       const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(models[i]) + ":streamGenerateContent?alt=sse", {
         method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
-        body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { temperature: 0.65, maxOutputTokens: Math.max(256, Math.min(800, Number(settings.maxOutputTokens) || 650)) } })
+        body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { temperature: 0.65, maxOutputTokens: Math.max(256, Math.min(500, Number(settings.maxOutputTokens) || 400)) } })
       });
       if (!upstream.ok) {
         const data = await upstream.json().catch(() => ({}));
