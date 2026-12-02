@@ -19,7 +19,7 @@ class Conversation(Base):
     owner_id:Mapped[str]=mapped_column(String(100),index=True)
     title:Mapped[str]=mapped_column(String(180),default="محادثة جديدة")
     created_at:Mapped[datetime]=mapped_column(DateTime(timezone=True),default=lambda:datetime.now(timezone.utc))
-    messages:Mapped[list["Message"]]=relationship(back_populates="conversation",cascade="all, delete-orphan",order_by="Message.created_at")
+    messages:Mapped[list["Message"]]=relationship(back_populates="conversation",cascade="all, delete-orphan",order_by="Message.created_at",lazy="selectin")
 class Message(Base):
     __tablename__="messages"
     id:Mapped[str]=mapped_column(String(36),primary_key=True,default=lambda:str(uuid4()))
