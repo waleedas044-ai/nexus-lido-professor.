@@ -200,9 +200,9 @@ async function handle(request: Request, env: Env): Promise<Response> {
     const limit = await rateLimit(env, `register:ip:${ipKey}`, 3, 3600);
     if (!limit.allowed) return retryResponse(limit.retryAfter);
     const body = await readJson<{ email?: string; password?: string; display_name?: string }>(request, 4096);
-    const email = body?.email?.trim().toLowerCase() || "";
-    const password = body?.password || "";
-    const displayName = body?.display_name?.trim() || "";
+    const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
+    const password = typeof body?.password === "string" ? body.password : "";
+    const displayName = typeof body?.display_name === "string" ? body.display_name.trim() : "";
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254 ||
         password.length < 12 || password.length > 128 || displayName.length < 2 || displayName.length > 80) {
       return fail("أدخل بريدًا صحيحًا واسمًا من حرفين على الأقل وكلمة مرور من 12 إلى 128 حرفًا.", 400);
@@ -226,8 +226,8 @@ async function handle(request: Request, env: Env): Promise<Response> {
     const limit = await rateLimit(env, `login:ip:${ipKey}`, 5, 900);
     if (!limit.allowed) return retryResponse(limit.retryAfter);
     const body = await readJson<{ email?: string; password?: string }>(request, 4096);
-    const email = body?.email?.trim().toLowerCase() || "";
-    const password = body?.password || "";
+    const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
+    const password = typeof body?.password === "string" ? body.password : "";
     if (!email || email.length > 254 || password.length > 128) {
       return fail("البريد الإلكتروني أو كلمة المرور غير صحيحة.", 401);
     }
@@ -305,8 +305,8 @@ async function handle(request: Request, env: Env): Promise<Response> {
     const networkLimit = await rateLimit(env, `chat:ip:${ipKey}`, 60, 3600);
     if (!accountLimit.allowed) return retryResponse(accountLimit.retryAfter);
     if (!networkLimit.allowed) return retryResponse(networkLimit.retryAfter);
-    const body = await readJson<{ message?: string; conversation_id?: string | null }>(request, 20_000);
-    const message = body?.message?.trim() || "";
+    const body = await readJson<{ message?: string; conversation_id?: string | null }>(request, 50_000);
+    const message = typeof body?.message === "string" ? body.message.trim() : "";
     if (!message || message.length > 12000) {
       return fail("الرسالة مطلوبة وبحد أقصى 12000 حرف.", 400);
     }
@@ -327,8 +327,16 @@ async function handle(request: Request, env: Env): Promise<Response> {
     const history = await env.DB.prepare(
       "SELECT role,content FROM messages WHERE conversation_id=? ORDER BY created_at DESC LIMIT 20"
     ).bind(conversationId).all<{ role: string; content: string }>();
+    let contextBudget = Math.max(0, 30_000 - message.length);
+    const selectedHistory: Array<{ role: string; content: string }> = [];
+    for (const item of history.results.reverse().reverse()) {
+      if (contextBudget <= 0) break;
+      const content = item.content.slice(-contextBudget);
+      selectedHistory.unshift({ role: item.role, content });
+      contextBudget -= content.length;
+    }
     const contents = [
-      ...history.results.reverse(),
+      ...selectedHistory,
       { role: "user", content: message }
     ].map(item => ({
       role: item.role === "assistant" ? "model" : "user",
@@ -390,9 +398,9 @@ async function handle(request: Request, env: Env): Promise<Response> {
   if (path === "/api/projects" && method === "POST") {
     const writeLimit = await rateLimit(env, `write:user:${user.id}`, 60, 3600);
     if (!writeLimit.allowed) return retryResponse(writeLimit.retryAfter);
-    const body = await readJson<{ name?: string; description?: string }>(request, 8192);
-    const name = body?.name?.trim() || "";
-    const description = body?.description?.trim() || "";
+    const body = await readJson<{ name?: string; description?: string }>(request, 20_000);
+    const name = typeof body?.name === "string" ? body.name.trim() : "";
+    const description = typeof body?.description === "string" ? body.description.trim() : "";
     if (!name || name.length > 160 || description.length > 4000) {
       return fail("اسم المشروع مطلوب، والوصف يجب ألا يتجاوز 4000 حرف.", 400);
     }
@@ -418,9 +426,9 @@ async function handle(request: Request, env: Env): Promise<Response> {
   if (projectMatch && method === "PATCH") {
     const writeLimit = await rateLimit(env, `write:user:${user.id}`, 60, 3600);
     if (!writeLimit.allowed) return retryResponse(writeLimit.retryAfter);
-    const body = await readJson<{ name?: string; description?: string }>(request, 8192);
-    const name = body?.name?.trim() || "";
-    const description = body?.description?.trim() || "";
+    const body = await readJson<{ name?: string; description?: string }>(request, 20_000);
+    const name = typeof body?.name === "string" ? body.name.trim() : "";
+    const description = typeof body?.description === "string" ? body.description.trim() : "";
     if (!name || name.length > 160 || description.length > 4000) {
       return fail("اسم المشروع مطلوب، والوصف يجب ألا يتجاوز 4000 حرف.", 400);
     }
