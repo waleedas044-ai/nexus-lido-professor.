@@ -5,7 +5,7 @@ import Link from "next/link";
 import {
   ArrowRight, FolderKanban, Plus, RefreshCw, Pencil, Trash2, Check, X
 } from "lucide-react";
-import { apiFetch, getToken } from "../../lib/api";
+import { apiFetch, hasSession } from "../../lib/api";
 import "../modules.css";
 
 type Project = {
@@ -39,7 +39,7 @@ export default function Projects() {
   }
 
   useEffect(() => {
-    if (!getToken()) {
+    if (!hasSession()) {
       window.location.replace("/login");
       return;
     }
