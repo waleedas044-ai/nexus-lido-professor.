@@ -32,14 +32,13 @@
 <main class="main">
 <header class="top"><a class="mobile-menu" href="/">← الرئيسية</a><strong>استوديو إنشاء الصور</strong><span>حوّل وصفك إلى صورة</span></header>
 <section class="thread" id="thread">
-<div class="welcome" id="welcome"><div class="mark">✦</div><h1>ماذا تريد أن نرسم اليوم؟</h1><p>اكتب وصف الصورة كما تتخيلها، وسأحوّله إلى صورة. يمكنك اختيار أبعاد الصورة وجودتها وإنشاء أكثر من نتيجة في الطلب الواحد.</p><div class="suggestions"><button data-prompt="سماء زرقاء واسعة وسحب بيضاء ضخمة ومنفوشة، ضوء شمس ذهبي ناعم، تصوير واقعي سينمائي بتفاصيل مذهلة.">سماء وسحاب</button><button data-prompt="غابة خضراء ساحرة بعد المطر، أشعة الشمس تخترق الأشجار مع ضباب خفيف، تصوير واقعي عالي التفاصيل.">غابة ساحرة</button><button data-prompt="مدينة مستقبلية ليلية بأضواء نيون وانعكاسات المطر، مشهد سينمائي واقعي واسع.">مدينة مستقبلية</button><button data-prompt="قلعة خيالية فوق جبل شاهق وقت الغروب، سماء درامية وسحب ملونة، لوحة رقمية سينمائية.">عالم خيالي</button></div></div>
+<div class="welcome" id="welcome"><div class="mark">✦</div><h1>ماذا تريد أن نرسم اليوم؟</h1><p>اكتب وصف الصورة كما تتخيلها، وسأحوّله إلى صورة. يستخدم الاستوديو نموذج FLUX من Cloudflare، ويمكنك إنشاء أكثر من نتيجة في الطلب الواحد.</p><div class="suggestions"><button data-prompt="سماء زرقاء واسعة وسحب بيضاء ضخمة ومنفوشة، ضوء شمس ذهبي ناعم، تصوير واقعي سينمائي بتفاصيل مذهلة.">سماء وسحاب</button><button data-prompt="غابة خضراء ساحرة بعد المطر، أشعة الشمس تخترق الأشجار مع ضباب خفيف، تصوير واقعي عالي التفاصيل.">غابة ساحرة</button><button data-prompt="مدينة مستقبلية ليلية بأضواء نيون وانعكاسات المطر، مشهد سينمائي واقعي واسع.">مدينة مستقبلية</button><button data-prompt="قلعة خيالية فوق جبل شاهق وقت الغروب، سماء درامية وسحب ملونة، لوحة رقمية سينمائية.">عالم خيالي</button></div></div>
 </section>
 <div class="composer-wrap">
 <div class="composer">
-<textarea id="prompt" maxlength="50000" rows="2" placeholder="اكتب فكرتك هنا..."></textarea>
+<textarea id="prompt" maxlength="2048" rows="2" placeholder="اكتب فكرتك هنا..."></textarea>
 <div class="settings">
-<label>الأبعاد <select id="ratio"><option value="auto">تلقائي</option><option value="16:9">عريض 16:9</option><option value="1:1">مربع 1:1</option><option value="9:16">طولي 9:16</option><option value="4:3">4:3</option><option value="3:2">3:2</option><option value="21:9">سينمائي 21:9</option></select></label>
-<label>الجودة <select id="resolution"><option value="1K">1K</option><option value="2K">2K</option><option value="4K">4K</option></select></label>
+<label>محرك الصور <span>FLUX.1 Schnell · Cloudflare</span></label>
 <label>عدد الصور <select id="count"><option value="1">1 صورة</option><option value="2">2 صور</option><option value="3">3 صور</option><option value="4">4 صور</option></select></label>
 </div>
 <div class="sendrow"><small>Enter للإنشاء · Shift + Enter لسطر جديد</small><button class="generate" id="generate">✦ أنشئ الصورة</button></div>
@@ -59,7 +58,7 @@ function renderHistory(){
  if(!history.length){box.innerHTML='<div style="font-size:10px;color:#827b91;padding:9px">لا توجد طلبات سابقة بعد.</div>';return}
  history.forEach((item,i)=>{const b=document.createElement('button');b.textContent=item.prompt;b.title=item.prompt;b.onclick=()=>{$('prompt').value=item.prompt;$('prompt').focus()};box.append(b)})
 }
-function addWelcome(){const welcome=document.createElement('div');welcome.className='welcome';welcome.innerHTML='<div class="mark">✦</div><h1>ماذا تريد أن نرسم اليوم؟</h1><p>اكتب وصف الصورة كما تتخيلها، وسأحوّله إلى صورة. يمكنك اختيار أبعاد الصورة وجودتها وإنشاء أكثر من نتيجة في الطلب الواحد.</p><div class="suggestions"><button data-prompt="سماء زرقاء واسعة وسحب بيضاء ضخمة ومنفوشة، ضوء شمس ذهبي ناعم، تصوير واقعي سينمائي بتفاصيل مذهلة.">سماء وسحاب</button><button data-prompt="غابة خضراء ساحرة بعد المطر، أشعة الشمس تخترق الأشجار مع ضباب خفيف، تصوير واقعي عالي التفاصيل.">غابة ساحرة</button><button data-prompt="مدينة مستقبلية ليلية بأضواء نيون وانعكاسات المطر، مشهد سينمائي واقعي واسع.">مدينة مستقبلية</button><button data-prompt="قلعة خيالية فوق جبل شاهق وقت الغروب، سماء درامية وسحب ملونة، لوحة رقمية سينمائية.">عالم خيالي</button></div>'; $('thread').replaceChildren(welcome);wireSuggestions(welcome)}
+function addWelcome(){const welcome=document.createElement('div');welcome.className='welcome';welcome.innerHTML='<div class="mark">✦</div><h1>ماذا تريد أن نرسم اليوم؟</h1><p>اكتب وصف الصورة كما تتخيلها، وسأحوّله إلى صورة. يستخدم الاستوديو نموذج FLUX من Cloudflare، ويمكنك إنشاء أكثر من نتيجة في الطلب الواحد.</p><div class="suggestions"><button data-prompt="سماء زرقاء واسعة وسحب بيضاء ضخمة ومنفوشة، ضوء شمس ذهبي ناعم، تصوير واقعي سينمائي بتفاصيل مذهلة.">سماء وسحاب</button><button data-prompt="غابة خضراء ساحرة بعد المطر، أشعة الشمس تخترق الأشجار مع ضباب خفيف، تصوير واقعي عالي التفاصيل.">غابة ساحرة</button><button data-prompt="مدينة مستقبلية ليلية بأضواء نيون وانعكاسات المطر، مشهد سينمائي واقعي واسع.">مدينة مستقبلية</button><button data-prompt="قلعة خيالية فوق جبل شاهق وقت الغروب، سماء درامية وسحب ملونة، لوحة رقمية سينمائية.">عالم خيالي</button></div>'; $('thread').replaceChildren(welcome);wireSuggestions(welcome)}
 function wireSuggestions(root){root.querySelectorAll('[data-prompt]').forEach(b=>b.onclick=()=>{$('prompt').value=b.dataset.prompt;$('prompt').focus()})}
 function newChat(){$('prompt').value='';addWelcome();$('prompt').focus()}
 function appendTurn(prompt){
@@ -76,7 +75,7 @@ async function generate(){
  busy=true;$('generate').disabled=true;$('generate').textContent='جاري الإنشاء…';
  const {turn,status}=appendTurn(prompt);saveHistory(prompt);$('prompt').value='';
  try{
-  const response=await fetch('/api/image/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt,aspectRatio:$('ratio').value,resolution:$('resolution').value,numImages:Number($('count').value)})});
+  const response=await fetch('/api/image/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt,numImages:Number($('count').value)})});
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(data.error||'فشل إنشاء الصورة ('+response.status+').');
   const images=Array.isArray(data.images)&&data.images.length?data.images:(data.image?[{image:data.image,mimeType:data.mimeType||'image/png'}]:[]);
