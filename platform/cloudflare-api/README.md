@@ -14,14 +14,15 @@ This Worker is the Cloudflare-native API foundation for the platform.
 From this directory:
 
 1. Install Node.js LTS, then run `npm install`.
-2. Create the D1 database and R2 bucket in the Cloudflare dashboard, or use Wrangler resource creation.
-3. If you create resources manually, keep the names in `wrangler.jsonc` exactly aligned. Add the generated D1 database ID under `d1_databases[0].database_id`.
+2. Create the D1 database with `npx wrangler d1 create professor-lido-db` and create the R2 bucket with `npx wrangler r2 bucket create professor-lido-uploads`.
+3. Copy the D1 `database_id` printed by Wrangler into `wrangler.jsonc` under `d1_databases[0].database_id`. Keep the R2 bucket name aligned with the config.
 4. Apply the schema: `npx wrangler d1 migrations apply professor-lido-db --remote`.
 5. Add secrets (never put them in Git):
    - `npx wrangler secret put GEMINI_API_KEY`
    - `npx wrangler secret put JWT_SECRET` (use a unique random value of at least 32 characters)
 6. Deploy: `npm run deploy`.
-7. Test `/health`, then register a test account using `POST /api/auth/register`.
+7. Deploy the API with `npm run deploy`. Test `/health`, then register a test account using `POST /api/auth/register`.
+8. The frontend currently points to `https://professor-lido-api.waleedas044.workers.dev` in `platform/lib/api.ts`. If Cloudflare assigns a different hostname, update that constant. Set `WEB_ORIGIN` to the exact deployed frontend origin (scheme + hostname, no path) before testing browser requests.
 
 ## API
 
