@@ -216,6 +216,7 @@ async function streamChat(request, env, url) {
   if (!goal) return json({ error: "Write your goal first." }, 400);
   if (goal.length > 8000) return json({ error: "Your message is too long. Keep it under 8000 characters." }, 413);
   await countChat(env);
+  const settings = await readSettings(env);
   const language = body.language === "en" ? "English" : "Arabic (Egyptian Arabic)";
   const prompt = [
     "You are Professor Lido, a thoughtful, capable, natural conversational AI assistant.",
