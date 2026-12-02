@@ -50,7 +50,7 @@ async function requireUser(request: Request, env: Env) {
 function cors(request: Request, env: Env) {
   const origin = request.headers.get("origin") || "";
   const allowed = env.WEB_ORIGIN.split(",").map(x => x.trim()).filter(Boolean);
-  const headers: Record<string, string> = { "access-control-allow-methods": "GET,POST,OPTIONS,DELETE", "access-control-allow-headers": "Content-Type,Authorization", "vary": "Origin" };
+  const headers: Record<string, string> = { "access-control-allow-methods": "GET,POST,PATCH,OPTIONS,DELETE", "access-control-allow-headers": "Content-Type,Authorization", "vary": "Origin" };
   if (allowed.includes(origin)) headers["access-control-allow-origin"] = origin;
   return headers;
 }
