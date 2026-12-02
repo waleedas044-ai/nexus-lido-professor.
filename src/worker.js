@@ -382,11 +382,11 @@ async function generateImage(request, env, url) {
     for (let index = 0; index < numImages; index++) {
       const result = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", {
         prompt,
-        steps: 4,
-        seed: Math.floor(Math.random() * 2147483647)
+        steps: 4
       });
       if (typeof result?.image !== "string" || !result.image) {
-        console.error("Workers AI image generation returned no image", { index });
+        const returnedKeys = result && typeof result === "object" ? Object.keys(result).slice(0, 12) : [];
+        console.error("Workers AI image generation returned no image", { index, returnedKeys });
         continue;
       }
       images.push({ image: result.image, mimeType: "image/jpeg" });
@@ -400,12 +400,12 @@ async function generateImage(request, env, url) {
       model: "@cf/black-forest-labs/flux-1-schnell"
     }, 200);
   } catch (error) {
-    const message = String(error?.message || "");
-    console.error("Workers AI image generation failed:", { name: error?.name || "Error", message: message.slice(0, 250) });
-    if (/quota|limit|neurons|billing|payment/i.test(message)) {
-      return json({ error: "تم الوصول إلى حد استخدام Workers AI المجاني أو يوجد قيد على الحساب. جرّب بعد تجدد الحد اليومي، ولن نفعّل أي خدمة مدفوعة." }, 429);
+    const message = String(error?.message || error || "Unknown Workers AI error").replace(/[\r\n\t]+/g, " ").slice(0, 260);
+    console.error("Workers AI image generation failed:", { name: error?.name || "Error", message });
+    if (/quota|limit|neurons|billing|payment|exceeded/i.test(message)) {
+      return json({ error: "قد يكون هناك حد استخدام أو قيد على Workers AI: " + message }, 429);
     }
-    return json({ error: "تعذّر إنشاء الصورة عبر Cloudflare Workers AI الآن. حاول مرة أخرى بعد قليل." }, 502);
+    return json({ error: "Cloudflare Workers AI: " + message }, 502);
   }
 }
 
