@@ -4,6 +4,9 @@
   "main": "src/worker.js",
   "compatibility_date": "2026-12-02",
   "workers_dev": true,
+  "ai": {
+    "binding": "AI"
+  },
   "vars": {
     "APP_ENV": "production",
     "GEMINI_MODEL": "gemini-3.5-flash-lite"
