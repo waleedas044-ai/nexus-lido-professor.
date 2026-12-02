@@ -315,14 +315,16 @@ async function editImage(request, env, url) {
   const image = body?.image;
   const mimeType = typeof image?.mimeType === "string" ? image.mimeType.toLowerCase() : "";
   const data = typeof image?.data === "string" ? image.data : "";
-  const width = Number.isInteger(body?.width) ? Math.max(256, Math.min(1920, body.width)) : 1024;
-  const height = Number.isInteger(body?.height) ? Math.max(256, Math.min(1920, body.height)) : 1024;
+  const width = Number.isInteger(body?.width) ? Math.max(256, Math.min(1024, body.width)) : 1024;
+  const height = Number.isInteger(body?.height) ? Math.max(256, Math.min(1024, body.height)) : 1024;
   if (prompt.length < 3) return json({ error: "اكتب التعديل المطلوب بوضوح." }, 400);
   if (prompt.length > 1800) return json({ error: "وصف التعديل طويل جدًا." }, 413);
   if (!["image/jpeg", "image/png", "image/webp"].includes(mimeType)) return json({ error: "اختار صورة JPG أو PNG أو WEBP." }, 415);
   if (!data || !/^[A-Za-z0-9+/]+={0,2}$/.test(data)) return json({ error: "بيانات الصورة غير صحيحة." }, 400);
   const bytesLength = Math.floor(data.length * 3 / 4) - (data.endsWith("==") ? 2 : data.endsWith("=") ? 1 : 0);
   if (bytesLength > 900 * 1024) return json({ error: "الصورة بعد التصغير لازم تكون أقل من 900KB." }, 413);
+  const quotaGate = await reserveStudioImageQuota(request, env);
+  if (quotaGate) return quotaGate;
 
   try {
     const binary = atob(data);
@@ -346,7 +348,7 @@ async function editImage(request, env, url) {
   } catch (error) {
     const message = String(error?.message || error || "Unknown error").replace(/[\\r\\n\\t]+/g, " ").slice(0, 240);
     console.error("FLUX.2 image edit failed:", { message });
-    if (/quota|limit|neurons|billing|payment|exceeded/i.test(message)) return json({ error: "قد يكون حد الاستخدام المجاني انتهى: " + message }, 429);
+    if (/quota|limit|neurons|billing|payment|exceeded|allocation|free allowance|daily free/i.test(message)) return json({ error: "انتهت أو اقتربت حصة Cloudflare المجانية. لم يتم تحويل الطلب إلى أي خدمة أخرى: " + message }, 429);
     return json({ error: "Cloudflare FLUX.2: " + message }, 502);
   }
 }
@@ -362,12 +364,15 @@ async function generateImage(request, env, url) {
   let body;
   try { body = await request.json(); } catch { return json({ error: "بيانات الطلب غير صحيحة." }, 400); }
   const prompt = typeof body?.prompt === "string" ? body.prompt.trim() : "";
-  const numImages = Number.isInteger(body?.numImages) ? Math.max(1, Math.min(2, body.numImages)) : 1;
-  const width = Number.isInteger(body?.width) ? Math.max(256, Math.min(1920, body.width)) : 1024;
-  const height = Number.isInteger(body?.height) ? Math.max(256, Math.min(1920, body.height)) : 1024;
+  // One image per request and a 1MP ceiling keep free-tier usage predictable.
+  const numImages = 1;
+  const width = Number.isInteger(body?.width) ? Math.max(256, Math.min(1024, body.width)) : 1024;
+  const height = Number.isInteger(body?.height) ? Math.max(256, Math.min(1024, body.height)) : 1024;
   const guidance = Number.isFinite(body?.guidance) ? Math.max(1, Math.min(10, body.guidance)) : 4.5;
   if (prompt.length < 3) return json({ error: "اكتب وصفًا أوضح للصورة." }, 400);
   if (prompt.length > 1800) return json({ error: "الوصف طويل جدًا." }, 413);
+  const quotaGate = await reserveStudioImageQuota(request, env);
+  if (quotaGate) return quotaGate;
   try {
     const images = [];
     for (let index = 0; index < numImages; index++) {
@@ -387,7 +392,7 @@ async function generateImage(request, env, url) {
   } catch (error) {
     const message = String(error?.message || error || "Unknown error").replace(/[\\r\\n\\t]+/g, " ").slice(0, 260);
     console.error("FLUX.2 image generation failed:", { message });
-    if (/quota|limit|neurons|billing|payment|exceeded/i.test(message)) return json({ error: "قد يكون حد الاستخدام المجاني انتهى: " + message }, 429);
+    if (/quota|limit|neurons|billing|payment|exceeded|allocation|free allowance|daily free/i.test(message)) return json({ error: "انتهت أو اقتربت حصة Cloudflare المجانية. لم يتم تحويل الطلب إلى أي خدمة أخرى: " + message }, 429);
     return json({ error: "Cloudflare FLUX.2: " + message }, 502);
   }
 }
@@ -399,6 +404,58 @@ function bytesToBase64(bytes) {
     binary += String.fromCharCode(...bytes.subarray(offset, offset + chunkSize));
   }
   return btoa(binary);
+}
+
+
+const STUDIO_DAILY_IMAGE_LIMIT = 5;
+const STUDIO_DAILY_IP_LIMIT = 3;
+
+// Uses hashed visitor identifiers only; raw IP addresses are never stored.
+// KV counters are best-effort because KV is eventually consistent, not atomic.
+async function reserveStudioImageQuota(request, env) {
+  if (!env.ADMIN_KV) {
+    return json({
+      error: "حماية حصة الصور غير مفعّلة بعد. يجب ربط ADMIN_KV في Cloudflare قبل تشغيل إنشاء الصور."
+    }, 503);
+  }
+
+  try {
+    const day = new Date().toISOString().slice(0, 10);
+    const rawIp = request.headers.get("CF-Connecting-IP") || "unknown";
+    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(rawIp));
+    const ipHash = Array.from(new Uint8Array(digest).slice(0, 12), byte => byte.toString(16).padStart(2, "0")).join("");
+    const globalKey = "studio:images:" + day;
+    const visitorKey = "studio:visitor:" + day + ":" + ipHash;
+
+    const [globalValue, visitorValue] = await Promise.all([
+      env.ADMIN_KV.get(globalKey),
+      env.ADMIN_KV.get(visitorKey)
+    ]);
+    const globalCount = Number(globalValue || 0);
+    const visitorCount = Number(visitorValue || 0);
+
+    if (globalCount >= STUDIO_DAILY_IMAGE_LIMIT) {
+      return json({
+        error: "وصل استوديو الصور إلى الحد اليومي الوقائي المجاني (5 صور). لم يتم إرسال طلب إضافي إلى Cloudflare أو أي محرك آخر. حاول بعد تجدد الحصة."
+      }, 429);
+    }
+    if (visitorCount >= STUDIO_DAILY_IP_LIMIT) {
+      return json({
+        error: "وصل هذا المتصفح/الاتصال إلى الحد الوقائي اليومي (3 صور). حاول في اليوم التالي."
+      }, 429);
+    }
+
+    await Promise.all([
+      env.ADMIN_KV.put(globalKey, String(globalCount + 1), { expirationTtl: 172800 }),
+      env.ADMIN_KV.put(visitorKey, String(visitorCount + 1), { expirationTtl: 172800 })
+    ]);
+    return null;
+  } catch (error) {
+    console.error("Studio quota guard unavailable:", { name: error?.name || "Error" });
+    return json({
+      error: "تعذّر التحقق من حماية حصة الصور؛ أوقفت الطلب احتياطيًا حتى لا يحدث استهلاك غير محسوب."
+    }, 503);
+  }
 }
 
 async function chatGate(env) {
