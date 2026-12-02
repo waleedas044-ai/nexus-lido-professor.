@@ -7,6 +7,14 @@
   "ai": {
     "binding": "AI"
   },
+  "durable_objects": {
+    "bindings": [
+      { "name": "SECURITY_GUARD", "class_name": "SecurityGuard" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1-security-guard", "new_sqlite_classes": ["SecurityGuard"] }
+  ],
   "vars": {
     "APP_ENV": "production",
     "GEMINI_MODEL": "gemini-3.5-flash-lite"

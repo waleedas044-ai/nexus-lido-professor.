@@ -409,46 +409,135 @@ function bytesToBase64(bytes) {
 
 const STUDIO_DAILY_IMAGE_LIMIT = 5;
 const STUDIO_DAILY_IP_LIMIT = 3;
+const LOGIN_ATTEMPT_LIMIT = 5;
+const LOGIN_WINDOW_MS = 15 * 60 * 1000;
 
-// Uses hashed visitor identifiers only; raw IP addresses are never stored.
-// KV counters are best-effort because KV is eventually consistent, not atomic.
-async function reserveStudioImageQuota(request, env) {
-  if (!env.ADMIN_KV) {
-    return json({
-      error: "حماية حصة الصور غير مفعّلة بعد. يجب ربط ADMIN_KV في Cloudflare قبل تشغيل إنشاء الصور."
-    }, 503);
+// Strongly consistent, atomic counters for image quotas and admin login attempts.
+export class SecurityGuard {
+  constructor(ctx, env) {
+    this.ctx = ctx;
+    this.env = env;
   }
 
+  async fetch(request) {
+    if (request.method !== "POST") return json({ error: "Method not allowed." }, 405);
+    let body;
+    try { body = await request.json(); } catch { return json({ error: "Invalid guard request." }, 400); }
+    const action = body?.action;
+    const ipHash = typeof body?.ipHash === "string" ? body.ipHash : "";
+    if (!/^[a-f0-9]{24}$/.test(ipHash)) return json({ error: "Invalid visitor identifier." }, 400);
+
+    const now = Date.now();
+    const result = await this.ctx.storage.transaction(async txn => {
+      if (action === "reserve-image") {
+        const day = new Date(now).toISOString().slice(0, 10);
+        const globalRecord = await txn.get("img:global") || { day, count: 0 };
+        const visitorKey = "img:visitor:" + ipHash;
+        const visitorRecord = await txn.get(visitorKey) || { day, count: 0 };
+        const globalCount = globalRecord.day === day ? Number(globalRecord.count) || 0 : 0;
+        const visitorCount = visitorRecord.day === day ? Number(visitorRecord.count) || 0 : 0;
+        if (globalCount >= STUDIO_DAILY_IMAGE_LIMIT) return { allowed: false, reason: "global" };
+        if (visitorCount >= STUDIO_DAILY_IP_LIMIT) return { allowed: false, reason: "visitor" };
+        await txn.put("img:global", { day, count: globalCount + 1 });
+        await txn.put(visitorKey, { day, count: visitorCount + 1, updatedAt: now });
+        return { allowed: true };
+      }
+
+      const loginKey = "login:" + ipHash;
+      if (action === "login-attempt") {
+        let record = await txn.get(loginKey);
+        if (record?.blockedUntil > now) {
+          return { allowed: false, retryAfter: Math.ceil((record.blockedUntil - now) / 1000) };
+        }
+        if (!record || now - record.windowStart >= LOGIN_WINDOW_MS) {
+          record = { count: 0, windowStart: now, blockedUntil: 0 };
+        }
+        if (record.count >= LOGIN_ATTEMPT_LIMIT) {
+          record.blockedUntil = now + LOGIN_WINDOW_MS;
+          await txn.put(loginKey, record);
+          return { allowed: false, retryAfter: LOGIN_WINDOW_MS / 1000 };
+        }
+        record.count += 1;
+        await txn.put(loginKey, record);
+        return { allowed: true, remaining: LOGIN_ATTEMPT_LIMIT - record.count };
+      }
+      if (action === "login-failure") {
+        const record = await txn.get(loginKey);
+        if (record && record.count >= LOGIN_ATTEMPT_LIMIT) {
+          record.blockedUntil = now + LOGIN_WINDOW_MS;
+          await txn.put(loginKey, record);
+        }
+        return { ok: true };
+      }
+      if (action === "login-success") {
+        await txn.delete(loginKey);
+        return { ok: true };
+      }
+      return { error: "Unknown guard action." };
+    });
+
+    await this.ensureCleanupAlarm();
+    return json(result, 200);
+  }
+
+  async ensureCleanupAlarm() {
+    if (await this.ctx.storage.getAlarm() !== null) return;
+    const now = new Date();
+    const nextMidnight = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1) + 1000;
+    await this.ctx.storage.setAlarm(nextMidnight);
+  }
+
+  async alarm() {
+    const now = Date.now();
+    const today = new Date(now).toISOString().slice(0, 10);
+    const staleKeys = [];
+    const imageEntries = await this.ctx.storage.list({ prefix: "img:", limit: 1000 });
+    for (const [key, value] of imageEntries) {
+      if (!value || value.day !== today) staleKeys.push(key);
+    }
+    const loginEntries = await this.ctx.storage.list({ prefix: "login:", limit: 1000 });
+    for (const [key, value] of loginEntries) {
+      if (!value || (now - value.windowStart >= LOGIN_WINDOW_MS && value.blockedUntil <= now)) staleKeys.push(key);
+    }
+    if (staleKeys.length) await this.ctx.storage.delete(staleKeys);
+    const date = new Date(now);
+    await this.ctx.storage.setAlarm(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() + 1) + 1000);
+  }
+}
+
+
+// Visitor identifiers are SHA-256 hashes; raw IP addresses are never persisted.
+async function hashRequestIp(request) {
+  const rawIp = request.headers.get("CF-Connecting-IP") || "unknown";
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(rawIp));
+  return Array.from(new Uint8Array(digest).slice(0, 12), byte => byte.toString(16).padStart(2, "0")).join("");
+}
+
+async function callSecurityGuard(env, payload) {
+  if (!env.SECURITY_GUARD) throw new Error("SECURITY_GUARD binding is not configured.");
+  const id = env.SECURITY_GUARD.idFromName("nexus-lido-security");
+  const stub = env.SECURITY_GUARD.get(id);
+  const response = await stub.fetch("https://security-guard.internal/", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || "Security guard request failed.");
+  return data;
+}
+
+async function reserveStudioImageQuota(request, env) {
   try {
-    const day = new Date().toISOString().slice(0, 10);
-    const rawIp = request.headers.get("CF-Connecting-IP") || "unknown";
-    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(rawIp));
-    const ipHash = Array.from(new Uint8Array(digest).slice(0, 12), byte => byte.toString(16).padStart(2, "0")).join("");
-    const globalKey = "studio:images:" + day;
-    const visitorKey = "studio:visitor:" + day + ":" + ipHash;
-
-    const [globalValue, visitorValue] = await Promise.all([
-      env.ADMIN_KV.get(globalKey),
-      env.ADMIN_KV.get(visitorKey)
-    ]);
-    const globalCount = Number(globalValue || 0);
-    const visitorCount = Number(visitorValue || 0);
-
-    if (globalCount >= STUDIO_DAILY_IMAGE_LIMIT) {
+    const ipHash = await hashRequestIp(request);
+    const result = await callSecurityGuard(env, { action: "reserve-image", ipHash });
+    if (!result.allowed) {
       return json({
-        error: "وصل استوديو الصور إلى الحد اليومي الوقائي المجاني (5 صور). لم يتم إرسال طلب إضافي إلى Cloudflare أو أي محرك آخر. حاول بعد تجدد الحصة."
+        error: result.reason === "global"
+          ? "وصل استوديو الصور إلى الحد اليومي الوقائي المجاني (5 صور). لم يتم إرسال طلب إضافي إلى أي محرك."
+          : "وصل هذا الاتصال إلى الحد الوقائي اليومي (3 صور). حاول في اليوم التالي."
       }, 429);
     }
-    if (visitorCount >= STUDIO_DAILY_IP_LIMIT) {
-      return json({
-        error: "وصل هذا المتصفح/الاتصال إلى الحد الوقائي اليومي (3 صور). حاول في اليوم التالي."
-      }, 429);
-    }
-
-    await Promise.all([
-      env.ADMIN_KV.put(globalKey, String(globalCount + 1), { expirationTtl: 172800 }),
-      env.ADMIN_KV.put(visitorKey, String(visitorCount + 1), { expirationTtl: 172800 })
-    ]);
     return null;
   } catch (error) {
     console.error("Studio quota guard unavailable:", { name: error?.name || "Error" });
@@ -502,13 +591,41 @@ function publicSettings(s) {
 }
 async function adminLogin(request, env) {
   if (request.method !== "POST") return json({ error: "Method not allowed." }, 405);
+  const origin = request.headers.get("Origin");
+  if (origin && origin !== new URL(request.url).origin) return json({ error: "Origin not allowed." }, 403);
   if (!env.ADMIN_TOKEN || String(env.ADMIN_TOKEN).length < 32) return json({ error: "أضف ADMIN_TOKEN كـ Cloudflare Secret بطول 32 حرفًا على الأقل." }, 503);
+  if (!env.ADMIN_KV) return json({ error: "اربط KV namespace باسم ADMIN_KV لحفظ الإعدادات والإحصائيات." }, 503);
+  if (!env.SECURITY_GUARD) return json({ error: "حماية تسجيل الدخول غير مهيأة؛ أوقفت الدخول احتياطيًا." }, 503);
+  const contentLength = Number(request.headers.get("Content-Length") || 0);
+  if (contentLength > 2048) return json({ error: "بيانات الطلب كبيرة جدًا." }, 413);
   let b; try { b = await request.json(); } catch { return json({ error: "بيانات غير صحيحة." }, 400); }
-  if (!safeEqual(String(b.token || ""), String(env.ADMIN_TOKEN))) return json({ error: "رمز الإدارة غير صحيح." }, 401);
-  if (!env.ADMIN_KV) return json({ error: "تم التحقق، لكن اربط KV namespace باسم ADMIN_KV لحفظ الإعدادات والإحصائيات." }, 503);
-  return json({ ok: true });
+  const suppliedToken = typeof b?.token === "string" ? b.token : "";
+  if (suppliedToken.length > 512) return json({ error: "رمز الإدارة غير صحيح." }, 401);
+
+  try {
+    const ipHash = await hashRequestIp(request);
+    const attempt = await callSecurityGuard(env, { action: "login-attempt", ipHash });
+    if (!attempt.allowed) {
+      return new Response(JSON.stringify({ error: "تم إيقاف محاولات الدخول مؤقتًا بعد محاولات متكررة. حاول بعد 15 دقيقة.", retryAfter: attempt.retryAfter || 900 }), {
+        status: 429,
+        headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Retry-After": String(attempt.retryAfter || 900) }
+      });
+    }
+    if (!safeEqual(suppliedToken, String(env.ADMIN_TOKEN))) {
+      await callSecurityGuard(env, { action: "login-failure", ipHash });
+      return json({ error: "رمز الإدارة غير صحيح." }, 401);
+    }
+    await callSecurityGuard(env, { action: "login-success", ipHash });
+    return json({ ok: true });
+  } catch (error) {
+    console.error("Admin login protection unavailable:", { name: error?.name || "Error" });
+    return json({ error: "تعذّر التحقق من حماية تسجيل الدخول؛ أوقفت الدخول احتياطيًا." }, 503);
+  }
 }
 async function adminApi(request, env, path) {
+  const origin = request.headers.get("Origin");
+  if (origin && origin !== new URL(request.url).origin) return json({ error: "Origin not allowed." }, 403);
+  if (!["GET", "PUT"].includes(request.method)) return json({ error: "Method not allowed." }, 405);
   if (!env.ADMIN_TOKEN || String(env.ADMIN_TOKEN).length < 32) return json({ error: "ADMIN_TOKEN must be configured as a 32+ character Cloudflare secret." }, 503);
   const token = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
   if (!safeEqual(token, String(env.ADMIN_TOKEN))) return json({ error: "Unauthorized." }, 401);
