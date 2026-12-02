@@ -500,18 +500,13 @@ export class SecurityGuard {
       if (!value || (now - value.windowStart >= LOGIN_WINDOW_MS && value.blockedUntil <= now)) staleKeys.push(key);
     }
     if (staleKeys.length) await this.ctx.storage.delete(staleKeys);
-    if (imageEntries.size >= 1000 || loginEntries.size >= 1000) {
-      await this.ctx.storage.setAlarm(now + 5000);
-      return;
-    }
     const date = new Date(now);
     await this.ctx.storage.setAlarm(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() + 1) + 1000);
   }
 }
 
 
-// Uses hashed visitor identifiers only; raw IP addresses are never stored.
-// KV counters are best-effort because KV is eventually consistent, not atomic.
+// Visitor identifiers are SHA-256 hashes; raw IP addresses are never persisted.
 async function hashRequestIp(request) {
   const rawIp = request.headers.get("CF-Connecting-IP") || "unknown";
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(rawIp));
@@ -628,6 +623,9 @@ async function adminLogin(request, env) {
   }
 }
 async function adminApi(request, env, path) {
+  const origin = request.headers.get("Origin");
+  if (origin && origin !== new URL(request.url).origin) return json({ error: "Origin not allowed." }, 403);
+  if (!["GET", "PUT"].includes(request.method)) return json({ error: "Method not allowed." }, 405);
   if (!env.ADMIN_TOKEN || String(env.ADMIN_TOKEN).length < 32) return json({ error: "ADMIN_TOKEN must be configured as a 32+ character Cloudflare secret." }, 503);
   const token = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
   if (!safeEqual(token, String(env.ADMIN_TOKEN))) return json({ error: "Unauthorized." }, 401);
