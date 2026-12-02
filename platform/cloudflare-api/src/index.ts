@@ -1,6 +1,5 @@
 interface Env {
   DB: D1Database;
-  UPLOADS: R2Bucket;
   GEMINI_API_KEY: string;
   GEMINI_MODEL?: string;
   JWT_SECRET: string;
