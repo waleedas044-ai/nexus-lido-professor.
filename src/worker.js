@@ -203,7 +203,7 @@ const ADMIN_DEFAULTS = {
   siteTitle: "Professor Lido | وليد أشرف",
   description: "ليدو — Professor Lido، منصة الذكاء الاصطناعي وأدوات الإبداع من تطوير وليد أشرف.",
   announcement: "", maintenance: false, featureChat: true, featureStudio: true,
-  featureFiles: true, featureCode: true, maxOutputTokens: 650
+  featureFiles: true, featureCode: true, maxOutputTokens: 400
 };
 
 async function streamChat(request, env, url) {
