@@ -6,3 +6,5 @@ redis==5.2.1
 pydantic-settings==2.8.1
 httpx==0.28.1
 python-multipart==0.0.20
+python-jose[cryptography]==3.4.0
+pwdlib[argon2]==0.3.0
