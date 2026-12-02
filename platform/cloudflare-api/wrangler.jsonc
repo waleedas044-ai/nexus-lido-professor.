@@ -3,7 +3,9 @@
   "name": "professor-lido-api",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-02",
-  "observability": { "enabled": true },
+  "observability": {
+    "enabled": true
+  },
   "vars": {
     "WEB_ORIGIN": "https://nexus-lido-professor.waleedas044.workers.dev",
     "GEMINI_MODEL": "gemini-2.5-flash"
@@ -12,13 +14,8 @@
     {
       "binding": "DB",
       "database_name": "professor-lido-db",
-      "migrations_dir": "migrations"
-    }
-  ],
-  "r2_buckets": [
-    {
-      "binding": "UPLOADS",
-      "bucket_name": "professor-lido-uploads"
+      "migrations_dir": "migrations",
+      "database_id": "d3cbe4a3-8fd8-488f-9c38-fa04a1bb472a"
     }
   ]
 }
