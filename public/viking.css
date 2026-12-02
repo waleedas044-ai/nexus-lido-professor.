@@ -1,5 +1,4 @@
 /* Professor Lido — Fantasy Viking design system */
-@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Marcellus&display=swap');
 :root{color-scheme:dark;--bg:#09090b;--side:#101014;--panel:#171519;--line:#c79b552e;--text:#f6f0e5;--muted:#b7aa98;--accent:#bd2027;--accent2:#e0b568;--gold:#d6ad67}
 *{box-sizing:border-box}[hidden]{display:none!important}
 html{scroll-behavior:smooth}
@@ -50,3 +49,14 @@ button:hover{border-color:#d6ad6788!important}
 @media(max-width:760px){body{background-attachment:scroll!important;background-position:center top!important}.nav{border-radius:14px!important}.hero{min-height:85svh}.center{padding-top:56px}.center h1{letter-spacing:-.03em}}
 
 @media(max-width:760px){body{background-attachment:scroll!important;background-position:center top!important}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Lightweight motion and mobile rendering safeguards */
+.hero{position:relative}
+@media(max-width:760px){
+ body{background-attachment:scroll!important;background-position:center top!important}
+ .dot{animation:none!important}
+ .hero:before{animation:none!important}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
