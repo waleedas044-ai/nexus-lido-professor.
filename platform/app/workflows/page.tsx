@@ -1,0 +1,1 @@
+import "./../modules.css";import ModulePlaceholder from"../module-placeholder";export default function Workflows(){return <ModulePlaceholder title="سير العمل" eyebrow="AI / WORKFLOWS" description="بناء مسارات متعددة الخطوات قابلة للتتبع." planned={["منشئ مسارات العمل","تشغيل المهام على مراحل","مراجعة الأخطاء وإعادة المحاولة","سجل التنفيذ والنتائج"]}/>} 

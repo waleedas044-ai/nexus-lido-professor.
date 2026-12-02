@@ -1,0 +1,1 @@
+import "./../../modules.css";import ModulePlaceholder from"../../module-placeholder";export default function Users(){return <ModulePlaceholder title="المستخدمون والصلاحيات" eyebrow="CONTROL / ACCESS" description="إدارة الوصول بعد ربط نظام الحسابات." planned={["تسجيل ودخول آمن","أدوار وصلاحيات دقيقة","إدارة الجلسات","سجل تغييرات الصلاحيات"]}/>} 
