@@ -48,3 +48,5 @@ button:hover{border-color:#d6ad6788!important}
 .drop{border-style:dashed!important}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media(max-width:760px){body{background-attachment:scroll!important;background-position:center top!important}.nav{border-radius:14px!important}.hero{min-height:85svh}.center{padding-top:56px}.center h1{letter-spacing:-.03em}}
+
+@media(max-width:760px){body{background-attachment:scroll!important;background-position:center top!important}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
