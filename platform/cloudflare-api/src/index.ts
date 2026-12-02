@@ -312,8 +312,12 @@ async function handle(request: Request, env: Env): Promise<Response> {
     }
     if (!env.GEMINI_API_KEY) return fail("مفتاح مزود الذكاء الاصطناعي غير مضبوط على الخادم.", 503);
 
-    let conversationId = body?.conversation_id || randomId();
-    if (body?.conversation_id) {
+    if (body?.conversation_id !== undefined && body.conversation_id !== null &&
+        (typeof body.conversation_id !== "string" || !/^[0-9a-f-]{36}$/i.test(body.conversation_id))) {
+      return fail("معرّف المحادثة غير صالح.", 400);
+    }
+    const conversationId = typeof body?.conversation_id === "string" ? body.conversation_id : randomId();
+    if (typeof body?.conversation_id === "string") {
       const found = await env.DB.prepare(
         "SELECT id FROM conversations WHERE id=? AND owner_id=?"
       ).bind(conversationId, user.id).first();
@@ -329,7 +333,7 @@ async function handle(request: Request, env: Env): Promise<Response> {
     ).bind(conversationId).all<{ role: string; content: string }>();
     let contextBudget = Math.max(0, 30_000 - message.length);
     const selectedHistory: Array<{ role: string; content: string }> = [];
-    for (const item of history.results.reverse().reverse()) {
+    for (const item of history.results) {
       if (contextBudget <= 0) break;
       const content = item.content.slice(-contextBudget);
       selectedHistory.unshift({ role: item.role, content });
