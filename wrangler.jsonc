@@ -6,7 +6,7 @@
   "workers_dev": true,
   "vars": {
     "APP_ENV": "production",
-    "GEMINI_MODEL": "gemini-3.8-flash"
+    "GEMINI_MODEL": "gemini-3.5-flash-lite"
   },
   "secrets": {
     "required": ["GEMINI_API_KEY"]
@@ -19,7 +19,7 @@
   "previews": {
     "vars": {
       "APP_ENV": "preview",
-      "GEMINI_MODEL": "gemini-3.8-flash"
+      "GEMINI_MODEL": "gemini-3.5-flash-lite"
     }
   }
 }
