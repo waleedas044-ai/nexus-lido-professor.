@@ -222,7 +222,7 @@ export default function Home() {
             <div className="v3AnnouncementFooter">
               <strong>NEXUS LIDO PROFESSOR V3</strong>
               <span>BEYOND AI. BEYOND LIMITS.</span>
-              <b>قريبًا... <i>✦</i></b>
+              <b>قريبًا... <i>✦</i></b><a className="v3OldSiteLink" href="https://nexus-lido-professor.waleedas044.workers.dev/" target="_blank" rel="noreferrer">ارجع إلى الموقع الأساسي ↗</a>
             </div>
           </section>
 
