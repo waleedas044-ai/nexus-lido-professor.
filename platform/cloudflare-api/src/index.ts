@@ -151,6 +151,27 @@ async function handle(request: Request, env: Env): Promise<Response> {
     await env.DB.prepare("INSERT INTO projects (id,owner_id,name,description,created_at) VALUES (?,?,?,?,?)").bind(id,user.id,name,description,createdAt).run();
     return json({id,name,description,created_at:createdAt},201);
   }
+  if (conversationMatch && request.method === "DELETE") {
+    const id = conversationMatch[1];
+    const result = await env.DB.prepare("DELETE FROM conversations WHERE id=? AND owner_id=?").bind(id,user.id).run();
+    if (!result.meta.changes) return fail("المحادثة غير موجودة.",404);
+    return json({ success:true });
+  }
+  const projectMatch = path.match(/^\\/api\\/projects\\/([0-9a-f-]+)$/i);
+  if (projectMatch && request.method === "PATCH") {
+    const id = projectMatch[1];
+    const body = await request.json().catch(()=>null) as {name?:string;description?:string} | null;
+    const name = body?.name?.trim() || "", description = body?.description?.trim() || "";
+    if (!name || name.length>160 || description.length>4000) return fail("اسم المشروع مطلوب، والوصف يجب ألا يتجاوز 4000 حرف.",400);
+    const result = await env.DB.prepare("UPDATE projects SET name=?,description=? WHERE id=? AND owner_id=?").bind(name,description,id,user.id).run();
+    if (!result.meta.changes) return fail("المشروع غير موجود.",404);
+    return json({ success:true,id,name,description });
+  }
+  if (projectMatch && request.method === "DELETE") {
+    const result = await env.DB.prepare("DELETE FROM projects WHERE id=? AND owner_id=?").bind(projectMatch[1],user.id).run();
+    if (!result.meta.changes) return fail("المشروع غير موجود.",404);
+    return json({ success:true });
+  }
   return fail("المسار غير موجود.",404);
 }
 export default { async fetch(request: Request, env: Env) {
