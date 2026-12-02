@@ -4,6 +4,7 @@ export default {
 
     if (url.pathname === "/api/chat/stream") return streamChat(request, env, url);
     if (url.pathname === "/api/image/edit") return editImage(request, env, url);
+    if (url.pathname === "/api/image/generate") return generateImage(request, env, url);
     if (url.pathname === "/api/telemetry") return telemetry(request, env);
     if (url.pathname === "/api/site-config" && request.method === "GET") return json(publicSettings(await readSettings(env)), 200);
     if (url.pathname === "/api/admin/login") return adminLogin(request, env);
@@ -359,6 +360,50 @@ async function editImage(request, env, url) {
   } catch (error) {
     console.error("fal image edit failed:", { name: error?.name || "Error" });
     return json({ error: "تعذّر الاتصال بخدمة fal.ai. حاول مرة أخرى." }, 502);
+  }
+}
+
+async function generateImage(request, env, url) {
+  const origin = request.headers.get("Origin");
+  if (origin && origin !== url.origin) return json({ error: "Origin not allowed." }, 403);
+  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders(url.origin) });
+  if (request.method !== "POST") return json({ error: "Method not allowed." }, 405);
+  const gate = await chatGate(env);
+  if (gate) return gate;
+  if (!env.FAL_KEY) return json({ error: "مفتاح fal.ai غير مضاف في Cloudflare Secrets." }, 503);
+  let body;
+  try { body = await request.json(); } catch { return json({ error: "بيانات الطلب غير صحيحة." }, 400); }
+  const prompt = typeof body?.prompt === "string" ? body.prompt.trim() : "";
+  const ratios = ["auto","21:9","16:9","3:2","4:3","5:4","1:1","4:5","3:4","2:3","9:16","4:1","1:4","8:1","1:8"];
+  const ratio = ratios.includes(body?.aspectRatio) ? body.aspectRatio : "16:9";
+  if (prompt.length < 3) return json({ error: "اكتب وصفًا أوضح للصورة (3 أحرف على الأقل)." }, 400);
+  if (prompt.length > 3000) return json({ error: "الوصف طويل جدًا؛ اختصره إلى 3000 حرف." }, 413);
+  const quota = await enforceDailyQuota(env, request, "image");
+  if (quota) return quota;
+  try {
+    const upstream = await fetch("https://fal.run/google/nano-banana-2.1", {
+      method: "POST",
+      headers: { "Authorization": "Key " + env.FAL_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt, aspect_ratio: ratio, resolution: "1K", output_format: "png", num_images: 1, thinking_level: "minimal" })
+    });
+    const result = await upstream.json().catch(() => ({}));
+    if (!upstream.ok) {
+      const detail = typeof result?.detail === "string" ? result.detail : "";
+      console.error("fal image generation error:", { status: upstream.status, detail: detail.slice(0, 250) });
+      if (upstream.status === 401 || upstream.status === 403) return json({ error: "fal.ai رفض المفتاح. راجع إعداد FAL_KEY." }, 502);
+      if (upstream.status === 429) return json({ error: "طلبات كثيرة أو رصيد fal.ai غير كافٍ. حاول لاحقًا." }, 429);
+      return json({ error: "خدمة إنشاء الصور لم تتمكن من تنفيذ الطلب الآن." }, 502);
+    }
+    const outputUrl = result?.images?.[0]?.url;
+    if (typeof outputUrl !== "string" || !outputUrl.startsWith("https://")) return json({ error: "الخدمة لم تُرجع رابط صورة صالحًا." }, 502);
+    const imageResponse = await fetch(outputUrl);
+    if (!imageResponse.ok) return json({ error: "تم إنشاء الصورة لكن تعذّر استلامها." }, 502);
+    const bytes = new Uint8Array(await imageResponse.arrayBuffer());
+    if (!bytes.length || bytes.length > 8 * 1024 * 1024) return json({ error: "الصورة الناتجة أكبر من الحد المسموح." }, 502);
+    return json({ image: bytesToBase64(bytes), mimeType: imageResponse.headers.get("content-type")?.split(";")[0] || "image/png", model: "google/nano-banana-2.1" }, 200);
+  } catch (error) {
+    console.error("fal image generation failed:", { name: error?.name || "Error" });
+    return json({ error: "تعذّر الاتصال بخدمة إنشاء الصور." }, 502);
   }
 }
 
