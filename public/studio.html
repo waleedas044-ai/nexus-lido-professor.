@@ -46,7 +46,7 @@
 <label>النسبة <select id="ratio"><option value="1:1">مربع 1:1</option><option value="4:3">أفقي 4:3</option><option value="16:9">عريض 16:9</option><option value="3:4">رأسي 3:4</option><option value="9:16">طولي 9:16</option></select></label>
 <label>اتباع الوصف <input class="range" id="guidance" type="range" min="2" max="8" step=".5" value="4.5"><span class="tiny" id="guidanceValue">4.5</span></label>
 <label id="countWrap">عدد النتائج <select id="count"><option value="1">1 صورة</option><option value="2">2 صور</option></select></label>
-<label>المحرك <span>FLUX.2 Klein 4B · Cloudflare</span></label>
+<label>المحرك <span>FLUX.2 Klein 9B · Cloudflare</span></label>
 </div>
 <div class="sendrow"><small>المجاني محدود بحصة Cloudflare اليومية.</small><button class="generate" id="generate">✦ أنشئ الصورة</button></div>
 </div>
@@ -65,7 +65,7 @@
   if(!history.length){box.innerHTML='<div style="font-size:10px;color:#827b91;padding:9px">لا توجد طلبات سابقة بعد.</div>';return}
   history.forEach(item=>{const b=document.createElement('button');b.textContent=item.prompt;b.title=item.prompt;b.onclick=()=>{$('prompt').value=item.prompt;$('prompt').focus()};box.append(b)})
  }
- function addWelcome(){const welcome=document.createElement('div');welcome.className='welcome';welcome.innerHTML='<div class="mark">✦</div><h1>استوديو الصور الذكي</h1><p>اكتب طلبك بدقة، أو ارفع صورة وحدد التعديلات المطلوبة. استخدم تحسين الوصف لترتيب فكرتك قبل التنفيذ.</p><div class="suggestions"><button data-prompt="سماء زرقاء صافية وسحب بيضاء ناعمة فقط، لا يوجد أي أشخاص أو مبانٍ أو طيور أو عناصر أخرى، تصوير طبيعي واقعي.">سماء وسحاب فقط</button><button data-prompt="غابة خضراء بعد المطر، أشجار وضباب خفيف وأشعة شمس فقط، بدون أشخاص أو مبانٍ.">غابة طبيعية</button><button data-prompt="مدينة مستقبلية ليلية بأضواء نيون وانعكاسات المطر، بدون أشخاص في المقدمة.">مدينة مستقبلية</button><button data-prompt="خلفية سوداء بسيطة وشعار LIDO أحمر أنيق، تصميم نظيف بدون أي كتابة إضافية.">شعار LIDO</button></div>'; $('thread').replaceChildren(welcome);wireSuggestions(welcome)}
+ function addWelcome(){const welcome=document.createElement('div');welcome.className='welcome';welcome.innerHTML='<div class="mark">✦</div><h1>استوديو الصور الذكي</h1><p>اكتب طلبك كما تريده بالضبط؛ سيتم إرساله كما كتبته دون تغيير تلقائي. ويمكنك اختيار تحسين الوصف يدويًا.</p><div class="suggestions"><button data-prompt="سماء زرقاء صافية وسحب بيضاء ناعمة فقط، لا يوجد أي أشخاص أو مبانٍ أو طيور أو عناصر أخرى، تصوير طبيعي واقعي.">سماء وسحاب فقط</button><button data-prompt="غابة خضراء بعد المطر، أشجار وضباب خفيف وأشعة شمس فقط، بدون أشخاص أو مبانٍ.">غابة طبيعية</button><button data-prompt="مدينة مستقبلية ليلية بأضواء نيون وانعكاسات المطر، بدون أشخاص في المقدمة.">مدينة مستقبلية</button><button data-prompt="خلفية سوداء بسيطة وشعار LIDO أحمر أنيق، تصميم نظيف بدون أي كتابة إضافية.">شعار LIDO</button></div>'; $('thread').replaceChildren(welcome);wireSuggestions(welcome)}
  function wireSuggestions(root){root.querySelectorAll('[data-prompt]').forEach(b=>b.onclick=()=>{$('prompt').value=b.dataset.prompt;$('prompt').focus()})}
  function newChat(){$('prompt').value='';addWelcome();$('prompt').focus()}
  function setMode(next){
@@ -120,22 +120,15 @@
   busy=true;$('generate').disabled=true;$('generate').textContent='جاري التنفيذ…';
   const {turn,status}=appendTurn(prompt);saveHistory(prompt);$('prompt').value='';
   try{
-   status.textContent='أراجع وصفك وأحوّله لتعليمات أوضح، ثم أبدأ إنشاء الصورة…';
-   let finalPrompt=prompt;
-   try{
-    const improved=await fetch('/api/image/enhance',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt,mode})});
-    const improvedData=await improved.json().catch(()=>({}));
-    if(improved.ok&&typeof improvedData.prompt==='string'&&improvedData.prompt.trim())finalPrompt=improvedData.prompt.trim();
-   }catch(_){}
-   const size=dimensions(),body=mode==='edit'?{prompt:finalPrompt,image:{data:selectedImage.data,mimeType:selectedImage.mimeType},...size}:{prompt:finalPrompt,numImages:Number($('count').value),...size,guidance:Number($('guidance').value)};
+   const size=dimensions(),body=mode==='edit'?{prompt,image:{data:selectedImage.data,mimeType:selectedImage.mimeType},...size}:{prompt,numImages:Number($('count').value),...size,guidance:Number($('guidance').value)};
    const endpoint=mode==='edit'?'/api/image/edit':'/api/image/generate';
-   status.textContent='تم تجهيز الوصف بدقة. جاري تنفيذ الصورة…';
+   status.textContent='سأرسل وصفك كما كتبته دون إعادة صياغة تلقائية. جاري تنفيذ الصورة…';
    const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
    const data=await response.json().catch(()=>({}));
    if(!response.ok)throw new Error(data.error||'فشل تنفيذ الصورة ('+response.status+').');
    const images=Array.isArray(data.images)&&data.images.length?data.images:(data.image?[{image:data.image,mimeType:data.mimeType||'image/jpeg'}]:[]);
    if(!images.length)throw new Error('لم يصل ملف الصورة من المحرك.');
-   status.textContent=(mode==='edit'?'اكتمل تعديل الصورة.':'اكتمل الإنشاء.')+' المحرك: FLUX.2 Klein 4B';
+   status.textContent=(mode==='edit'?'اكتمل تعديل الصورة.':'اكتمل الإنشاء.')+' المحرك: FLUX.2 Klein 9B';
    const gallery=document.createElement('div');gallery.className='gallery';
    images.forEach((item,index)=>{
     if(!item.image)return;
