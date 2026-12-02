@@ -20,12 +20,13 @@ const attached=files.map(f=>f.name),filePayload=[],localText=[];
 try{
 for(const f of files){
 const ext=f.name.split('.').pop().toLowerCase();
+const mime=f.type||({jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif',pdf:'application/pdf'}[ext]||'');
 if(f.size>5*1024*1024)throw new Error('الملف '+f.name+' أكبر من 5MB. اختار ملف أصغر.');
-if(f.type.startsWith('image/')){
-if(!['image/jpeg','image/png','image/webp','image/gif'].includes(f.type))throw new Error('نوع الصورة غير مدعوم: '+f.name);
+if(mime.startsWith('image/')){
+if(!['image/jpeg','image/png','image/webp','image/gif'].includes(mime))throw new Error('نوع الصورة غير مدعوم: '+f.name);
 const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error('تعذر قراءة '+f.name));reader.readAsDataURL(f)});
-filePayload.push({name:f.name,mimeType:f.type,data:String(dataUrl).split(',')[1]});
-}else if(f.type==='application/pdf'||ext==='pdf'){
+filePayload.push({name:f.name,mimeType:mime,data:String(dataUrl).split(',')[1]});
+}else if(mime==='application/pdf'||ext==='pdf'){
 const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error('تعذر قراءة '+f.name));reader.readAsDataURL(f)});
 filePayload.push({name:f.name,mimeType:'application/pdf',data:String(dataUrl).split(',')[1]});
 }else if(['txt','md','js','ts','py','html','css','json','csv'].includes(ext)||f.type.startsWith('text/')){
@@ -34,7 +35,7 @@ localText.push('\n\nمحتوى الملف '+f.name+':\n'+(await f.text()).slice(
 }else throw new Error('النوع '+ext+' لسه مش مدعوم. حاليًا الصور وPDF والملفات النصية فقط.');
 }
 }catch(e){alert(e.message||'تعذر تجهيز الملف.');return}
-const imageEditIntent=/(عدّل|عدل|تعديل|غيّر|غير|شيل|احذف|ضيف|اضف|خلي|حوّل|حول|بدّل|بدل|اعمل|عايز|عاوز|اريد|أريد|خلفية|ملامح|قناع|إضاءة|اضاءة|لون|ألوان|الوان|صورة|الصورة|صورتي|edit|change|remove|add|replace|make it|image|background|face|portrait|style)/i.test(text||'');\nconst wantsImageEdit=filePayload.length===1&&attached.length===1&&['image/jpeg','image/png','image/webp'].includes(filePayload[0].mimeType)&&imageEditIntent;
+const imageEditIntent=/(عدّل|عدل|تعديل|غيّر|غير|شيل|احذف|ضيف|اضف|خلي|حوّل|حول|بدّل|بدل|اعمل|عايز|عاوز|اريد|أريد|ارسم|صمم|ظبط|حسّن|حسن|طلّع|طلع|اعملها|خلفية|ملامح|قناع|إضاءة|اضاءة|لون|ألوان|الوان|صورة|الصورة|صورتي|بسرعة|نفس|جمّل|جمل|ستايل|edit|change|remove|add|replace|make it|image|background|face|portrait|style|generate|create|retouch|enhance)/i.test(text||'');\nconst wantsImageEdit=filePayload.length===1&&attached.length===1&&['image/jpeg','image/png','image/webp'].includes(filePayload[0].mimeType)&&imageEditIntent;
 if(wantsImageEdit){
 const imageFile=filePayload[0],displayText=text+'\n\nطلب تعديل الصورة: '+attached[0];
 current.messages.push({role:'user',text:displayText});if(current.messages.length===1)current.title=text.slice(0,42)||'تعديل صورة';current.updated=Date.now();addMessage(displayText,'user');
