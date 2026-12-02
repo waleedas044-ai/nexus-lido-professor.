@@ -1,9 +1,9 @@
-/* NEXUS LIDO — Fantasy Viking design system */
+/* Professor Lido — Fantasy Viking design system */
 @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Marcellus&display=swap');
 :root{color-scheme:dark;--bg:#09090b;--side:#101014;--panel:#171519;--line:#c79b552e;--text:#f6f0e5;--muted:#b7aa98;--accent:#bd2027;--accent2:#e0b568;--gold:#d6ad67}
 *{box-sizing:border-box}[hidden]{display:none!important}
 html{scroll-behavior:smooth}
-body{background:radial-gradient(ellipse at 50% -15%,#633d1c55,transparent 52%),radial-gradient(ellipse at 0% 40%,#5b101e2b,transparent 45%),#09090b!important;color:var(--text)!important;font-family:'Cairo',system-ui,Arial,sans-serif!important}
+body{background-color:#09090b!important;background-image:linear-gradient(180deg,#070608b8 0%,#09090b9c 52%,#09090bd1 100%),url('/viking-background.svg')!important;background-position:center center!important;background-size:cover!important;background-attachment:fixed!important;background-repeat:no-repeat!important;color:var(--text)!important;font-family:'Cairo',system-ui,Arial,sans-serif!important}
 a{color:#e8c786}
 button,input,textarea,select{font-family:inherit}
 button{transition:transform .2s,border-color .2s,background .2s}
@@ -11,9 +11,9 @@ button:hover{border-color:#d6ad6788!important}
 .top,.nav{background:linear-gradient(110deg,#0b0a0bdc,#17120fe8)!important;border-color:#c79b5545!important;backdrop-filter:blur(18px);box-shadow:0 8px 35px #0008}
 .brand,.top strong{color:#f8e7c2!important}
 .logo,.mark{background:linear-gradient(145deg,#3a1716,#a51b24 58%,#d9a85d)!important;border:1px solid #d6ad6780!important;color:#fff2d2!important;box-shadow:0 0 24px #8c1c2444}
-.hero{isolation:isolate;overflow:hidden;background:linear-gradient(180deg,#07060855 0%,#09090b88 54%,#09090bf5 100%),radial-gradient(ellipse at 50% 18%,#c17c2d38,transparent 30%),radial-gradient(ellipse at 15% 70%,#a51b2438,transparent 42%),linear-gradient(135deg,#050506,#1b1010 45%,#09090b)!important}
-.hero:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.7;background:linear-gradient(145deg,transparent 36%,#09090b 37% 39%,transparent 40%),linear-gradient(35deg,transparent 30%,#171112 31% 36%,transparent 37%),linear-gradient(155deg,transparent 45%,#2a1715 46% 52%,transparent 53%),radial-gradient(ellipse at 70% 58%,#a56b2830,transparent 35%);clip-path:polygon(0 54%,8% 40%,16% 58%,27% 24%,37% 52%,48% 17%,58% 54%,71% 28%,84% 58%,94% 37%,100% 55%,100% 100%,0 100%)}
-.hero:after{background:linear-gradient(180deg,#05050625,#09090b55 65%,#09090b)!important}
+.hero{isolation:isolate;overflow:hidden;background:linear-gradient(180deg,#07060840 0%,#09090b58 54%,#09090bd9 100%),radial-gradient(ellipse at 50% 18%,#c17c2d38,transparent 30%),radial-gradient(ellipse at 15% 70%,#a51b2438,transparent 42%),linear-gradient(135deg,#05050655,#1b101066 45%,#09090b66)!important}
+.hero:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.45;background:linear-gradient(145deg,transparent 36%,#09090b 37% 39%,transparent 40%),linear-gradient(35deg,transparent 30%,#171112 31% 36%,transparent 37%),linear-gradient(155deg,transparent 45%,#2a1715 46% 52%,transparent 53%),radial-gradient(ellipse at 70% 58%,#a56b2830,transparent 35%);clip-path:polygon(0 54%,8% 40%,16% 58%,27% 24%,37% 52%,48% 17%,58% 54%,71% 28%,84% 58%,94% 37%,100% 55%,100% 100%,0 100%)}
+.hero:after{background:linear-gradient(180deg,#05050618,#09090b38 65%,#09090b9c)!important}
 .nav{border-radius:18px!important}
 .links a{color:#e8d8bd!important}
 .links a:hover{background:#d6ad6719!important}
@@ -26,7 +26,7 @@ button:hover{border-color:#d6ad6788!important}
 .hero:before{animation:norseDrift 24s ease-in-out infinite alternate;transform-origin:center}
 @media(max-width:760px){.hero:before{animation:none}}
 .glass{border-color:#d6ad674d!important;background:#181311aa!important;color:#f4e5c8!important}
-.section{background:radial-gradient(ellipse at 50% 0%,#9b63221c,transparent 52%),#09090b!important}
+.section{background:radial-gradient(ellipse at 50% 0%,#9b63221c,transparent 52%),linear-gradient(180deg,#09090b70,#09090b9c)!important}
 .heading small{color:#d6ad67!important}
 .heading h2{color:#f5e5c8}
 .heading p,.card p,.muted,.note,.disclaimer{color:#b7aa98!important}
@@ -35,16 +35,16 @@ button:hover{border-color:#d6ad6788!important}
 .card:hover{transform:translateY(-5px);border-color:#d6ad6780!important;box-shadow:0 18px 40px #0008,0 0 22px #8b1c2418}
 .icon{background:#7c1b241e!important;color:#e3b967!important;border:1px solid #d6ad6738}
 .callout{background:#8a1a2114!important;border-color:#d6ad6738!important}
-.footer{background:#070708!important;border-color:#c79b552c!important;color:#b7aa98!important}
-.sidebar{background:linear-gradient(180deg,#15110f,#0b0a0b)!important;border-color:#c79b5530!important}
-.new,.tool,.button,.btn,.suggestions button,.message-tools button,.search,.prompt,.output,.code,.composer textarea{background-color:#171311!important;border-color:#c79b5538!important;color:#f3e4c9!important}
+.footer{background:#070708b8!important;border-color:#c79b552c!important;color:#b7aa98!important;backdrop-filter:blur(12px)}
+.sidebar{background:linear-gradient(180deg,#15110feF,#0b0a0bf2)!important;border-color:#c79b5530!important}
+.new,.tool,.button,.btn,.suggestions button,.message-tools button,.search,.prompt,.output,.code,.composer textarea{background-color:#171311e8!important;border-color:#c79b5538!important;color:#f3e4c9!important}
 .new{background:linear-gradient(120deg,#3a1718,#64141c)!important}
 .search:focus,.prompt:focus,.output:focus,.code:focus,.composer:focus-within{border-color:#d6ad6788!important;outline:none}
-.message.user{background:linear-gradient(135deg,#2c1a18,#211716)!important;border-color:#b72b333d!important}
+.message.user{background:linear-gradient(135deg,#2c1a18f2,#211716f2)!important;border-color:#b72b333d!important}
 .avatar{background:linear-gradient(135deg,#8e151e,#d6ad67)!important}
 .composer{border-color:#c79b5566!important}
 .tool:hover,.button:hover,.btn:hover,.suggestions button:hover{background:#2a2019!important}
 .field input[type=range]{accent-color:#d6ad67!important}
 .drop{border-style:dashed!important}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
-@media(max-width:760px){.nav{border-radius:14px!important}.hero{min-height:85svh}.center{padding-top:56px}.center h1{letter-spacing:-.03em}}
+@media(max-width:760px){body{background-attachment:scroll!important;background-position:center top!important}.nav{border-radius:14px!important}.hero{min-height:85svh}.center{padding-top:56px}.center h1{letter-spacing:-.03em}}
