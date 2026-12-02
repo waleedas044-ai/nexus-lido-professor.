@@ -145,8 +145,8 @@ body {
   .v3Topbar { gap:8px; padding:0 12px; }
   .v3Breadcrumb { font-size:9px; }
   .v3PreviewLabel { display:none; }
-  .v3Search { width:34px !important; padding:0 !important; justify-content:center; border:0 !important; background:transparent !important; }
-  .v3Search input { display:none; }
+  .v3Search { width:clamp(104px,30vw,170px) !important; padding:0 8px !important; justify-content:flex-start; border:1px solid rgba(255,255,255,.09) !important; background:rgba(255,255,255,.035) !important; }
+  .v3Search input { display:block; font-size:9px; }
   .v3Version { padding:7px 9px; }
   .v3Hero { min-height:360px; align-items:flex-start; padding:25px 19px 75px; }
   .v3HeroCopy { max-width:100%; }
