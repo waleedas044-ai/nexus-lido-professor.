@@ -72,7 +72,7 @@ export default {
           ?.flatMap(step => Array.isArray(step.content) ? step.content : [])
           ?.filter(part => part.type === "text" && typeof part.text === "string")
           ?.map(part => part.text)
-          .join("\\n")
+          .join("\n")
           .trim();
 
         if (!answer) return json({ error: "Gemini returned an empty answer. Please try again." }, 502, request);
