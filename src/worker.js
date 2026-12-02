@@ -269,42 +269,63 @@ async function editImage(request, env, url) {
   if (origin && origin !== url.origin) return json({ error: "Origin not allowed." }, 403);
   if (request.method !== "POST") return json({ error: "Method not allowed." }, 405);
   const gate = await chatGate(env); if (gate) return gate;
-  if (!env.GEMINI_API_KEY) return json({ error: "Gemini is not configured." }, 503);
+  if (!env.GEMINI_API_KEY) return json({ error: "Gemini is not configured. Add GEMINI_API_KEY as a Cloudflare Secret." }, 503);
   let body; try { body = await request.json(); } catch { return json({ error: "Please send valid JSON." }, 400); }
   const prompt = typeof body?.prompt === "string" ? body.prompt.trim() : "";
   const image = body?.image;
   const mimeType = typeof image?.mimeType === "string" ? image.mimeType.toLowerCase() : "";
   const data = typeof image?.data === "string" ? image.data : "";
-  if (!prompt) return json({ error: "اكتب التعديل المطلوب على الصورة." }, 400);
+  if (!prompt) return json({ error: "اكتب وصف التعديل المطلوب على الصورة." }, 400);
   if (prompt.length > 3000) return json({ error: "وصف التعديل طويل جدًا." }, 413);
   if (!["image/jpeg", "image/png", "image/webp"].includes(mimeType)) return json({ error: "اختار صورة JPG أو PNG أو WEBP للتعديل." }, 415);
   if (!data || !/^[A-Za-z0-9+/]+={0,2}$/.test(data)) return json({ error: "بيانات الصورة غير صحيحة." }, 400);
   const bytes = Math.floor(data.length * 3 / 4) - (data.endsWith("==") ? 2 : data.endsWith("=") ? 1 : 0);
   if (bytes > 5 * 1024 * 1024) return json({ error: "الصورة لازم تكون أقل من 5MB." }, 413);
-  const model = env.GEMINI_IMAGE_MODEL || "gemini-3.1-flash-image-preview";
-  try {
-    const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
-      body: JSON.stringify({
-        contents: [{ role: "user", parts: [{ text: "Edit the provided image according to this request. Return the edited image, not just advice. Preserve the original subject and details unless the user asks to change them. User request: " + prompt }, { inlineData: { mimeType, data } }] }],
-        generationConfig: { responseModalities: ["IMAGE"], imageConfig: { imageSize: "1K" }, temperature: 0.5 }
-      })
-    });
-    const result = await upstream.json().catch(() => ({}));
-    if (!upstream.ok) {
-      console.error("Gemini image edit error", { status: upstream.status, model, code: result?.error?.status || "UNKNOWN" });
-      const message = upstream.status === 429 ? "وصل حد استخدام توليد الصور حاليًا." : upstream.status === 403 || upstream.status === 401 ? "مفتاح Gemini لا يملك صلاحية توليد الصور أو يحتاج إعدادًا." : upstream.status === 503 ? "محرك الصور مشغول حاليًا، جرّب بعد قليل." : "تعذر تعديل الصورة من مزود الخدمة.";
-      return json({ error: message, providerStatus: upstream.status }, upstream.status === 429 ? 429 : 502);
+
+  // Current Gemini image models require TEXT+IMAGE output; image-only and the old
+  // preview model name can cause text-only/error responses instead of an image.
+  const models = [...new Set([env.GEMINI_IMAGE_MODEL || "gemini-3.1-flash-image", "gemini-3.1-flash-lite-image"])];
+  const editPrompt = [
+    "You are an image-editing engine. Return an edited image, not instructions or a refusal in text.",
+    "Use the attached image as the source image.",
+    "Preserve the person's identity, facial features, pose, and composition unless the user explicitly asks to change them.",
+    "Make the requested edit directly and keep the result visually coherent.",
+    "User's edit request: " + prompt
+  ].join("\n");
+  let lastError = null;
+  for (let index = 0; index < models.length; index++) {
+    const model = models[index];
+    try {
+      const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
+        body: JSON.stringify({
+          contents: [{ role: "user", parts: [{ text: editPrompt }, { inlineData: { mimeType, data } }] }],
+          generationConfig: { responseModalities: ["TEXT", "IMAGE"], imageConfig: { imageSize: "1K" }, temperature: 0.4 }
+        })
+      });
+      const result = await upstream.json().catch(() => ({}));
+      const parts = result?.candidates?.flatMap(c => Array.isArray(c?.content?.parts) ? c.content.parts : []) || [];
+      const output = parts.find(p => p?.inlineData?.data && p?.inlineData?.mimeType);
+      if (upstream.ok && output) return json({ image: output.inlineData.data, mimeType: output.inlineData.mimeType, model }, 200);
+
+      const providerMessage = typeof result?.error?.message === "string" ? result.error.message.slice(0, 300) : "";
+      console.error("Gemini image edit attempt failed", { status: upstream.status, model, reason: output ? "image-part-missing" : "no-image-output" });
+      lastError = { status: upstream.status, message: providerMessage, model };
+      // Retry once with the faster image-capable fallback if the primary model
+      // rejects the request, is busy, or returns text without an image.
+      if (index < models.length - 1) continue;
+      if (upstream.status === 429) return json({ error: "وصل حد استخدام توليد الصور. جرّب لاحقًا.", providerStatus: 429 }, 429);
+      if (upstream.status === 401 || upstream.status === 403) return json({ error: "مفتاح Gemini لا يملك صلاحية نموذج الصور. راجع تفعيل النموذج في مشروع Google AI.", providerStatus: upstream.status }, 502);
+      if (upstream.status === 503) return json({ error: "محرك الصور مشغول حاليًا بعد محاولة إعادة تلقائية. جرّب بعد قليل.", providerStatus: 503 }, 502);
+      return json({ error: "محرك الصور لم يُرجع صورة بعد إعادة المحاولة. تأكد من إتاحة نماذج الصور لحساب Gemini.", providerStatus: upstream.status || 502 }, 502);
+    } catch (error) {
+      console.error("Image edit request failed", { model, name: error?.name || "Error" });
+      lastError = { status: 0, model };
+      if (index === models.length - 1) return json({ error: "تعذر الاتصال بمحرك الصور بعد إعادة المحاولة." }, 502);
     }
-    const parts = result?.candidates?.flatMap(c => Array.isArray(c?.content?.parts) ? c.content.parts : []) || [];
-    const output = parts.find(p => p?.inlineData?.data && p?.inlineData?.mimeType);
-    if (!output) return json({ error: "محرك الصور رجّع ردًا من غير صورة. جرّب صياغة التعديل بشكل أوضح." }, 502);
-    return json({ image: output.inlineData.data, mimeType: output.inlineData.mimeType, model }, 200);
-  } catch (error) {
-    console.error("Image edit request failed", { name: error?.name || "Error" });
-    return json({ error: "تعذر الاتصال بمحرك تعديل الصور." }, 502);
   }
+  return json({ error: "تعذر تعديل الصورة.", providerStatus: lastError?.status || 502 }, 502);
 }
 
 async function chatGate(env) {
