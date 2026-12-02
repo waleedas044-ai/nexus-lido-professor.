@@ -3,6 +3,7 @@ export default {
     const url = new URL(request.url);
 
     if (url.pathname === "/api/chat/stream") return streamChat(request, env, url);
+    if (url.pathname === "/api/image/edit") return editImage(request, env, url);
     if (url.pathname === "/api/telemetry") return telemetry(request, env);
     if (url.pathname === "/api/site-config" && request.method === "GET") return json(publicSettings(await readSettings(env)), 200);
     if (url.pathname === "/api/admin/login") return adminLogin(request, env);
@@ -262,6 +263,50 @@ async function streamChat(request, env, url) {
   }
   return json({ error: "Gemini could not start streaming. Try again shortly." }, 502);
 }
+
+async function editImage(request, env, url) {
+  const origin = request.headers.get("Origin");
+  if (origin && origin !== url.origin) return json({ error: "Origin not allowed." }, 403);
+  if (request.method !== "POST") return json({ error: "Method not allowed." }, 405);
+  const gate = await chatGate(env); if (gate) return gate;
+  if (!env.GEMINI_API_KEY) return json({ error: "Gemini is not configured." }, 503);
+  let body; try { body = await request.json(); } catch { return json({ error: "Please send valid JSON." }, 400); }
+  const prompt = typeof body?.prompt === "string" ? body.prompt.trim() : "";
+  const image = body?.image;
+  const mimeType = typeof image?.mimeType === "string" ? image.mimeType.toLowerCase() : "";
+  const data = typeof image?.data === "string" ? image.data : "";
+  if (!prompt) return json({ error: "اكتب التعديل المطلوب على الصورة." }, 400);
+  if (prompt.length > 3000) return json({ error: "وصف التعديل طويل جدًا." }, 413);
+  if (!["image/jpeg", "image/png", "image/webp"].includes(mimeType)) return json({ error: "اختار صورة JPG أو PNG أو WEBP للتعديل." }, 415);
+  if (!data || !/^[A-Za-z0-9+/]+={0,2}$/.test(data)) return json({ error: "بيانات الصورة غير صحيحة." }, 400);
+  const bytes = Math.floor(data.length * 3 / 4) - (data.endsWith("==") ? 2 : data.endsWith("=") ? 1 : 0);
+  if (bytes > 5 * 1024 * 1024) return json({ error: "الصورة لازم تكون أقل من 5MB." }, 413);
+  const model = env.GEMINI_IMAGE_MODEL || "gemini-3.1-flash-image-preview";
+  try {
+    const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
+      body: JSON.stringify({
+        contents: [{ role: "user", parts: [{ text: "Edit the provided image according to this request. Return the edited image, not just advice. Preserve the original subject and details unless the user asks to change them. User request: " + prompt }, { inlineData: { mimeType, data } }] }],
+        generationConfig: { responseModalities: ["IMAGE"], imageConfig: { imageSize: "1K" }, temperature: 0.5 }
+      })
+    });
+    const result = await upstream.json().catch(() => ({}));
+    if (!upstream.ok) {
+      console.error("Gemini image edit error", { status: upstream.status, model, code: result?.error?.status || "UNKNOWN" });
+      const message = upstream.status === 429 ? "وصل حد استخدام توليد الصور حاليًا." : upstream.status === 403 || upstream.status === 401 ? "مفتاح Gemini لا يملك صلاحية توليد الصور أو يحتاج إعدادًا." : upstream.status === 503 ? "محرك الصور مشغول حاليًا، جرّب بعد قليل." : "تعذر تعديل الصورة من مزود الخدمة.";
+      return json({ error: message, providerStatus: upstream.status }, upstream.status === 429 ? 429 : 502);
+    }
+    const parts = result?.candidates?.flatMap(c => Array.isArray(c?.content?.parts) ? c.content.parts : []) || [];
+    const output = parts.find(p => p?.inlineData?.data && p?.inlineData?.mimeType);
+    if (!output) return json({ error: "محرك الصور رجّع ردًا من غير صورة. جرّب صياغة التعديل بشكل أوضح." }, 502);
+    return json({ image: output.inlineData.data, mimeType: output.inlineData.mimeType, model }, 200);
+  } catch (error) {
+    console.error("Image edit request failed", { name: error?.name || "Error" });
+    return json({ error: "تعذر الاتصال بمحرك تعديل الصور." }, 502);
+  }
+}
+
 async function chatGate(env) {
   const s = await readSettings(env);
   if (s.maintenance) return json({ error: "الموقع تحت الصيانة حاليًا. جرّب بعد قليل." }, 503);
