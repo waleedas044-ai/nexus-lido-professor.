@@ -43,3 +43,29 @@ For the Cloudflare API's local setup, read `cloudflare-api/README.md`. The V3 fr
 - No automated penetration test or production security certification has been performed.
 
 Never commit API keys, JWT secrets, database passwords, or real user data. Do not deploy this branch without explicit approval and a tested rollback plan.
+
+
+## Cloudflare Workers deployment for the V3 frontend
+
+The V3 Next.js frontend is deployed as a Cloudflare Worker using the OpenNext adapter. Its Wrangler configuration is in this directory and intentionally uses the existing Worker name `nexus-lido-professor`, so the public hostname can remain unchanged after a reviewed release.
+
+### Cloudflare Workers Builds settings
+
+Before merging/deploying this frontend release, update the existing `nexus-lido-professor` Workers Build settings to:
+
+- Root directory: `/platform`
+- Build command: `npx @opennextjs/cloudflare build`
+- Deploy command: `npx @opennextjs/cloudflare deploy`
+
+Do not change the API Worker build settings. Do not deploy the V3 frontend from the repository root: the root `wrangler.jsonc` belongs to the legacy Worker.
+
+### Required coordinated release checks
+
+1. Confirm the separate `professor-lido-api` Worker build is successful and its `/health` endpoint responds.
+2. Confirm the intended D1 database and migration state before applying any migration.
+3. Confirm the API Worker has its required secrets configured in Cloudflare. Never put secrets in this repository.
+4. Confirm API `WEB_ORIGIN` exactly matches the public frontend origin: `https://nexus-lido-professor.waleedas044.workers.dev`.
+5. Build and preview this frontend with the OpenNext/Workers runtime before switching production traffic.
+6. Keep the previous successful Worker deployment available as the rollback target. Verify the homepage, login, registration, chat, and cookie/CORS behavior before calling the release complete.
+
+This configuration does not itself deploy the app or modify Cloudflare dashboard settings. Do not run the deploy command until the API, database, secrets, origin, and rollback plan have been verified. The V3 UI still contains modules explicitly marked as previews or under development.
