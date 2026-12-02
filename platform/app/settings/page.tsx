@@ -1,0 +1,1 @@
+import "./../modules.css";import ModulePlaceholder from"../module-placeholder";export default function Settings(){return <ModulePlaceholder title="الإعدادات" eyebrow="WORKSPACE / SETTINGS" description="إعدادات الحساب واللغة والخصوصية." planned={["العربية والإنجليزية و RTL/LTR","تفضيلات المحادثة","إعدادات الخصوصية والذاكرة","إدارة الجلسات والأجهزة"]}/>} 
