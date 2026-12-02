@@ -102,7 +102,7 @@ if(buffer.trim())consume(buffer);
 }else{const data=await res.json();answer=data.answer||''}
 if(!answer)throw new Error(streamError||'لم يصل رد نصي.');
 wait.classList.remove('streaming');wait.querySelector('p').textContent=answer;current.messages.push({role:'assistant',text:answer});current.updated=Date.now();save();renderHistory()
-}catch(e){wait.classList.remove('streaming');wait.querySelector('p').textContent='تعذر الرد حاليًا. جرّب مرة أخرى بعد قليل.';current.messages.push({role:'assistant',text:'تعذر الرد حاليًا. جرّب مرة أخرى بعد قليل.'});save()}
+}catch(e){const visibleError=(e&&typeof e.message==='string'&&e.message.trim())?e.message.trim():'حدث خطأ غير معروف أثناء الاتصال بالخادم.';wait.classList.remove('streaming');wait.querySelector('p').textContent='تعذر الرد: '+visibleError;current.messages.push({role:'assistant',text:'تعذر الرد: '+visibleError});save()}
 finally{$('send').disabled=false;$('prompt').focus()}
 }
 $('newChat').onclick=newSession;$('searchHistory').oninput=renderHistory;$('send').onclick=send;$('prompt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});$('prompt').addEventListener('input',()=>{$('prompt').style.height='auto';$('prompt').style.height=Math.min($('prompt').scrollHeight,210)+'px'});$('attach').onclick=()=>$('filePicker').click();$('filePicker').onchange=e=>{files.push(...Array.from(e.target.files));renderFiles();e.target.value=''};$('clear').onclick=()=>$('prompt').value='';renderHistory();if(sessions.length){current=sessions[0]}else{newSession()}render()})();
