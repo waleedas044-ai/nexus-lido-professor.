@@ -57,6 +57,34 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 .v3ComingFoot>span{color:#a99b9b;font:700 8px Montserrat,sans-serif;letter-spacing:.12em}
 .v3ComingFoot b{color:#ff7777;font-size:11px}.v3CrossLink{color:#fff;text-decoration:none;border:1px solid #ff444466;border-radius:9px;padding:7px 11px;font-size:10px;background:#a0000022}.v3CrossLink:hover{background:#b00000}
 @media(max-width:760px){.v3Coming{padding:17px 14px}.v3ComingGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.v3ComingSymbol{width:53px;height:53px;flex-basis:53px;border-radius:15px;font-size:21px}.v3ComingMain h2{font-size:20px}.v3ComingMain p{font-size:10px}.v3ComingFoot>span{display:none}}
+
+/* LIDO constellation identity — original public homepage */
+:root{--gold:#ffb829;--red:#8052ff;--line:rgba(128,82,255,.28);--accent:#8052ff;--accent2:#15846e}
+body{background:#000!important;background-image:radial-gradient(ellipse at 50% 12%,rgba(128,82,255,.13),transparent 42%),radial-gradient(ellipse at 12% 85%,rgba(21,132,110,.10),transparent 42%),#000!important;background-attachment:scroll!important}
+.nav{background:rgba(5,5,8,.84)!important;border-color:rgba(128,82,255,.25)!important}
+.mark{background:linear-gradient(145deg,#8052ff,#15846e)!important;box-shadow:0 0 24px #8052ff45!important}
+.brand{color:#fff!important}
+.hero{position:relative!important;isolation:isolate;overflow:hidden;background:#000!important;min-height:78vh!important}
+.hero:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,rgba(128,82,255,.10),transparent 56%),linear-gradient(180deg,transparent 65%,#000 100%)}
+.hero .lido-constellation{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.96}
+.hero>div{position:relative;z-index:1}
+.hero h1{letter-spacing:-.045em!important;text-shadow:0 4px 30px #000!important}
+.hero h1 span{color:#fff!important;-webkit-text-fill-color:#fff!important;background:linear-gradient(90deg,#fff,#bda7ff 48%,#ffb829 78%,#15846e)!important;background-clip:text!important;-webkit-background-clip:text!important}
+.hero .eyebrow,.sectionhead small,.ico{color:#bda7ff!important}
+.hero p{color:#d2d0dc!important}
+.btn,.btn.primary{border-color:#8052ff66!important;background:rgba(18,14,31,.86)!important;color:#fff!important}
+.btn.primary{background:linear-gradient(120deg,#6840db,#8052ff 55%,#15846e)!important;box-shadow:0 0 28px #8052ff35!important}
+.section{border-color:#ffffff12!important}
+.card,.panel{background:linear-gradient(145deg,rgba(20,17,31,.92),rgba(5,8,12,.94))!important;border-color:rgba(128,82,255,.24)!important}
+.card:hover{border-color:#8052ff99!important;box-shadow:0 12px 35px #8052ff18!important}
+.field{border-color:#8052ff44!important}
+.field:focus{border-color:#8052ff!important}
+.timer{color:#ffb829!important}
+.foot{border-color:#ffffff18!important}
+@media(max-width:760px){.hero{min-height:68vh!important}.hero .lido-constellation{opacity:.78}}
+@media(prefers-reduced-motion:reduce){.hero .lido-constellation{display:none!important}}
+
+/* lido-constellation-identity */
 </style></head>
 <body>
 <header class="nav shell"><a class="brand" href="/"><span class="mark">N</span><span>NEXUS LIDO<br><small style="font-size:10px;letter-spacing:.16em">PROFESSOR</small></span></a><nav class="navlinks"><a href="#workspace">مساحة العمل</a><a href="#forge">صانع الأوامر</a><a href="#vault">خزنة المعرفة</a><a href="#focus">مركز التركيز</a><a class="linkbtn" href="/admin.html">الإدارة</a></nav></header>
@@ -67,7 +95,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 <div class="v3ComingGrid"><span>واجهة رئيسية سينمائية وفاخرة</span><span>شات مستقل بواجهة احترافية</span><span>استوديو صور متقدم</span><span>مركز ملفات ومستندات</span><span>مختبر برمجة</span><span>وكلاء ذكاء اصطناعي متخصصون</span><span>مكتبة مشاريع وذاكرة ذكية</span><span>لوحة تحكم احترافية للمالك</span></div>
 <div class="v3ComingFoot"><strong>NEXUS LIDO PROFESSOR V3</strong><span>BEYOND AI. BEYOND LIMITS.</span><b>قريبًا... 🔥</b><a class="v3CrossLink" href="https://nexus-lido-professor-v3.waleedas044.workers.dev/" target="_blank" rel="noopener noreferrer">اكتشف V3 الجديدة ↗</a></div>
 </section>
-<section class="hero shell"><div><div class="eyebrow">BE SMART · BE PROFESSIONAL · WITH NEXUS LIDO</div><h1>NEXUS LIDO <span>PROFESSOR</span></h1><p>أكثر من مجرد مساعد… إنه شريكك في الإبداع والنجاح. أفكار تتحول إلى حقيقة، ومستقبلك يبدأ من هنا.</p><div class="actions"><a class="btn primary" href="/chat.html">ابدأ محادثة مع LIDO AI ↗</a><a class="btn" href="#workspace">اكتشف المنصة ↓</a></div></div></section>
+<section class="hero shell"><canvas class="lido-constellation" aria-hidden="true"></canvas><div><div class="eyebrow">BE SMART · BE PROFESSIONAL · WITH NEXUS LIDO</div><h1>NEXUS LIDO <span>PROFESSOR</span></h1><p>أكثر من مجرد مساعد… إنه شريكك في الإبداع والنجاح. أفكار تتحول إلى حقيقة، ومستقبلك يبدأ من هنا.</p><div class="actions"><a class="btn primary" href="/chat.html">ابدأ محادثة مع LIDO AI ↗</a><a class="btn" href="#workspace">اكتشف المنصة ↓</a></div></div></section>
 <section class="section" id="workspace"><div class="shell"><div class="sectionhead"><small>01 · WORKSPACE</small><h2>مساحة العمل الذكية</h2><p>افتح الأداة المناسبة مباشرة، وكل صفحة تحتفظ بوظيفتها الأساسية.</p></div><div class="grid">
 <a class="card" href="/chat.html"><div class="ico">✧</div><h3>المحادثة الذكية</h3><p>اسأل، اكتب، حلّل، وواصل سياق محادثتك.</p></a>
 <a class="card" href="/studio.html"><div class="ico">◈</div><h3>استوديو الصور</h3><p>ارفع صورة، عدّل الألوان والإضاءة، واحفظ النتيجة.</p></a>
@@ -92,4 +120,56 @@ $("pauseTimer").addEventListener("click",()=>{clearInterval(interval);interval=n
 $("resetTimer").addEventListener("click",()=>{clearInterval(interval);interval=null;seconds=1500;paint();$("timerStatus").textContent="تمت إعادة ضبط المؤقت."});paint();
 })();
 </script>
+
+<script id="constellation-canvas-script">
+(()=> {
+ const canvas=document.querySelector(".lido-constellation");
+ if(!canvas) return;
+ const ctx=canvas.getContext("2d");
+ if(!ctx) return;
+ const colors=["#8052ff","#ffb829","#15846e","#bda7ff","#47b8ff","#e58cff"];
+ let points=[],w=0,h=0,frame=0,raf=0;
+ const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ function resize(){
+   const rect=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);
+   w=Math.max(1,rect.width);h=Math.max(1,rect.height);
+   canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+   ctx.setTransform(dpr,0,0,dpr,0,0);
+   const count=Math.round(Math.min(850,Math.max(360,w*h/310)));
+   points=Array.from({length:count},()=>{
+     const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random());
+     const edge=1+.11*Math.sin(a*5)+.055*Math.sin(a*9);
+     return{x:.5+Math.cos(a)*r*edge*.43,y:.5+Math.sin(a)*r*edge*.31,
+       size:.7+Math.random()*1.3,phase:Math.random()*Math.PI*2,
+       speed:.35+Math.random()*.8,color:colors[Math.floor(Math.random()*colors.length)]};
+   });
+ }
+ function draw(){
+   ctx.clearRect(0,0,w,h);
+   const drift=reduced?0:frame*.006;
+   const pts=points.map(p=>({x:p.x*w+Math.sin(drift*p.speed+p.phase)*3.2,
+     y:p.y*h+Math.cos(drift*p.speed+p.phase)*3.2,size:p.size,color:p.color,phase:p.phase}));
+   for(let i=0;i<pts.length;i++){
+     const p=pts[i];
+     if(i%5===0) for(let j=i+1;j<Math.min(i+8,pts.length);j++){
+       const q=pts[j],d=Math.hypot(p.x-q.x,p.y-q.y);
+       if(d<25){ctx.globalAlpha=(1-d/25)*.13;ctx.strokeStyle=p.color;ctx.lineWidth=.55;
+         ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();}
+     }
+     ctx.globalAlpha=.48+.38*(.5+.5*Math.sin(drift+p.phase));
+     ctx.fillStyle=p.color;ctx.beginPath();ctx.moveTo(p.x,p.y-p.size);
+     ctx.lineTo(p.x+p.size,p.y+p.size);ctx.lineTo(p.x-p.size,p.y+p.size);
+     ctx.closePath();ctx.fill();
+   }
+   ctx.globalAlpha=1;frame++;
+   if(!reduced) raf=requestAnimationFrame(draw);
+ }
+ resize();draw();
+ let observer;
+ if("ResizeObserver" in window){observer=new ResizeObserver(resize);observer.observe(canvas.parentElement);}
+ else window.addEventListener("resize",resize);
+ window.addEventListener("pagehide",()=>{cancelAnimationFrame(raf);observer?.disconnect();},{once:true});
+})();
+</script>
+
 </body></html>
