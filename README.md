@@ -1,24 +1,35 @@
-# NEXORA — Intent Operating System
+# NEXUS LIDO PROFESSOR
 
-NEXORA is an intent-first workspace: describe the outcome you want, then turn it into a clear next step.
+NEXUS LIDO PROFESSOR is an Arabic-first web workspace developed by Walid Ashraf. The public site combines AI-assisted chat with image, document, code, and productivity interfaces.
 
-## Current foundation
-- Responsive bilingual landing page (Arabic RTL / English LTR)
-- Intent composer with a local interactive preview
-- No payments or card collection
-- No external AI credentials in the browser
+## Public website
+https://nexus-lido-professor.waleedas044.workers.dev/
 
-## Run locally
-Open `index.html` in a browser. This first foundation is intentionally static and does not require Node.js or npm.
+## Main sections
+- `/` — public home page
+- `/chat.html` — AI-assisted conversation
+- `/studio.html` — image studio
+- `/files.html` — browser-based document workspace
+- `/code.html` — code editing and AI assistance interface
 
-## Roadmap
-1. Establish the public product experience
-2. Add secure account authentication on the server
-3. Add task lifecycle and AI gateway behind a backend
-4. Add owner/admin console with privacy-conscious security audit controls
-5. Add persistence, tests, and deployment pipeline
+## Deployment
+The project is configured for Cloudflare Workers with static assets served from `public/`. The Worker entry point is `src/worker.js`; deployment settings are in `wrangler.jsonc`.
 
-## Security principles
-Never place API keys or database credentials in frontend code. Admin access must be enforced server-side. Collect only necessary security telemetry, disclose it, restrict retention, and provide appropriate access controls.
+Before deploying:
+1. Install a supported Node.js release and project dependencies if the repository defines them.
+2. Confirm that the Cloudflare Worker service is named `nexus-lido-professor`.
+3. Configure `GEMINI_API_KEY` as a Worker secret in Cloudflare. Never commit the secret or place it in browser JavaScript.
+4. Review the current Cloudflare AI binding and image-provider configuration in the dashboard.
+5. Run the project's available checks, then deploy with Wrangler from the project directory.
+
+## Privacy and safety
+- Browser-delivered HTML, CSS, and JavaScript are public and can be inspected. Do not put secrets in them.
+- The file workspace processes supported content in the browser; content is sent for AI assistance only when the visitor chooses to submit it. Avoid sending sensitive documents.
+- The code workspace does not automatically read or modify files on a visitor's device.
+- AI output can be inaccurate and should be verified.
+- Availability and usage limits depend on the configured providers.
+
+## Search engine information
+See [llms.txt](https://nexus-lido-professor.waleedas044.workers.dev/llms.txt), [robots.txt](https://nexus-lido-professor.waleedas044.workers.dev/robots.txt), and [sitemap.xml](https://nexus-lido-professor.waleedas044.workers.dev/sitemap.xml).
 
 Developed by Walid Ashraf.
