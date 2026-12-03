@@ -207,3 +207,42 @@ body {
 
 .v3OldSiteLink{display:inline-flex;align-items:center;justify-content:center;padding:8px 12px;border:1px solid rgba(255,70,70,.35);border-radius:10px;color:#f4dddd;text-decoration:none;font-size:11px;transition:background .2s,border-color .2s}
 .v3OldSiteLink:hover{background:rgba(180,0,0,.18);border-color:rgba(255,70,70,.7)}
+
+
+/* V3 mobile reliability pass — 2026-12 */
+html { width:100%; min-width:320px; -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+body { width:100%; min-width:320px; margin:0; }
+.shell,.v3Shell { min-height:100vh; min-height:100dvh; }
+.sidebar { height:100vh; height:100dvh; }
+img,picture,video,canvas,iframe,svg { max-width:100%; }
+img,video { height:auto; }
+table { display:block; max-width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+pre { max-width:100%; overflow-x:auto; white-space:pre; -webkit-overflow-scrolling:touch; }
+code { overflow-wrap:anywhere; }
+.v3Content,.v3Main,.v3Announcement,.v3Hero,.v3InfoPanel,.v3ToolCard { min-width:0; }
+.v3AnnouncementBody>div:first-child,.v3AnnouncementFooter>*,.v3Welcome>div:first-child,.v3HeroCopy { min-width:0; overflow-wrap:anywhere; }
+.v3AnnouncementFooter { flex-wrap:wrap; }
+.v3AnnouncementFeatures span,.v3ToolCard p,.v3StatusLine em { overflow-wrap:anywhere; }
+button,a,[role="button"] { touch-action:manipulation; }
+button,a { min-height:44px; }
+button { min-width:44px; }
+input,select,textarea { font-size:16px; }
+@media(max-width:700px) {
+  .v3Topbar { min-width:0; min-height:58px; height:auto; flex-wrap:nowrap; }
+  .v3Breadcrumb { min-width:0; overflow:hidden; text-overflow:ellipsis; }
+  .v3Search { min-width:44px; min-height:44px; flex:0 1 36vw; }
+  .v3Search input { min-width:0; width:100%; font-size:16px; }
+  .topLogin { min-height:44px; min-width:44px; padding:8px; white-space:nowrap; }
+  .v3Hero { min-width:0; overflow:hidden; }
+  .v3HeroFoot { max-width:calc(100% - 38px); flex-wrap:wrap; }
+  .v3AnnouncementMark { flex-shrink:0; }
+}
+@media(max-width:375px) {
+  .content,.v3Content { padding-right:10px; padding-left:10px; }
+  .v3Topbar { gap:5px; padding-right:8px; padding-left:8px; }
+  .v3Search { flex-basis:31vw; }
+  .topLogin { font-size:8px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after { scroll-behavior:auto!important; animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; }
+}
