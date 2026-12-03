@@ -184,19 +184,21 @@ export default {
 
     // Keep the homepage and other HTML documents fresh after a deployment.
     // This prevents browsers from reusing an older cached landing page.
+    const headers = new Headers(assetResponse.headers);
+    headers.set("X-Content-Type-Options", "nosniff");
+    headers.set("X-Frame-Options", "DENY");
+    headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+    headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
     if (contentType.includes("text/html")) {
-      const headers = new Headers(assetResponse.headers);
       headers.set("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0");
       headers.set("CDN-Cache-Control", "no-store");
       headers.set("Pragma", "no-cache");
-      return new Response(assetResponse.body, {
-        status: assetResponse.status,
-        statusText: assetResponse.statusText,
-        headers
-      });
     }
-
-    return assetResponse;
+    return new Response(assetResponse.body, {
+      status: assetResponse.status,
+      statusText: assetResponse.statusText,
+      headers
+    });
   }
 };
 
@@ -214,7 +216,10 @@ function json(payload, status) {
     status,
     headers: {
       "Content-Type": "application/json; charset=utf-8",
-      "Cache-Control": "no-store"
+      "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "Referrer-Policy": "strict-origin-when-cross-origin"
     }
   });
 }
@@ -518,14 +523,23 @@ function publicSettings(s) {
     featureChat: !!s.featureChat, featureStudio: !!s.featureStudio, featureFiles: !!s.featureFiles, featureCode: !!s.featureCode };
 }
 async function adminLogin(request, env) {
+  const origin = request.headers.get("Origin");
+  if (origin && origin !== new URL(request.url).origin) return json({ error: "Origin not allowed." }, 403);
   if (request.method !== "POST") return json({ error: "Method not allowed." }, 405);
+  if (Number(request.headers.get("Content-Length") || 0) > 2048) return json({ error: "Request too large." }, 413);
+  if (!(request.headers.get("Content-Type") || "").toLowerCase().includes("application/json")) return json({ error: "Content-Type must be application/json." }, 415);
   if (!env.ADMIN_TOKEN || String(env.ADMIN_TOKEN).length < 32) return json({ error: "أضف ADMIN_TOKEN كـ Cloudflare Secret بطول 32 حرفًا على الأقل." }, 503);
   let b; try { b = await request.json(); } catch { return json({ error: "بيانات غير صحيحة." }, 400); }
+  if (!b || typeof b !== "object" || Array.isArray(b) || typeof b.token !== "string" || b.token.length > 512) return json({ error: "بيانات غير صحيحة." }, 400);
   if (!safeEqual(String(b.token || ""), String(env.ADMIN_TOKEN))) return json({ error: "رمز الإدارة غير صحيح." }, 401);
   if (!env.ADMIN_KV) return json({ error: "تم التحقق، لكن اربط KV namespace باسم ADMIN_KV لحفظ الإعدادات والإحصائيات." }, 503);
   return json({ ok: true });
 }
 async function adminApi(request, env, path) {
+  const origin = request.headers.get("Origin");
+  if (origin && origin !== new URL(request.url).origin) return json({ error: "Origin not allowed." }, 403);
+  if (request.method === "PUT" && Number(request.headers.get("Content-Length") || 0) > 8192) return json({ error: "Request too large." }, 413);
+  if (request.method === "PUT" && !(request.headers.get("Content-Type") || "").toLowerCase().includes("application/json")) return json({ error: "Content-Type must be application/json." }, 415);
   if (!env.ADMIN_TOKEN || String(env.ADMIN_TOKEN).length < 32) return json({ error: "ADMIN_TOKEN must be configured as a 32+ character Cloudflare secret." }, 503);
   const token = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
   if (!safeEqual(token, String(env.ADMIN_TOKEN))) return json({ error: "Unauthorized." }, 401);
