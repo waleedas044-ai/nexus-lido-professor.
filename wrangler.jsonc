@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "professor-lido",
+  "name": "nexus-lido-professor",
   "main": "src/worker.js",
   "compatibility_date": "2026-12-02",
   "workers_dev": true,
