@@ -1,7 +1,480 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>مركز الملفات والمستندات | NEXUS LIDO PROFESSOR</title><style>
-*{box-sizing:border-box}body{margin:0;background:#11111a;color:#f5f2ff;font-family:system-ui,Arial}.top{height:65px;border-bottom:1px solid #ffffff18;display:flex;align-items:center;justify-content:space-between;padding:0 22px}a{color:#d7c7ff;text-decoration:none}.wrap{max-width:900px;margin:35px auto;padding:0 18px}.panel{border:1px solid #ffffff1c;background:#ffffff08;border-radius:18px;padding:22px}.drop{border:1px dashed #ff263888;border-radius:14px;padding:30px;text-align:center;background:#ff26380a}.drop input{margin-top:14px;max-width:100%}.muted{color:#aaa4b8;font-size:11px;line-height:1.9}.actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.btn{border:1px solid #ffffff25;background:#ffffff0a;color:#eee8ff;border-radius:10px;padding:10px 13px;font-size:11px}.primary{background:#ff2638;color:#1b1529;border:0;font-weight:800}.output{width:100%;min-height:300px;background:#0d0d15;color:#eee8ff;border:1px solid #ffffff20;border-radius:13px;padding:14px;line-height:1.8;font-size:12px;white-space:pre-wrap}.status{font-size:11px;color:#b9a7ff;margin:12px 0}.preview{max-width:100%;max-height:260px;display:block;margin:14px auto;border-radius:12px}.fileinfo{font-size:11px;color:#d8d0e9;margin:12px 0}
-</style><link rel="stylesheet" href="/viking.css"><meta name="description" content="مركز ملفات Professor Lido لقراءة واستخراج النصوص من ملفات PDF وWord والملفات النصية داخل المتصفح."><link rel="canonical" href="https://nexus-lido-professor.waleedas044.workers.dev/files.html"><meta name="robots" content="index,follow"><meta property="og:type" content="website"><meta property="og:site_name" content="NEXUS LIDO PROFESSOR"><meta property="og:title" content="مركز الملفات والمستندات | NEXUS LIDO PROFESSOR"><meta property="og:description" content="مركز ملفات Professor Lido لقراءة واستخراج النصوص من ملفات PDF وWord والملفات النصية داخل المتصفح."><meta property="og:url" content="https://nexus-lido-professor.waleedas044.workers.dev/files.html"><meta property="og:image" content="https://nexus-lido-professor.waleedas044.workers.dev/professor-lido-mark.webp"><meta property="og:image:alt" content="شعار NEXUS LIDO PROFESSOR"></head><body><header class="top"><a href="/">← الرئيسية</a><strong>N الملفات والمستندات — PROFESSOR LIDO</strong><a href="/chat.html">المحادثة ↗</a></header><main class="wrap"><div class="panel"><h1 style="font-size:24px;margin:0 0 8px">ارفع ملفك وافهم محتواه</h1><p class="muted">يدعم استخراج النص من PDF وWord (DOCX) والملفات النصية والبرمجية داخل المتصفح. الملفات لا تُرفع تلقائيًا إلى الخادم.</p><div class="drop"><strong>اسحب الملف هنا أو اختاره من جهازك</strong><br><input id="file" type="file" accept=".pdf,.docx,.txt,.md,.json,.js,.ts,.py,.html,.css,.csv,image/*"></div><div class="fileinfo" id="info"></div><img id="preview" class="preview" hidden alt="معاينة الملف"><div class="status" id="status"></div><div class="actions"><button class="btn" id="copy">نسخ النص المستخرج</button><button class="btn primary" id="toChat">متابعة مع PROFESSOR LIDO</button><button class="btn" id="clear">مسح</button></div><textarea class="output" id="output" placeholder="سيظهر النص المستخرج هنا..."></textarea><p class="muted">ملاحظة: ملفات DOC القديمة (.doc) والصور الممسوحة ضوئيًا التي تحتاج OCR غير مدعومة في هذه النسخة. التحليل الذكي يبدأ عند إرسال النص المستخرج إلى صفحة المحادثة.</p></div></main>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.9.0/mammoth.browser.min.js"></script>
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#11111a">
+<title>مركز الملفات والمستندات | NEXUS LIDO PROFESSOR</title>
+<meta name="description" content="مركز ملفات Professor Lido لقراءة واستخراج النصوص من ملفات PDF وWord والملفات النصية داخل المتصفح.">
+<link rel="canonical" href="https://nexus-lido-professor.waleedas044.workers.dev/files.html">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NEXUS LIDO PROFESSOR">
+<meta property="og:title" content="مركز الملفات والمستندات | NEXUS LIDO PROFESSOR">
+<meta property="og:description" content="مركز ملفات Professor Lido لقراءة واستخراج النصوص من ملفات PDF وWord والملفات النصية داخل المتصفح.">
+<meta property="og:url" content="https://nexus-lido-professor.waleedas044.workers.dev/files.html">
+<meta property="og:image" content="https://nexus-lido-professor.waleedas044.workers.dev/professor-lido-mark.webp">
+<meta property="og:image:alt" content="شعار NEXUS LIDO PROFESSOR">
+<link rel="stylesheet" href="/viking.css">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0f0f17;--panel:#1b1b28;--panel2:#222233;--line:#ffffff17;--line2:#ffffff2b;
+  --text:#f5f2ff;--muted:#a9a4b8;--faint:#777286;--accent:#ff2638;--accent2:#a00018;
+  --gold:#d6ad67;--ok:#4cc38a;--err:#ff6b6b;--warn:#f0b429;--shadow:0 14px 45px #0005;
+}
+:root[data-theme="light"]{
+  color-scheme:light;
+  --bg:#f7f5fb;--panel:#fff;--panel2:#f1eef8;--line:#00000014;--line2:#00000026;
+  --text:#1c1830;--muted:#6a6479;--faint:#8d879c;--shadow:0 12px 36px #3a2a6a1f;
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-family:Inter,Cairo,system-ui,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(800px 360px at 90% -10%,#ff263822,transparent 60%),radial-gradient(700px 320px at 0% 110%,#5432a522,transparent 60%)}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:#ff8790;text-decoration:none}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.hidden{display:none!important}
+.top{position:sticky;top:0;z-index:30;min-height:62px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 22px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px)}
+.top strong{font-size:13px}
+.top .sp{display:flex;gap:8px;align-items:center}
+.ibtn{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:7px 11px;font-size:12px;color:var(--muted)}
+.ibtn:hover{color:var(--text);border-color:var(--line2)}
+.wrap{position:relative;max-width:1180px;margin:26px auto 60px;padding:0 18px}
+h1{font-size:clamp(22px,3.4vw,30px);margin:0 0 6px}
+.lead{color:var(--muted);font-size:13px;line-height:1.9;margin:0 0 18px;max-width:720px}
+.layout{display:grid;grid-template-columns:340px 1fr;gap:16px;align-items:start}
+.panel{border:1px solid var(--line);background:var(--panel);border-radius:18px;padding:16px;box-shadow:var(--shadow)}
+.panel h2{font-size:14px;margin:0 0 10px}
+.drop{border:1.5px dashed #ff263899;border-radius:16px;padding:26px 14px;text-align:center;background:#ff263810;transition:.15s;cursor:pointer}
+.drop:hover,.drop.over{background:#ff263822;border-color:var(--accent)}
+.drop .ic{font-size:30px;display:block;margin-bottom:6px}
+.drop b{font-size:14px}
+.drop small{display:block;color:var(--muted);font-size:11px;margin-top:6px;line-height:1.7}
+.fl{display:grid;gap:8px;margin-top:12px;max-height:52vh;overflow:auto}
+.fi{display:flex;gap:10px;align-items:center;border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:9px 10px;cursor:pointer;transition:.15s;position:relative;overflow:hidden}
+.fi:hover{border-color:var(--line2)}
+.fi.active{border-color:#ff2638aa;background:linear-gradient(135deg,#ff263818,transparent)}
+.fi .ico{width:36px;height:36px;border-radius:10px;background:var(--panel);display:grid;place-items:center;font-size:17px;flex:none}
+.fi .nm{font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:auto}
+.fi .mt{font-size:10px;color:var(--faint)}
+.fi .info{flex:1;min-width:0}
+.fi .x{border:0;background:transparent;color:var(--faint);font-size:17px;padding:2px 6px;border-radius:7px}
+.fi .x:hover{color:var(--err);background:var(--line)}
+.fi .bar{position:absolute;inset-inline:0;bottom:0;height:3px;background:var(--line)}
+.fi .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--accent));transition:width .15s}
+.badge{display:inline-block;font-size:9px;padding:1px 7px;border-radius:99px;border:1px solid var(--line2);color:var(--muted);margin-inline-start:6px}
+.badge.ok{color:var(--ok);border-color:#4cc38a66}.badge.err{color:var(--err);border-color:#ff6b6b66}.badge.warn{color:var(--warn);border-color:#f0b42966}.badge.run{color:var(--gold);border-color:#d6ad6766}
+.empty{color:var(--faint);font-size:12px;text-align:center;padding:26px 8px;line-height:1.9}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.stat{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:9px 10px}
+.stat b{display:block;font-size:17px;color:var(--gold);font-variant-numeric:tabular-nums}
+.stat span{font-size:10px;color:var(--muted)}
+.bar2{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.btn{border:1px solid var(--line2);background:var(--panel2);border-radius:10px;padding:8px 12px;font-size:12px;transition:.15s}
+.btn:hover{border-color:var(--gold)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:transparent;color:#fff;font-weight:800}
+.btn.danger{color:var(--err);border-color:#ff6b6b66}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.search{display:flex;gap:6px;align-items:center;flex:1;min-width:210px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:3px 8px}
+.search input{flex:1;min-width:0;border:0;background:transparent;outline:0;padding:6px 2px;font-size:12px}
+.search small{font-size:10px;color:var(--muted);white-space:nowrap}
+.search button{border:0;background:transparent;color:var(--muted);padding:3px 6px;border-radius:6px}
+.search button:hover{background:var(--line);color:var(--text)}
+.tabs{display:flex;gap:4px;margin-bottom:10px;border-bottom:1px solid var(--line)}
+.tab{border:0;background:transparent;color:var(--muted);padding:8px 14px;font-size:12px;border-bottom:2px solid transparent}
+.tab.on{color:var(--text);border-bottom-color:var(--accent);font-weight:700}
+.output{width:100%;min-height:380px;height:52vh;resize:vertical;background:var(--bg);color:var(--text);border:1px solid var(--line2);border-radius:13px;padding:14px;line-height:1.9;font-size:var(--fs,13px);outline:0;font-family:inherit}
+.output:focus{border-color:#ff263899}
+.output.nowrap{white-space:pre;overflow:auto}
+.output.mono{font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;text-align:left}
+.preview{max-width:100%;max-height:60vh;display:block;margin:6px auto;border-radius:12px;border:1px solid var(--line2)}
+.pv{min-height:300px;display:grid;place-items:center;background:var(--bg);border:1px solid var(--line2);border-radius:13px;padding:10px}
+.status{font-size:12px;color:var(--gold);margin:10px 0 0;min-height:18px}
+.status.err{color:var(--err)}
+.notice{margin:10px 0;padding:10px 12px;border-radius:11px;border:1px solid #f0b42955;background:#f0b42912;color:var(--warn);font-size:12px;line-height:1.8}
+.muted{color:var(--muted);font-size:11px;line-height:1.9}
+.opts{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:11px;color:var(--muted)}
+.opts label{display:flex;gap:5px;align-items:center;cursor:pointer}
+.opts select,.opts input[type=range]{accent-color:var(--gold)}
+.opts select{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:3px 6px}
+#toasts{position:fixed;inset-inline-start:16px;bottom:16px;z-index:200;display:grid;gap:8px;max-width:calc(100vw - 32px)}
+.toast{padding:10px 14px;border-radius:11px;background:var(--panel);border:1px solid var(--line2);box-shadow:var(--shadow);font-size:12px;animation:tin .25s ease}
+.toast.ok{border-color:#4cc38a88}.toast.err{border-color:#ff6b6b88}
+@keyframes tin{from{opacity:0;transform:translateY(10px)}}
+.ov{position:fixed;inset:0;z-index:100;background:#000a;display:grid;place-items:center;padding:16px;backdrop-filter:blur(4px)}
+.modal{width:100%;max-width:440px;background:var(--panel);border:1px solid var(--line2);border-radius:18px;padding:20px;box-shadow:var(--shadow)}
+.modal h3{margin:0 0 8px}.modal p{color:var(--muted);font-size:13px;line-height:1.8}
+.modal .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+@media(max-width:900px){
+  .layout{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .top{padding:0 12px}
+  .fl{max-height:none}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a href="/">← الرئيسية</a>
+  <strong>▤ الملفات والمستندات — PROFESSOR LIDO</strong>
+  <span class="sp"><button class="ibtn" id="themeBtn" type="button" title="تبديل المظهر">🌓</button><a href="/chat.html">المحادثة ↗</a></span>
+</header>
+
+<main class="wrap">
+  <h1>ارفع ملفاتك وافهم محتواها</h1>
+  <p class="lead">استخراج النص من PDF وWord (DOCX) والملفات النصية والبرمجية داخل المتصفح. ارفع عدة ملفات، ابحث داخل النص، عدّله، صدّره، ثم أرسله إلى PROFESSOR LIDO لتحليله. الملفات لا تُرفع تلقائيًا إلى الخادم.</p>
+
+  <div class="layout">
+    <!-- القائمة -->
+    <section class="panel" aria-label="الملفات">
+      <div class="drop" id="drop" tabindex="0" role="button" aria-label="اختيار ملفات">
+        <span class="ic">📂</span>
+        <b>اسحب الملفات هنا أو اضغط للاختيار</b>
+        <small>PDF · DOCX · TXT · MD · JSON · CSV · أكواد · صور<br>حتى 20MB للملف الواحد · يمكنك لصق ملف بـ Ctrl+V</small>
+      </div>
+      <input id="file" type="file" multiple hidden accept=".pdf,.docx,.txt,.md,.json,.js,.ts,.py,.html,.css,.csv,image/*">
+      <div class="fl" id="list"></div>
+      <div class="actions" style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+        <button class="btn danger" id="clear" type="button">مسح الكل</button>
+      </div>
+    </section>
+
+    <!-- العارض -->
+    <section class="panel" aria-label="النص المستخرج">
+      <div id="emptyView" class="empty">لا يوجد ملف محدد بعد.<br>ارفع ملفًا ليظهر نصه هنا.</div>
+      <div id="viewer" class="hidden">
+        <div class="stats">
+          <div class="stat"><b id="sChars">0</b><span>حرف</span></div>
+          <div class="stat"><b id="sWords">0</b><span>كلمة</span></div>
+          <div class="stat"><b id="sLines">0</b><span>سطر</span></div>
+          <div class="stat"><b id="sRead">0</b><span>دقيقة قراءة</span></div>
+        </div>
+        <div class="tabs" role="tablist">
+          <button class="tab on" data-tab="text" role="tab" type="button">النص</button>
+          <button class="tab hidden" data-tab="preview" id="tabPreview" role="tab" type="button">المعاينة</button>
+        </div>
+        <div id="paneText">
+          <div class="bar2">
+            <div class="search"><span>🔎</span><input id="q" placeholder="ابحث داخل النص…" aria-label="بحث"><small id="qCount"></small><button id="qPrev" type="button" title="السابق">▲</button><button id="qNext" type="button" title="التالي">▼</button></div>
+            <button class="btn" id="copy" type="button">نسخ</button>
+            <button class="btn" id="dlTxt" type="button">⬇ TXT</button>
+            <button class="btn" id="dlMd" type="button">⬇ MD</button>
+          </div>
+          <textarea class="output" id="output" placeholder="سيظهر النص المستخرج هنا…" spellcheck="false"></textarea>
+          <div class="opts">
+            <label><input type="checkbox" id="optWrap" checked> التفاف الأسطر</label>
+            <label><input type="checkbox" id="optMono"> خط برمجي</label>
+            <label>الحجم <input type="range" id="optSize" min="11" max="20" value="13"></label>
+            <label>الحد المرسل للمحادثة
+              <select id="optLimit"><option value="4000">4,000 حرف</option><option value="8000">8,000 حرف</option><option value="12000" selected>12,000 حرف</option></select>
+            </label>
+          </div>
+        </div>
+        <div id="panePreview" class="hidden"><div class="pv"><img id="preview" class="preview" alt="معاينة الصورة"></div></div>
+        <div id="notice" class="notice hidden"></div>
+        <div class="status" id="status" aria-live="polite"></div>
+        <div class="bar2" style="margin-top:12px">
+          <button class="btn primary" id="toChat" type="button">متابعة مع PROFESSOR LIDO ↗</button>
+          <button class="btn" id="toChatSel" type="button">إرسال المحدد فقط</button>
+          <button class="btn" id="mergeBtn" type="button">دمج كل الملفات ونسخها</button>
+        </div>
+        <p class="muted">ملاحظة: ملفات DOC القديمة (.doc) والصور الممسوحة التي تحتاج OCR غير مدعومة في هذه النسخة. التحليل الذكي يبدأ عند إرسال النص المستخرج إلى صفحة المحادثة (يستلم الحد المحدد أعلاه، وقد تقتطع المحادثة جزءًا منه).</p>
+      </div>
+    </section>
+  </div>
+</main>
+<div id="toasts" aria-live="polite"></div>
+<div id="ovRoot"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.9.0/mammoth.browser.min.js"></script>
 <script>
-(()=>{const $=id=>document.getElementById(id);let extracted='',fileName='';if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';async function parse(file){fileName=file.name;$('info').textContent=file.name+' • '+(file.size/1024).toFixed(1)+' KB';$('status').textContent='جاري قراءة الملف...';$('output').value='';$('preview').hidden=true;try{const ext=file.name.split('.').pop().toLowerCase();if(file.type.startsWith('image/')){const url=URL.createObjectURL(file);$('preview').src=url;$('preview').hidden=false;extracted='[صورة مرفقة: '+file.name+']. لا يوجد OCR مدمج لهذه الصورة بعد.';$('output').value=extracted;$('status').textContent='تم فتح معاينة الصورة.';return}if(['txt','md','json','js','ts','py','html','css','csv'].includes(ext)){extracted=await file.text()}else if(ext==='docx'){if(!window.mammoth)throw Error('مكتبة قراءة Word لم تُحمّل.');const buf=await file.arrayBuffer();const result=await mammoth.extractRawText({arrayBuffer:buf});extracted=result.value}else if(ext==='pdf'){if(!window.pdfjsLib)throw Error('مكتبة PDF لم تُحمّل.');const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;let pages=[];for(let i=1;i<=pdf.numPages;i++){const page=await pdf.getPage(i);const content=await page.getTextContent();pages.push(content.items.map(x=>x.str).join(' '))}extracted=pages.join('\n\n')}else{throw Error('نوع الملف غير مدعوم حاليًا.')}$('output').value=extracted;$('status').textContent='تم استخراج '+extracted.length+' حرف من الملف.'}catch(e){extracted='';$('status').textContent='تعذر قراءة الملف: '+e.message}}$('file').onchange=e=>{if(e.target.files[0])parse(e.target.files[0])};$('copy').onclick=async()=>{if(!extracted)return;$('output').select();await navigator.clipboard.writeText(extracted);$('status').textContent='تم نسخ النص.'};$('toChat').onclick=()=>{if(!extracted){$('status').textContent='ارفع ملفًا قابلًا للقراءة أولًا.';return}localStorage.setItem('lido.pending.file.context',JSON.stringify({name:fileName,text:extracted.slice(0,12000)}));location.href='/chat.html'};$('clear').onclick=()=>{extracted='';fileName='';$('file').value='';$('output').value='';$('info').textContent='';$('status').textContent='';$('preview').hidden=true}})();
-</script></body></html>
+(() => {
+"use strict";
+const $ = id => document.getElementById(id);
+const MAX_SIZE = 20 * 1024 * 1024;
+const TEXT_EXT = ["txt","md","json","js","ts","py","html","css","csv"];
+const CODE_EXT = ["json","js","ts","py","html","css","csv"];
+const THEME_KEY = "lido.files.theme";
+
+let items = [];          // {id,name,size,ext,kind,status,progress,text,pages,url,note,error}
+let activeId = null;
+let matches = [], mi = -1;
+let uidn = 0;
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const fmtSize = b => b < 1024 ? b + " B" : b < 1048576 ? (b / 1024).toFixed(1) + " KB" : (b / 1048576).toFixed(1) + " MB";
+const num = n => (+n).toLocaleString("en");
+const active = () => items.find(i => i.id === activeId);
+
+function toast(msg, type = "") {
+  const el = document.createElement("div"); el.className = "toast " + type; el.textContent = msg;
+  $("toasts").appendChild(el);
+  setTimeout(() => { el.style.transition = ".3s"; el.style.opacity = "0"; setTimeout(() => el.remove(), 320); }, 3000);
+}
+function confirmBox(title, body) {
+  return new Promise(res => {
+    const ov = document.createElement("div"); ov.className = "ov";
+    ov.innerHTML = '<div class="modal"><h3></h3><p></p><div class="acts"><button class="btn" type="button">إلغاء</button><button class="btn danger" type="button">تأكيد</button></div></div>';
+    ov.querySelector("h3").textContent = title; ov.querySelector("p").textContent = body;
+    const [no, yes] = ov.querySelectorAll("button");
+    const done = v => { ov.remove(); res(v); };
+    no.onclick = () => done(false); yes.onclick = () => done(true);
+    ov.onmousedown = e => { if (e.target === ov) done(false); };
+    document.getElementById("ovRoot").appendChild(ov); yes.focus();
+  });
+}
+function lsGet(k, d) { try { return localStorage.getItem(k) ?? d; } catch { return d; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch { return false; } }
+
+/* ---------------- Theme ---------------- */
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t === "light" ? "#f7f5fb" : "#11111a";
+}
+applyTheme(lsGet(THEME_KEY, "dark"));
+$("themeBtn").onclick = () => { const t = document.documentElement.dataset.theme === "light" ? "dark" : "light"; applyTheme(t); lsSet(THEME_KEY, t); };
+
+/* ---------------- Extraction ---------------- */
+function kindOf(file, ext) {
+  if ((file.type || "").startsWith("image/")) return "image";
+  if (ext === "pdf") return "pdf";
+  if (ext === "docx") return "docx";
+  if (TEXT_EXT.includes(ext)) return "text";
+  return "unsupported";
+}
+const ICONS = { pdf: "📕", docx: "📘", text: "📝", image: "🖼", unsupported: "⚠" };
+
+function ensureLib(name, ok, msg) { if (!ok) throw new Error(msg); }
+
+async function extract(it, file) {
+  it.status = "run"; it.progress = 0; renderList();
+  try {
+    if (it.kind === "image") {
+      it.url = URL.createObjectURL(file);
+      it.text = "[صورة مرفقة: " + it.name + "]\nلا يوجد OCR مدمج لهذه الصورة بعد. لتحليل الصورة بالذكاء الاصطناعي ارفعها مباشرة في صفحة المحادثة.";
+      it.note = "الصور لا يُستخرج منها نص هنا. استخدم صفحة المحادثة لتحليل الصورة أو تعديلها.";
+    } else if (it.kind === "text") {
+      it.text = await file.text();
+    } else if (it.kind === "docx") {
+      ensureLib("mammoth", window.mammoth, "مكتبة قراءة Word لم تُحمّل (تحقق من الاتصال بالإنترنت).");
+      const r = await mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() });
+      it.text = r.value;
+      const warn = (r.messages || []).length;
+      if (warn) it.note = "تنبيه: " + warn + " عنصر في المستند لم يُحوَّل بدقة (جداول أو صور أو تنسيقات خاصة).";
+    } else if (it.kind === "pdf") {
+      ensureLib("pdfjs", window.pdfjsLib, "مكتبة PDF لم تُحمّل (تحقق من الاتصال بالإنترنت).");
+      pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+      const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+      it.pages = pdf.numPages;
+      const out = [];
+      for (let p = 1; p <= pdf.numPages; p++) {
+        const page = await pdf.getPage(p);
+        const c = await page.getTextContent();
+        // إعادة بناء الأسطر من إحداثيات Y
+        let lastY = null, line = [], lines = [];
+        c.items.forEach(x => {
+          const y = x.transform ? Math.round(x.transform[5]) : 0;
+          if (lastY !== null && Math.abs(y - lastY) > 3) { lines.push(line.join(" ")); line = []; }
+          line.push(x.str); lastY = y;
+        });
+        if (line.length) lines.push(line.join(" "));
+        out.push("— صفحة " + p + " —\n" + lines.join("\n").replace(/[ \t]+\n/g, "\n"));
+        it.progress = p / pdf.numPages; renderList(true);
+        if (p % 4 === 0) await new Promise(r => setTimeout(r, 0));
+      }
+      it.text = out.join("\n\n");
+      const bare = it.text.replace(/— صفحة \d+ —/g, "").replace(/\s/g, "").length;
+      if (bare < 20 * pdf.numPages) it.note = "يبدو أن هذا PDF ممسوح ضوئيًا (صور بدون نص)، لذا لم يُستخرج منه نص كافٍ. OCR غير مدعوم في هذه النسخة.";
+    } else throw new Error("نوع الملف غير مدعوم حاليًا.");
+    it.status = it.note && /ممسوح/.test(it.note) ? "warn" : "ok"; it.progress = 1;
+  } catch (e) {
+    it.status = "err"; it.error = e.message || "فشل غير معروف"; it.text = "";
+  }
+  renderList(); if (it.id === activeId) renderViewer();
+}
+
+async function addFiles(list) {
+  const arr = Array.from(list || []); if (!arr.length) return;
+  for (const f of arr) {
+    const ext = f.name.split(".").pop().toLowerCase();
+    const it = { id: ++uidn, name: f.name, size: f.size, ext, kind: kindOf(f, ext), status: "wait", progress: 0, text: "", pages: null, url: "", note: "", error: "" };
+    if (f.size > MAX_SIZE) { it.status = "err"; it.error = "الملف أكبر من 20MB."; items.push(it); continue; }
+    if (it.kind === "unsupported") { it.status = "err"; it.error = ext === "doc" ? "ملفات DOC القديمة غير مدعومة. احفظه بصيغة DOCX." : "نوع الملف غير مدعوم حاليًا."; items.push(it); continue; }
+    items.push(it); it._file = f;
+  }
+  if (!active()) { const first = items.find(i => i.status !== "err") || items[0]; if (first) activeId = first.id; }
+  renderList(); renderViewer();
+  for (const it of items) if (it._file) { const f = it._file; delete it._file; await extract(it, f); }
+}
+
+/* ---------------- Rendering ---------------- */
+function statusBadge(it) {
+  const m = { wait: ["في الانتظار", ""], run: ["جارٍ…", "run"], ok: ["تم", "ok"], warn: ["تنبيه", "warn"], err: ["فشل", "err"] }[it.status];
+  return '<span class="badge ' + m[1] + '">' + m[0] + "</span>";
+}
+function renderList(onlyProgress) {
+  if (onlyProgress) { items.forEach(it => { const b = document.querySelector('.fi[data-id="' + it.id + '"] .bar i'); if (b) b.style.width = Math.round(it.progress * 100) + "%"; }); return; }
+  const box = $("list");
+  if (!items.length) { box.innerHTML = ""; return; }
+  box.innerHTML = items.map(it =>
+    '<div class="fi' + (it.id === activeId ? " active" : "") + '" data-id="' + it.id + '" tabindex="0">' +
+    '<span class="ico">' + ICONS[it.kind] + "</span>" +
+    '<div class="info"><div class="nm" title="' + esc(it.name) + '">' + esc(it.name) + "</div>" +
+    '<div class="mt">' + fmtSize(it.size) + (it.pages ? " · " + it.pages + " صفحة" : "") + (it.status === "ok" ? " · " + num(it.text.length) + " حرف" : "") + statusBadge(it) + "</div>" +
+    (it.error ? '<div class="mt" style="color:var(--err)">' + esc(it.error) + "</div>" : "") + "</div>" +
+    '<button class="x" type="button" data-rm="' + it.id + '" aria-label="إزالة">×</button>' +
+    '<div class="bar"><i style="width:' + Math.round(it.progress * 100) + '%"></i></div></div>'
+  ).join("");
+}
+
+function countWords(t) { const m = t.trim().match(/\S+/g); return m ? m.length : 0; }
+
+function renderViewer() {
+  const it = active();
+  $("emptyView").classList.toggle("hidden", !!it);
+  $("viewer").classList.toggle("hidden", !it);
+  if (!it) return;
+  const t = it.text || "";
+  $("output").value = t;
+  $("sChars").textContent = num(t.length);
+  const w = countWords(t); $("sWords").textContent = num(w);
+  $("sLines").textContent = num(t ? t.split("\n").length : 0);
+  $("sRead").textContent = w ? Math.max(1, Math.round(w / 200)) : 0;
+  $("tabPreview").classList.toggle("hidden", it.kind !== "image");
+  if (it.kind === "image") $("preview").src = it.url;
+  if (it.kind !== "image") setTab("text");
+  const n = $("notice");
+  if (it.note) { n.textContent = it.note; n.classList.remove("hidden"); } else n.classList.add("hidden");
+  $("output").classList.toggle("mono", CODE_EXT.includes(it.ext) || $("optMono").checked);
+  $("status").className = "status" + (it.status === "err" ? " err" : "");
+  $("status").textContent =
+    it.status === "run" ? "جاري قراءة الملف… " + Math.round(it.progress * 100) + "%" :
+    it.status === "err" ? "تعذر قراءة الملف: " + it.error :
+    it.kind === "image" ? "تم فتح معاينة الصورة." :
+    "تم استخراج " + num(t.length) + " حرف من الملف.";
+  $("toChat").disabled = !t || it.kind === "image" || it.status === "err";
+  $("toChatSel").disabled = $("toChat").disabled;
+  runSearch();
+}
+function setTab(name) {
+  document.querySelectorAll(".tab").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
+  $("paneText").classList.toggle("hidden", name !== "text");
+  $("panePreview").classList.toggle("hidden", name !== "preview");
+}
+
+/* ---------------- Search ---------------- */
+function runSearch() {
+  const q = $("q").value, t = $("output").value; matches = []; mi = -1;
+  if (q) {
+    const lt = t.toLowerCase(), lq = q.toLowerCase(); let i = 0;
+    while ((i = lt.indexOf(lq, i)) !== -1 && matches.length < 5000) { matches.push(i); i += Math.max(1, lq.length); }
+  }
+  $("qCount").textContent = q ? (matches.length ? "0/" + matches.length : "لا نتائج") : "";
+}
+function gotoMatch(d) {
+  if (!matches.length) return;
+  mi = (mi + d + matches.length) % matches.length;
+  const o = $("output"), q = $("q").value;
+  o.focus(); o.setSelectionRange(matches[mi], matches[mi] + q.length);
+  // تمرير تقريبي إلى موضع النتيجة
+  const before = o.value.slice(0, matches[mi]), lines = before.split("\n").length;
+  const lh = parseFloat(getComputedStyle(o).lineHeight) || 24;
+  o.scrollTop = Math.max(0, (lines - 4) * lh);
+  $("qCount").textContent = (mi + 1) + "/" + matches.length;
+}
+
+/* ---------------- Actions ---------------- */
+function download(name, text, type) {
+  const b = new Blob([text], { type: type || "text/plain;charset=utf-8" }), a = document.createElement("a");
+  a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 500);
+}
+async function copyText(t, okMsg) {
+  try { await navigator.clipboard.writeText(t); toast(okMsg || "تم النسخ", "ok"); }
+  catch { const o = $("output"); o.select(); try { document.execCommand("copy"); toast(okMsg || "تم النسخ", "ok"); } catch { toast("تعذر النسخ", "err"); } }
+}
+const baseName = n => n.replace(/\.[^.]+$/, "");
+
+function sendToChat(text, name) {
+  const limit = +$("optLimit").value || 12000;
+  if (!text.trim()) return toast("لا يوجد نص لإرساله.", "err");
+  const ok = lsSet("lido.pending.file.context", JSON.stringify({ name, text: text.slice(0, limit) }));
+  if (!ok) return toast("تعذر حفظ النص للإرسال (التخزين ممتلئ).", "err");
+  if (text.length > limit) toast("سيُرسل أول " + num(limit) + " حرف فقط.");
+  location.href = "/chat.html";
+}
+
+function wire() {
+  const pick = () => $("file").click();
+  $("drop").onclick = pick;
+  $("drop").onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } };
+  $("file").onchange = e => { addFiles(e.target.files); e.target.value = ""; };
+  ["dragenter", "dragover"].forEach(ev => document.addEventListener(ev, e => { e.preventDefault(); $("drop").classList.add("over"); }));
+  ["dragleave", "drop"].forEach(ev => document.addEventListener(ev, e => { e.preventDefault(); if (ev === "drop" || e.target === document.documentElement) $("drop").classList.remove("over"); }));
+  document.addEventListener("drop", e => { if (e.dataTransfer && e.dataTransfer.files.length) addFiles(e.dataTransfer.files); });
+  document.addEventListener("paste", e => { const f = e.clipboardData && e.clipboardData.files; if (f && f.length && document.activeElement !== $("output")) addFiles(f); });
+
+  $("list").addEventListener("click", e => {
+    const rm = e.target.closest("[data-rm]");
+    if (rm) {
+      const id = +rm.dataset.rm, it = items.find(x => x.id === id); if (it && it.url) URL.revokeObjectURL(it.url);
+      items = items.filter(x => x.id !== id);
+      if (activeId === id) activeId = items.length ? items[0].id : null;
+      renderList(); renderViewer(); return;
+    }
+    const row = e.target.closest(".fi"); if (row) { activeId = +row.dataset.id; renderList(); renderViewer(); }
+  });
+  $("list").addEventListener("keydown", e => { if (e.key === "Enter") { const row = e.target.closest(".fi"); if (row) { activeId = +row.dataset.id; renderList(); renderViewer(); } } });
+
+  $("clear").onclick = async () => {
+    if (!items.length) return;
+    if (!await confirmBox("مسح كل الملفات؟", "ستُزال كل الملفات والنصوص المستخرجة من هذه الصفحة.")) return;
+    items.forEach(i => i.url && URL.revokeObjectURL(i.url)); items = []; activeId = null; $("q").value = ""; renderList(); renderViewer();
+  };
+
+  // تعديل النص يدويًا
+  $("output").addEventListener("input", () => {
+    const it = active(); if (!it) return; it.text = $("output").value;
+    const t = it.text, w = countWords(t);
+    $("sChars").textContent = num(t.length); $("sWords").textContent = num(w);
+    $("sLines").textContent = num(t ? t.split("\n").length : 0); $("sRead").textContent = w ? Math.max(1, Math.round(w / 200)) : 0;
+    runSearch(); renderList();
+  });
+
+  $("q").addEventListener("input", runSearch);
+  $("q").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); gotoMatch(e.shiftKey ? -1 : 1); } });
+  $("qNext").onclick = () => gotoMatch(1); $("qPrev").onclick = () => gotoMatch(-1);
+
+  $("copy").onclick = () => { const it = active(); if (it && it.text) copyText(it.text, "تم نسخ النص."); };
+  $("dlTxt").onclick = () => { const it = active(); if (it && it.text) download(baseName(it.name) + ".txt", it.text); };
+  $("dlMd").onclick = () => { const it = active(); if (it && it.text) download(baseName(it.name) + ".md", "# " + baseName(it.name) + "\n\n" + it.text, "text/markdown;charset=utf-8"); };
+  $("toChat").onclick = () => { const it = active(); if (it) sendToChat(it.text, it.name); };
+  $("toChatSel").onclick = () => {
+    const o = $("output"), it = active(); if (!it) return;
+    const sel = o.value.slice(o.selectionStart, o.selectionEnd);
+    if (!sel.trim()) return toast("حدّد جزءًا من النص أولًا.", "err");
+    sendToChat(sel, it.name + " (مقتطف)");
+  };
+  $("mergeBtn").onclick = () => {
+    const ok = items.filter(i => i.status !== "err" && i.kind !== "image" && i.text);
+    if (!ok.length) return toast("لا توجد ملفات نصية للدمج.", "err");
+    copyText(ok.map(i => "===== " + i.name + " =====\n" + i.text).join("\n\n"), "تم نسخ " + ok.length + " ملف مدمجة.");
+  };
+
+  document.querySelectorAll(".tab").forEach(b => b.onclick = () => setTab(b.dataset.tab));
+  $("optWrap").onchange = e => $("output").classList.toggle("nowrap", !e.target.checked);
+  $("optMono").onchange = () => renderViewer();
+  $("optSize").oninput = e => document.documentElement.style.setProperty("--fs", e.target.value + "px");
+
+  addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "f" && !$("viewer").classList.contains("hidden")) { e.preventDefault(); $("q").focus(); $("q").select(); } });
+}
+
+wire(); renderList(); renderViewer();
+})();
+</script>
+</body>
+</html>
