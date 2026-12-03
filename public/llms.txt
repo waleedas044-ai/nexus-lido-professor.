@@ -1,0 +1,34 @@
+# NEXUS LIDO PROFESSOR
+
+> NEXUS LIDO PROFESSOR is an Arabic-first web workspace developed by Walid Ashraf. It provides AI-assisted conversation and several browser-based creative and productivity tools.
+
+## Official website
+- https://nexus-lido-professor.waleedas044.workers.dev/
+
+## Main sections
+- Home: https://nexus-lido-professor.waleedas044.workers.dev/
+- AI chat: https://nexus-lido-professor.waleedas044.workers.dev/chat.html
+- Image studio: https://nexus-lido-professor.waleedas044.workers.dev/studio.html
+- File workspace: https://nexus-lido-professor.waleedas044.workers.dev/files.html
+- Code workspace: https://nexus-lido-professor.waleedas044.workers.dev/code.html
+
+## Capabilities and limits
+- AI chat sends prompts to a server-side AI provider. Availability depends on provider service, configured credentials, and usage limits.
+- The image studio offers image-generation features subject to provider availability and configured quotas.
+- The file workspace can process supported document content in the browser. Content is sent to the AI service only when the user chooses to submit it for AI assistance; users should review the page's current behavior and avoid submitting sensitive documents.
+- The code workspace is an editing and assistance interface. It does not automatically access or change files on a visitor's computer.
+- The site does not claim to be affiliated with Google, Cloudflare, or other AI providers.
+
+## Privacy and security notes
+- Public pages and browser code are visible to visitors; this is normal for a public website.
+- Secret API credentials must remain in server-side environment secrets and must never be placed in public HTML, JavaScript, or repository files.
+- Do not submit passwords, payment details, government identifiers, or other sensitive information to AI features.
+- AI-generated output may be inaccurate and should be checked before use.
+- Service availability, model behavior, and usage limits may change.
+
+## Source code
+- Repository: https://github.com/waleedas044-ai/nexus-lido-professor.
+
+## Indexing
+- Public informational pages may be indexed by search engines.
+- Administrative and API routes are not public informational content.
