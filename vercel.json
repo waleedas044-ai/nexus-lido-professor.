@@ -1,0 +1,6 @@
+{
+  "version": 2,
+  "framework": null,
+  "buildCommand": "echo Preparing static NEXUS LIDO preview",
+  "outputDirectory": "public"
+}
