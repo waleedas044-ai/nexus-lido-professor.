@@ -179,7 +179,24 @@ export default {
 
     const disabledPage = await featureGate(url.pathname, env);
     if (disabledPage) return disabledPage;
-    return env.ASSETS.fetch(request);
+    const assetResponse = await env.ASSETS.fetch(request);
+    const contentType = assetResponse.headers.get("Content-Type") || "";
+
+    // Keep the homepage and other HTML documents fresh after a deployment.
+    // This prevents browsers from reusing an older cached landing page.
+    if (contentType.includes("text/html")) {
+      const headers = new Headers(assetResponse.headers);
+      headers.set("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0");
+      headers.set("CDN-Cache-Control", "no-store");
+      headers.set("Pragma", "no-cache");
+      return new Response(assetResponse.body, {
+        status: assetResponse.status,
+        statusText: assetResponse.statusText,
+        headers
+      });
+    }
+
+    return assetResponse;
   }
 };
 
