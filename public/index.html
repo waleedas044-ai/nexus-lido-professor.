@@ -86,56 +86,66 @@ body{background:#000!important;background-image:radial-gradient(ellipse at 50% 1
 
 /* lido-constellation-identity */
 </style><style id="lido-premium-redesign">
-/* LIDO premium visual system */
-:root{--gold:#ffbd4a;--red:#8052ff;--line:rgba(154,133,255,.22);--accent:#8052ff;--accent2:#20b99a}
-html{background:#030308}
-body{background:#030308!important;background-image:radial-gradient(ellipse at 50% 0%,rgba(93,64,180,.17),transparent 42%),linear-gradient(180deg,#05050b 0%,#030308 65%,#05060a 100%)!important;color:#f7f7fb!important}
+:root{--gold:#d9ad62;--red:#8052ff;--line:rgba(205,170,110,.2);--accent:#c59a58;--accent2:#7b6b9d}
+html,body{background:#030303!important;color:#f2eee7!important}
 body:before{display:none!important}
-.nav{width:min(1240px,calc(100% - 44px));margin:18px auto 0;padding:11px 18px;border:1px solid rgba(170,155,255,.18)!important;border-radius:18px!important;background:rgba(10,10,18,.76)!important;box-shadow:0 12px 50px #0008;backdrop-filter:blur(24px)}
-.brand{gap:12px;font-size:14px;letter-spacing:.04em}.mark{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#9c7cff,#4b2cb3 58%,#168f7a)!important;box-shadow:0 0 32px #8052ff55!important;font-family:Montserrat,sans-serif}
-.navlinks{gap:4px}.navlinks a,.linkbtn{font-size:11px;color:#c9c6d7!important;padding:9px 13px;border-radius:10px!important}.navlinks a:hover,.linkbtn:hover{background:#ffffff0c!important;color:#fff!important;border-color:#ffffff14!important}
-.hero{width:min(1240px,calc(100% - 44px));min-height:min(790px,calc(100svh - 100px))!important;position:relative!important;isolation:isolate;overflow:hidden;display:grid;place-items:center;text-align:center;padding:90px 20px 80px!important;margin:0 auto 35px;background:transparent!important}
-.hero:before{content:"";position:absolute;inset:4% 10%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,rgba(100,70,205,.14),transparent 43%),radial-gradient(ellipse at 50% 52%,rgba(20,160,135,.07),transparent 65%);filter:blur(18px)}
-.hero .lido-constellation{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:1}
-.hero-copy{position:relative;z-index:2;width:min(900px,100%);padding:36px 0}
-.hero .eyebrow{display:inline-flex;align-items:center;gap:10px;color:#c5b5ff!important;font:800 10px Montserrat,Cairo,sans-serif!important;letter-spacing:.19em!important;margin-bottom:18px}
-.live-dot{width:7px;height:7px;border-radius:50%;background:#27d8ae;box-shadow:0 0 15px #27d8ae;display:inline-block}
-.hero h1{font-family:Montserrat,Cairo,sans-serif!important;font-size:clamp(48px,9.2vw,112px)!important;line-height:.98!important;letter-spacing:-.075em!important;font-weight:900!important;margin:10px 0 23px!important;text-shadow:0 10px 55px #000!important}
-.hero h1 span{display:inline!important;color:#b8a3ff!important;-webkit-text-fill-color:transparent!important;background:linear-gradient(100deg,#fff 0%,#b9a2ff 42%,#8052ff 68%,#35c4a4 100%)!important;background-clip:text!important;-webkit-background-clip:text!important}
-.hero h1 strong{display:block;font-size:.39em;letter-spacing:.34em;font-weight:700;color:#e4e1ef;margin-top:22px}
-.hero p{max-width:640px;margin:0 auto 30px!important;color:#b9b7c7!important;font-size:clamp(13px,1.5vw,16px)!important;line-height:2.15!important;text-shadow:none!important}
-.actions{gap:12px}.btn,.btn.primary{border-radius:12px!important;padding:14px 22px!important;font-size:12px!important;border:1px solid rgba(175,155,255,.25)!important;background:rgba(16,15,28,.82)!important;color:#f8f7ff!important;backdrop-filter:blur(16px);transition:transform .25s,border-color .25s,box-shadow .25s}
-.btn:hover{transform:translateY(-3px);border-color:#b7a1ff!important;box-shadow:0 12px 30px #8052ff20}
-.btn.primary{background:linear-gradient(110deg,#6946d6,#8052ff 58%,#168e7b)!important;border:0!important;box-shadow:0 8px 35px #8052ff42!important}
-.hero-meta{display:flex;justify-content:center;align-items:center;gap:15px;margin-top:54px;color:#777487;font:700 8px Montserrat,sans-serif;letter-spacing:.2em}
-.hero-meta i{width:4px;height:4px;border-radius:50%;background:#ffbd4a;box-shadow:0 0 10px #ffbd4a}
-.hero-orbit-label{position:absolute;z-index:1;color:#89839f;font:700 8px Montserrat,sans-serif;letter-spacing:.18em;opacity:.75}
-.hero-orbit-label b{color:#a88aff;margin-inline-start:7px}.orbit-one{top:20%;left:8%}.orbit-two{bottom:17%;right:8%}
-.section{padding:86px 0!important;border-color:#ffffff10!important;background:linear-gradient(180deg,transparent,rgba(12,10,22,.48),transparent)!important}
-.sectionhead{margin-bottom:34px}.sectionhead small,.ico{color:#b8a3ff!important}.sectionhead h2{font-size:clamp(26px,4vw,40px)!important;letter-spacing:-.04em}.sectionhead p{color:#9996aa!important}
-.grid{gap:15px}.card,.panel{border-radius:17px!important;border:1px solid rgba(170,150,255,.16)!important;background:linear-gradient(145deg,rgba(22,19,37,.86),rgba(8,10,17,.94))!important;box-shadow:0 18px 50px #0005!important;backdrop-filter:blur(16px);transition:transform .25s,border-color .25s,background .25s}
-.card{min-height:175px;padding:23px!important}.card:hover{transform:translateY(-5px);border-color:#9274f0aa!important;background:linear-gradient(145deg,rgba(35,27,60,.92),rgba(8,13,20,.96))!important}
-.ico{font-size:27px}.card h3{font-size:15px}.card p,.sectionhead p{color:#a7a3b5!important}
-.panel{padding:24px!important}.field{background:#080811!important;border:1px solid #ffffff19!important;color:#fff!important}.field:focus{border-color:#8d70ee!important;box-shadow:0 0 0 3px #8052ff16}
-.output,.noteitem{background:#080811!important;border-color:#ffffff15!important;color:#d8d4e5!important}.timer{color:#ffbd4a!important}
-.foot{padding:28px 0!important;border-color:#ffffff12!important;color:#777487!important}
-@media(max-width:760px){.nav{width:calc(100% - 22px);margin-top:10px;padding:9px 11px}.navlinks a:not(.linkbtn){display:none}.hero{width:calc(100% - 18px);min-height:690px!important;padding:55px 8px 50px!important}.hero h1{font-size:clamp(43px,13vw,70px)!important}.hero h1 strong{font-size:.32em;letter-spacing:.23em;margin-top:17px}.hero .eyebrow{font-size:8px!important;letter-spacing:.11em!important}.hero p{max-width:440px;font-size:13px!important}.hero-meta{font-size:7px;gap:9px;margin-top:38px}.hero-orbit-label{font-size:7px}.orbit-one{top:12%;left:4%}.orbit-two{bottom:10%;right:4%}.section{padding:58px 0!important}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:440px){.grid{grid-template-columns:1fr}.hero h1{font-size:42px!important}.hero-orbit-label{display:none}.actions .btn{padding:12px 14px!important}.hero-meta{letter-spacing:.12em}}
-@media(prefers-reduced-motion:reduce){.hero .lido-constellation{display:none!important}.card,.btn{transition:none!important}}
+.nav{position:relative;z-index:20;width:min(1280px,calc(100% - 48px));margin:17px auto 0;padding:10px 18px;border:1px solid rgba(213,177,116,.17)!important;border-radius:16px!important;background:rgba(8,8,9,.65)!important;backdrop-filter:blur(18px);box-shadow:none}
+.brand{gap:12px}.mark{background:linear-gradient(145deg,#e4c58d,#85633a 58%,#24201b)!important;box-shadow:0 0 25px #d0a65b38!important}
+.navlinks a,.linkbtn{color:#c7c0b4!important}.navlinks a:hover,.linkbtn:hover{color:#fff!important;background:#ffffff0a!important}
+.hero.hero-cinematic{width:min(1400px,100%);min-height:min(850px,calc(100svh - 76px))!important;height:min(850px,calc(100svh - 76px));position:relative!important;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:flex-start;text-align:left;padding:70px clamp(26px,7vw,110px)!important;margin:0 auto 38px;background:radial-gradient(ellipse at 70% 55%,#18130d 0%,#080706 38%,#030303 78%)!important}
+.hero-cinematic:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,#030303 0%,rgba(3,3,3,.94) 27%,rgba(3,3,3,.48) 53%,rgba(3,3,3,.08) 100%);pointer-events:none}
+.hero-cinematic .lido-constellation{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.hero-cinematic .hero-copy{position:relative;z-index:3;width:min(540px,48%);padding:28px 0;margin:0}
+.hero-cinematic .eyebrow{display:inline-flex;align-items:center;gap:10px;color:#d5b67e!important;font:700 9px Montserrat,Cairo,sans-serif!important;letter-spacing:.18em!important;margin-bottom:20px}
+.live-dot{width:6px;height:6px;border-radius:50%;background:#dcb66e;box-shadow:0 0 13px #dcb66e;display:inline-block}
+.hero-cinematic h1{font-family:Montserrat,Cairo,sans-serif!important;font-size:clamp(44px,6.4vw,84px)!important;line-height:.98!important;letter-spacing:-.065em!important;font-weight:800!important;margin:8px 0 24px!important;color:#f7f2e9!important;text-shadow:0 8px 45px #000!important}
+.hero-cinematic h1 span{color:#d8b77c!important;background:none!important;-webkit-text-fill-color:initial!important}
+.hero-cinematic h1 strong{display:block;font-size:10px;letter-spacing:.28em;font-weight:600;color:#b4a58e;margin-top:22px}
+.hero-cinematic p{max-width:450px;margin:0 0 28px!important;color:#c3bcb0!important;font-size:14px!important;line-height:2.1!important;text-shadow:none!important}
+.hero-cinematic .actions{justify-content:flex-start;gap:10px}
+.hero-cinematic .btn,.hero-cinematic .btn.primary{border-radius:8px!important;padding:13px 19px!important;font-size:11px!important;border:1px solid rgba(214,181,124,.28)!important;background:rgba(12,11,9,.72)!important;color:#f5efe4!important;backdrop-filter:blur(14px);transition:transform .3s,border-color .3s,background .3s}
+.hero-cinematic .btn:hover{transform:translateY(-3px);border-color:#d7b778!important}
+.hero-cinematic .btn.primary{background:linear-gradient(110deg,#b18a4c,#e0c18a)!important;border:0!important;color:#17120b!important;box-shadow:0 8px 30px #c69d5a30!important}
+.hero-cinematic .hero-meta{display:flex;justify-content:flex-start;align-items:center;gap:13px;margin-top:42px;color:#847b6c;font:600 7px Montserrat,sans-serif;letter-spacing:.18em}
+.hero-cinematic .hero-meta i{width:3px;height:3px;border-radius:50%;background:#d8b77c}
+.scene-caption{position:absolute;z-index:3;left:clamp(26px,7vw,110px);right:clamp(26px,7vw,110px);bottom:24px;display:flex;justify-content:space-between;color:#8b806e;font:600 7px Montserrat,sans-serif;letter-spacing:.2em;pointer-events:none}
+.hero-orbit-label{display:none}
+.section{padding:80px 0!important;border-color:#ffffff0d!important;background:#050505!important}
+.sectionhead small,.ico{color:#d0ad72!important}.sectionhead h2{color:#f3eee5!important}.sectionhead p,.card p{color:#aaa398!important}
+.card,.panel{border-radius:12px!important;border:1px solid rgba(202,171,119,.15)!important;background:linear-gradient(145deg,#11100e,#090909)!important;box-shadow:none!important}
+.card:hover{border-color:#b89965aa!important;transform:translateY(-4px)}
+.field{background:#080807!important;border:1px solid #ffffff1b!important;color:#fff!important}
+.output,.noteitem{background:#080807!important;border-color:#ffffff14!important;color:#ddd5c8!important}
+.btn.primary{background:linear-gradient(110deg,#b18a4c,#e0c18a)!important;color:#17120b!important}
+.timer{color:#d7b477!important}.foot{border-color:#ffffff12!important;color:#777064!important}
+@media(max-width:760px){
+ .nav{width:calc(100% - 20px);margin-top:10px;padding:9px 11px}
+ .hero.hero-cinematic{width:100%;min-height:760px!important;height:calc(100svh - 65px);max-height:900px;padding:38px 22px 60px!important;align-items:flex-end;text-align:center}
+ .hero-cinematic:before{background:linear-gradient(180deg,rgba(3,3,3,.05) 0%,rgba(3,3,3,.14) 28%,rgba(3,3,3,.82) 60%,#030303 100%)}
+ .hero-cinematic .hero-copy{width:100%;padding:0 0 25px}
+ .hero-cinematic .eyebrow{font-size:8px!important;letter-spacing:.12em!important}
+ .hero-cinematic h1{font-size:clamp(40px,12vw,65px)!important}
+ .hero-cinematic h1 strong{font-size:8px;letter-spacing:.19em}
+ .hero-cinematic p{margin:0 auto 20px!important;max-width:440px;font-size:13px!important}
+ .hero-cinematic .actions{justify-content:center}
+ .hero-cinematic .hero-meta{justify-content:center;margin-top:25px;font-size:6px}
+ .scene-caption{left:20px;right:20px;bottom:14px;font-size:6px;letter-spacing:.12em}
+}
+@media(prefers-reduced-motion:reduce){.hero-cinematic .lido-constellation{display:none!important}.card,.btn{transition:none!important}}
 </style></head>
 <body>
 <header class="nav shell"><a class="brand" href="/"><span class="mark">N</span><span>NEXUS LIDO<br><small style="font-size:10px;letter-spacing:.16em">PROFESSOR</small></span></a><nav class="navlinks"><a href="#workspace">مساحة العمل</a><a href="#forge">صانع الأوامر</a><a href="#vault">خزنة المعرفة</a><a href="#focus">مركز التركيز</a><a class="linkbtn" href="/admin.html">الإدارة</a></nav></header>
 <main>
-<section class="hero shell">
+<section class="hero shell hero-cinematic">
 <canvas class="lido-constellation" aria-hidden="true"></canvas>
 <div class="hero-copy">
-<div class="eyebrow"><span class="live-dot"></span> INTELLIGENCE · CREATIVITY · NEXT GENERATION</div>
-<h1>NEXUS <span>LIDO</span><strong>PROFESSOR</strong></h1>
-<p>مساحة ذكية تجمع التفكير والإبداع وصناعة المستقبل — أدواتك، أفكارك، وعالمك في مكان واحد.</p>
-<div class="actions"><a class="btn primary" href="/chat.html">ابدأ مع LIDO AI <b>↗</b></a><a class="btn" href="#workspace">استكشف المنصة <b>↓</b></a></div>
-<div class="hero-meta"><span>BUILT TO THINK DIFFERENT</span><i></i><span>POWERED BY CURIOSITY</span></div>
+<div class="eyebrow"><span class="live-dot"></span> NEXUS LIDO · BEYOND THE ORDINARY</div>
+<h1>ENTER THE<br><span>LIDO</span><strong>INTELLIGENCE UNIVERSE</strong></h1>
+<p>عالمك الذكي يبدأ من هنا. مساحة للإبداع والتفكير وصناعة أفكار تتحول إلى واقع.</p>
+<div class="actions"><a class="btn primary" href="/chat.html">ابدأ مع LIDO AI <b>↗</b></a><a class="btn" href="#workspace">اكتشف العالم <b>↓</b></a></div>
+<div class="hero-meta"><span>THINK BEYOND</span><i></i><span>CREATE THE NEXT</span></div>
 </div>
-<div class="hero-orbit-label orbit-one">LIDO INTELLIGENCE <b>●</b></div><div class="hero-orbit-label orbit-two">SYSTEM ONLINE <b>✦</b></div>
+<div class="scene-caption"><span>01 / THE AWAKENING</span><span>MOVE YOUR CURSOR TO EXPLORE</span></div>
 </section>
 <section class="section" id="workspace"><div class="shell"><div class="sectionhead"><small>01 · WORKSPACE</small><h2>مساحة العمل الذكية</h2><p>افتح الأداة المناسبة مباشرة، وكل صفحة تحتفظ بوظيفتها الأساسية.</p></div><div class="grid">
 <a class="card" href="/chat.html"><div class="ico">✧</div><h3>المحادثة الذكية</h3><p>اسأل، اكتب، حلّل، وواصل سياق محادثتك.</p></a>
@@ -164,55 +174,69 @@ $("resetTimer").addEventListener("click",()=>{clearInterval(interval);interval=n
 
 <script id="constellation-canvas-script">
 (()=> {
- const canvas=document.querySelector(".lido-constellation"); if(!canvas)return;
- const ctx=canvas.getContext("2d"); if(!ctx)return;
- const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
- const palette=["#a78bfa","#8052ff","#ffbd4a","#36c9a6","#d8ccff","#77b8ff"];
- let w=1,h=1,dpr=1,points=[],edges=[],frame=0,raf=0,observer;
- const count=680;
- function resize(){
-  const r=canvas.getBoundingClientRect();w=Math.max(1,r.width);h=Math.max(1,r.height);dpr=Math.min(devicePixelRatio||1,2);
-  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
-  points=Array.from({length:count},(_,i)=>{
-   const z=2*Math.random()-1,a=Math.random()*Math.PI*2,q=Math.sqrt(1-z*z);
-   return{x:q*Math.cos(a),y:q*Math.sin(a),z,phase:Math.random()*6.28,size:.45+Math.random()*1.25,color:palette[i%palette.length]};
-  });
-  edges=[];
-  for(let i=0;i<points.length;i++)for(let j=i+1;j<points.length;j++){
-   const a=points[i],b=points[j],d=(a.x-b.x)**2+(a.y-b.y)**2+(a.z-b.z)**2;
-   if(d<.105)edges.push([i,j]);
-  }
+ const canvas=document.querySelector(".lido-constellation");if(!canvas)return;
+ const ctx=canvas.getContext("2d");if(!ctx)return;
+ const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ let w=1,h=1,dpr=1,raf=0,last=0,scroll=0,mouseX=0,mouseY=0,targetX=0,targetY=0,rocks=[],stars=[],observer;
+ const gold="#d8b574",warm="#f1dcae";
+ function resize(){const r=canvas.getBoundingClientRect();w=Math.max(1,r.width);h=Math.max(1,r.height);dpr=Math.min(devicePixelRatio||1,1.7);canvas.width=w*dpr;canvas.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+  stars=Array.from({length:260},()=>({x:Math.random(),y:Math.random(),z:.15+Math.random()*.85,r:.25+Math.random()*1.15,p:Math.random()*6.28}));
+  rocks=Array.from({length:18},(_,i)=>({a:Math.random()*Math.PI*2,ring:.72+Math.random()*.72,size:2+Math.random()*8,speed:(Math.random()*.18+.04)*(i%2?1:-1),phase:Math.random()*6.28}));
  }
- function draw(){
+ function path(points,fill,stroke,line=1){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=line;ctx.stroke()}}
+ function ellipse(cx,cy,rx,ry,rot,color,width,alpha=1){ctx.save();ctx.translate(cx,cy);ctx.rotate(rot);ctx.globalAlpha=alpha;ctx.beginPath();ctx.ellipse(0,0,rx,ry,0,0,Math.PI*2);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();ctx.restore()}
+ function draw(ms){
+  const dt=Math.min(34,ms-last||16);last=ms;const t=ms*.00022;
+  mouseX+=(targetX-mouseX)*.035;mouseY+=(targetY-mouseY)*.035;
+  const sc=Math.min(1,Math.max(0,scroll/Math.max(1,h*.85))),cx=w*(w<700?.53:.70)+mouseX*18,cy=h*(w<700?.40:.48)+mouseY*13,unit=Math.min(w*.29,h*.37,330),bob=Math.sin(t*3)*7;
   ctx.clearRect(0,0,w,h);
-  const cx=w/2,cy=h*.49,scale=Math.min(w*.31,h*.43,285),t=frame*.003;
-  const glow=ctx.createRadialGradient(cx,cy,scale*.04,cx,cy,scale*1.25);
-  glow.addColorStop(0,"rgba(117,82,255,.12)");glow.addColorStop(.48,"rgba(64,48,130,.065)");glow.addColorStop(1,"rgba(0,0,0,0)");
-  ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);
-  const c=Math.cos(t),s=Math.sin(t),tilt=.35,ct=Math.cos(tilt),st=Math.sin(tilt);
-  const projected=points.map(p=>{
-   const x=p.x*c-p.z*s,z=p.x*s+p.z*c,y=p.y*ct-z*st,zz=p.y*st+z*ct;
-   const perspective=1/(1.8-zz*.48);
-   return{x:cx+x*scale*perspective,y:cy+y*scale*perspective,z:zz,alpha:.25+(.75*(zz+1)/2),size:p.size*perspective};
-  });
-  ctx.lineWidth=.55;
-  for(const [i,j] of edges){const a=projected[i],b=projected[j];if(a.z<-.45&&b.z<-.45)continue;
-   const dist=Math.hypot(a.x-b.x,a.y-b.y);if(dist>scale*.14)continue;
-   ctx.globalAlpha=Math.min(a.alpha,b.alpha)*.19*(1-dist/(scale*.14));
-   ctx.strokeStyle=palette[(i+j)%palette.length];ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
-  }
-  for(let i=0;i<projected.length;i++){const p=projected[i];ctx.globalAlpha=p.alpha*.78;ctx.fillStyle=points[i].color;
-   ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill();
-  }
+  const bg=ctx.createRadialGradient(cx,cy-unit*.1,unit*.05,cx,cy,unit*1.9);bg.addColorStop(0,"rgba(117,83,47,.19)");bg.addColorStop(.42,"rgba(64,45,28,.12)");bg.addColorStop(1,"rgba(0,0,0,0)");ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+  // Deep-space dust and distant drifting debris.
+  for(const p of stars){const x=(p.x*w+mouseX*18*p.z+w)%w,y=(p.y*h+mouseY*12*p.z+h)%h;ctx.globalAlpha=(.18+p.z*.55)*(0.65+.35*Math.sin(t*5+p.p));ctx.fillStyle=p.z>.75? "#f0d7a3":"#a8a0a0";ctx.beginPath();ctx.arc(x,y,p.r*p.z,0,Math.PI*2);ctx.fill()}
   ctx.globalAlpha=1;
-  for(let k=0;k<3;k++){ctx.save();ctx.translate(cx,cy);ctx.rotate(t*(k%2?-.18:.13)+k*1.05);ctx.scale(1,k===1?.36:.2);
-   ctx.beginPath();ctx.ellipse(0,0,scale*(1.08+k*.12),scale*(1.08+k*.12),0,0,Math.PI*2);
-   ctx.strokeStyle=k===1?"rgba(255,189,74,.16)":"rgba(166,139,255,.18)";ctx.lineWidth=1;ctx.stroke();ctx.restore();}
-  frame++;if(!reduced)raf=requestAnimationFrame(draw);
+  // Distant warm halo.
+  const halo=ctx.createRadialGradient(cx,cy-unit*.7,2,cx,cy-unit*.7,unit*1.15);halo.addColorStop(0,"rgba(229,183,105,.12)");halo.addColorStop(1,"rgba(229,183,105,0)");ctx.fillStyle=halo;ctx.fillRect(cx-unit*1.2,cy-unit*1.8,unit*2.4,unit*2.4);
+  // Wide elliptical golden orbital bands, with moving glints.
+  ellipse(cx,cy+unit*.05,unit*1.48,unit*.43,t*.65,"rgba(196,151,79,.62)",1.25,.82);
+  ellipse(cx,cy+unit*.02,unit*1.27,unit*.35,-t*.38,"rgba(245,215,157,.48)",.9,.75);
+  ellipse(cx,cy+unit*.03,unit*1.65,unit*.52,t*.22,"rgba(148,117,72,.38)",.8,.6);
+  for(let i=0;i<4;i++){const a=t*(i%2?-.55:.72)+i*1.57,x=cx+Math.cos(a)*unit*(1.48+i*.055),y=cy+unit*.05+Math.sin(a)*unit*(.43+i*.025);const g=ctx.createRadialGradient(x,y,0,x,y,14);g.addColorStop(0,"rgba(255,231,180,.95)");g.addColorStop(1,"rgba(255,197,105,0)");ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,14,0,Math.PI*2);ctx.fill()}
+  // Floating rocks on orbital paths.
+  for(const r of rocks){const a=r.a+t*r.speed,x=cx+Math.cos(a)*unit*r.ring,y=cy+Math.sin(a)*unit*.39*r.ring+Math.sin(t*4+r.phase)*7;ctx.save();ctx.translate(x,y);ctx.rotate(a*.7);path([[0,-r.size],[r.size*.9,-r.size*.35],[r.size,.6*r.size],[-.4*r.size,r.size],[-r.size*.7,0]],"#27231d","#8a7654",.6);ctx.restore()}
+  // Shadow under the floating stone platform.
+  ctx.save();ctx.translate(cx,cy+unit*.54+bob);ctx.scale(1,.22);const sh=ctx.createRadialGradient(0,0,unit*.1,0,0,unit*.85);sh.addColorStop(0,"rgba(0,0,0,.8)");sh.addColorStop(1,"rgba(0,0,0,0)");ctx.fillStyle=sh;ctx.beginPath();ctx.arc(0,0,unit*.85,0,Math.PI*2);ctx.fill();ctx.restore();
+  // Rugged floating stone dais, top plane and faceted sides.
+  const py=cy+unit*.32+bob, pw=unit*.88,ph=unit*.23;
+  path([[cx-pw,py],[cx-pw*.72,py-ph*.65],[cx+pw*.65,py-ph*.75],[cx+pw,py-ph*.05],[cx+pw*.7,py+ph*.55],[cx-pw*.65,py+ph*.65]],"#24211d","#8c7653",1);
+  path([[cx-pw,py],[cx-pw*.65,py+ph*.65],[cx-pw*.53,py+ph*1.55],[cx-pw*.1,py+ph*1.8],[cx+pw*.7,py+ph*.55],[cx+pw,py-ph*.05],[cx+pw*.7,py+ph*.55],[cx+pw*.4,py+ph*1.15]],"#151412","#65543d",.9);
+  path([[cx-pw*.72,py-ph*.65],[cx+pw*.65,py-ph*.75],[cx+pw,py-ph*.05],[cx+pw*.7,py+ph*.55],[cx-pw*.65,py+ph*.65],[cx-pw,py]],"#34302a","#b69a6b",1.1);
+  // Stone cracks and amber edge highlights.
+  ctx.strokeStyle="rgba(226,190,125,.38)";ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(cx-pw*.55,py-ph*.24);ctx.lineTo(cx-pw*.22,py-ph*.03);ctx.lineTo(cx-pw*.12,py+ph*.34);ctx.moveTo(cx+pw*.36,py-ph*.48);ctx.lineTo(cx+pw*.22,py-ph*.12);ctx.lineTo(cx+pw*.48,py+ph*.2);ctx.stroke();
+  // Seated human silhouette: calm, anonymous, sculptural pose.
+  const sx=cx,base=py-ph*.3,scaleH=unit*.48;
+  ctx.save();ctx.translate(sx,base+Math.sin(t*3+.5)*2);
+  ctx.shadowColor="rgba(230,188,118,.26)";ctx.shadowBlur=18;
+  // legs and seated posture
+  path([[-scaleH*.18,-scaleH*.34],[-scaleH*.43,-scaleH*.08],[-scaleH*.12,scaleH*.02],[scaleH*.16,-scaleH*.12],[scaleH*.24,-scaleH*.29]],"#171615","#6f6049",.8);
+  path([[scaleH*.05,-scaleH*.22],[scaleH*.32,-scaleH*.05],[scaleH*.48,-scaleH*.04],[scaleH*.5,scaleH*.03],[scaleH*.22,scaleH*.08],[-scaleH*.05,-scaleH*.02]],"#201d19","#776346",.8);
+  // torso and shoulders
+  path([[-scaleH*.2,-scaleH*.76],[scaleH*.08,-scaleH*.82],[scaleH*.25,-scaleH*.62],[scaleH*.17,-scaleH*.32],[-scaleH*.12,-scaleH*.29],[-scaleH*.29,-scaleH*.48]],"#1c1a17","#8c7450",.8);
+  // head and neck
+  ctx.fillStyle="#171615";ctx.beginPath();ctx.ellipse(-scaleH*.04,-scaleH*.91,scaleH*.105,scaleH*.14,-.12,0,Math.PI*2);ctx.fill();ctx.strokeStyle="rgba(206,170,111,.55)";ctx.lineWidth=.8;ctx.stroke();
+  // one arm resting on knee
+  path([[scaleH*.13,-scaleH*.66],[scaleH*.33,-scaleH*.43],[scaleH*.28,-scaleH*.34],[scaleH*.05,-scaleH*.49]],"#171615","#766044",.65);
+  ctx.restore();
+  // Foreground drifting dust catches the gold light.
+  for(let i=0;i<30;i++){const a=t*(.18+i%3*.035)+i*2.4,rr=unit*(.45+(i%9)*.12),x=cx+Math.cos(a)*rr,y=cy+Math.sin(a)*rr*.58;ctx.globalAlpha=.15+.25*(.5+.5*Math.sin(t*8+i));ctx.fillStyle=gold;ctx.beginPath();ctx.arc(x,y,1+(i%3)*.45,0,Math.PI*2);ctx.fill()}
+  ctx.globalAlpha=1;
+  // Scroll gently lowers and fades the scene into the next section.
+  canvas.style.opacity=String(1-sc*.72);
+  if(!reduce)raf=requestAnimationFrame(draw);
  }
- resize();draw();
- if("ResizeObserver"in window){observer=new ResizeObserver(()=>{resize();if(reduced)draw()});observer.observe(canvas.parentElement)}
- else window.addEventListener("resize",resize);
+ function pointer(e){const r=canvas.getBoundingClientRect();targetX=((e.clientX-r.left)/r.width-.5)*2;targetY=((e.clientY-r.top)/r.height-.5)*2}
+ function onScroll(){scroll=window.scrollY||0}
+ resize();draw(0);canvas.addEventListener("pointermove",pointer,{passive:true});window.addEventListener("scroll",onScroll,{passive:true});
+ if("ResizeObserver"in window){observer=new ResizeObserver(resize);observer.observe(canvas)}
  window.addEventListener("pagehide",()=>{cancelAnimationFrame(raf);observer?.disconnect()},{once:true});
 })();
 </script>
