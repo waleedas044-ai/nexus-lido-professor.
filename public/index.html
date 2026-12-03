@@ -132,12 +132,22 @@ body:before{display:none!important}
  .scene-caption{left:20px;right:20px;bottom:14px;font-size:6px;letter-spacing:.12em}
 }
 @media(prefers-reduced-motion:reduce){.hero-cinematic .lido-constellation{display:none!important}.card,.btn{transition:none!important}}
+</style><style id="lido-user-scene">
+.hero.hero-cinematic{background:#030303!important;isolation:isolate}
+.hero-cinematic .lido-scene-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 48%;z-index:0;pointer-events:none;animation:lidoSceneReveal 1.5s ease both;filter:saturate(1.08) contrast(1.04)}
+.hero-cinematic .lido-constellation{display:none!important}
+.hero-cinematic:before{z-index:1!important;background:linear-gradient(90deg,#030303 0%,rgba(3,3,3,.92) 23%,rgba(3,3,3,.54) 45%,rgba(3,3,3,.08) 76%,rgba(3,3,3,.12) 100%)!important}
+.hero-cinematic .hero-copy,.hero-cinematic .scene-caption{z-index:2!important}
+@keyframes lidoSceneReveal{from{opacity:0;transform:scale(1.035)}to{opacity:1;transform:scale(1)}}
+@media(max-width:760px){.hero-cinematic .lido-scene-art{object-position:center 34%;height:100%;}.hero-cinematic:before{background:linear-gradient(180deg,rgba(3,3,3,.02) 0%,rgba(3,3,3,.12) 28%,rgba(3,3,3,.78) 62%,#030303 100%)!important}}
+@media(prefers-reduced-motion:reduce){.hero-cinematic .lido-scene-art{animation:none!important}}
 </style></head>
 <body>
 <header class="nav shell"><a class="brand" href="/"><span class="mark">N</span><span>NEXUS LIDO<br><small style="font-size:10px;letter-spacing:.16em">PROFESSOR</small></span></a><nav class="navlinks"><a href="#workspace">مساحة العمل</a><a href="#forge">صانع الأوامر</a><a href="#vault">خزنة المعرفة</a><a href="#focus">مركز التركيز</a><a class="linkbtn" href="/admin.html">الإدارة</a></nav></header>
 <main>
 <section class="hero shell hero-cinematic">
 <canvas class="lido-constellation" aria-hidden="true"></canvas>
+<img class="lido-scene-art" src="https://github.com/user-attachments/assets/7b0ef153-70ca-4dfb-b56c-e25927f07a7c" alt="LIDO — الشخصية المقنّعة فوق المنصة الحجرية وسط الحلقات الذهبية والدخان الأحمر" fetchpriority="high">
 <div class="hero-copy">
 <div class="eyebrow"><span class="live-dot"></span> NEXUS LIDO · BEYOND THE ORDINARY</div>
 <h1>ENTER THE<br><span>LIDO</span><strong>INTELLIGENCE UNIVERSE</strong></h1>
