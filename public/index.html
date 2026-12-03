@@ -85,17 +85,58 @@ body{background:#000!important;background-image:radial-gradient(ellipse at 50% 1
 @media(prefers-reduced-motion:reduce){.hero .lido-constellation{display:none!important}}
 
 /* lido-constellation-identity */
+</style><style id="lido-premium-redesign">
+/* LIDO premium visual system */
+:root{--gold:#ffbd4a;--red:#8052ff;--line:rgba(154,133,255,.22);--accent:#8052ff;--accent2:#20b99a}
+html{background:#030308}
+body{background:#030308!important;background-image:radial-gradient(ellipse at 50% 0%,rgba(93,64,180,.17),transparent 42%),linear-gradient(180deg,#05050b 0%,#030308 65%,#05060a 100%)!important;color:#f7f7fb!important}
+body:before{display:none!important}
+.nav{width:min(1240px,calc(100% - 44px));margin:18px auto 0;padding:11px 18px;border:1px solid rgba(170,155,255,.18)!important;border-radius:18px!important;background:rgba(10,10,18,.76)!important;box-shadow:0 12px 50px #0008;backdrop-filter:blur(24px)}
+.brand{gap:12px;font-size:14px;letter-spacing:.04em}.mark{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#9c7cff,#4b2cb3 58%,#168f7a)!important;box-shadow:0 0 32px #8052ff55!important;font-family:Montserrat,sans-serif}
+.navlinks{gap:4px}.navlinks a,.linkbtn{font-size:11px;color:#c9c6d7!important;padding:9px 13px;border-radius:10px!important}.navlinks a:hover,.linkbtn:hover{background:#ffffff0c!important;color:#fff!important;border-color:#ffffff14!important}
+.hero{width:min(1240px,calc(100% - 44px));min-height:min(790px,calc(100svh - 100px))!important;position:relative!important;isolation:isolate;overflow:hidden;display:grid;place-items:center;text-align:center;padding:90px 20px 80px!important;margin:0 auto 35px;background:transparent!important}
+.hero:before{content:"";position:absolute;inset:4% 10%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,rgba(100,70,205,.14),transparent 43%),radial-gradient(ellipse at 50% 52%,rgba(20,160,135,.07),transparent 65%);filter:blur(18px)}
+.hero .lido-constellation{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:1}
+.hero-copy{position:relative;z-index:2;width:min(900px,100%);padding:36px 0}
+.hero .eyebrow{display:inline-flex;align-items:center;gap:10px;color:#c5b5ff!important;font:800 10px Montserrat,Cairo,sans-serif!important;letter-spacing:.19em!important;margin-bottom:18px}
+.live-dot{width:7px;height:7px;border-radius:50%;background:#27d8ae;box-shadow:0 0 15px #27d8ae;display:inline-block}
+.hero h1{font-family:Montserrat,Cairo,sans-serif!important;font-size:clamp(48px,9.2vw,112px)!important;line-height:.98!important;letter-spacing:-.075em!important;font-weight:900!important;margin:10px 0 23px!important;text-shadow:0 10px 55px #000!important}
+.hero h1 span{display:inline!important;color:#b8a3ff!important;-webkit-text-fill-color:transparent!important;background:linear-gradient(100deg,#fff 0%,#b9a2ff 42%,#8052ff 68%,#35c4a4 100%)!important;background-clip:text!important;-webkit-background-clip:text!important}
+.hero h1 strong{display:block;font-size:.39em;letter-spacing:.34em;font-weight:700;color:#e4e1ef;margin-top:22px}
+.hero p{max-width:640px;margin:0 auto 30px!important;color:#b9b7c7!important;font-size:clamp(13px,1.5vw,16px)!important;line-height:2.15!important;text-shadow:none!important}
+.actions{gap:12px}.btn,.btn.primary{border-radius:12px!important;padding:14px 22px!important;font-size:12px!important;border:1px solid rgba(175,155,255,.25)!important;background:rgba(16,15,28,.82)!important;color:#f8f7ff!important;backdrop-filter:blur(16px);transition:transform .25s,border-color .25s,box-shadow .25s}
+.btn:hover{transform:translateY(-3px);border-color:#b7a1ff!important;box-shadow:0 12px 30px #8052ff20}
+.btn.primary{background:linear-gradient(110deg,#6946d6,#8052ff 58%,#168e7b)!important;border:0!important;box-shadow:0 8px 35px #8052ff42!important}
+.hero-meta{display:flex;justify-content:center;align-items:center;gap:15px;margin-top:54px;color:#777487;font:700 8px Montserrat,sans-serif;letter-spacing:.2em}
+.hero-meta i{width:4px;height:4px;border-radius:50%;background:#ffbd4a;box-shadow:0 0 10px #ffbd4a}
+.hero-orbit-label{position:absolute;z-index:1;color:#89839f;font:700 8px Montserrat,sans-serif;letter-spacing:.18em;opacity:.75}
+.hero-orbit-label b{color:#a88aff;margin-inline-start:7px}.orbit-one{top:20%;left:8%}.orbit-two{bottom:17%;right:8%}
+.section{padding:86px 0!important;border-color:#ffffff10!important;background:linear-gradient(180deg,transparent,rgba(12,10,22,.48),transparent)!important}
+.sectionhead{margin-bottom:34px}.sectionhead small,.ico{color:#b8a3ff!important}.sectionhead h2{font-size:clamp(26px,4vw,40px)!important;letter-spacing:-.04em}.sectionhead p{color:#9996aa!important}
+.grid{gap:15px}.card,.panel{border-radius:17px!important;border:1px solid rgba(170,150,255,.16)!important;background:linear-gradient(145deg,rgba(22,19,37,.86),rgba(8,10,17,.94))!important;box-shadow:0 18px 50px #0005!important;backdrop-filter:blur(16px);transition:transform .25s,border-color .25s,background .25s}
+.card{min-height:175px;padding:23px!important}.card:hover{transform:translateY(-5px);border-color:#9274f0aa!important;background:linear-gradient(145deg,rgba(35,27,60,.92),rgba(8,13,20,.96))!important}
+.ico{font-size:27px}.card h3{font-size:15px}.card p,.sectionhead p{color:#a7a3b5!important}
+.panel{padding:24px!important}.field{background:#080811!important;border:1px solid #ffffff19!important;color:#fff!important}.field:focus{border-color:#8d70ee!important;box-shadow:0 0 0 3px #8052ff16}
+.output,.noteitem{background:#080811!important;border-color:#ffffff15!important;color:#d8d4e5!important}.timer{color:#ffbd4a!important}
+.foot{padding:28px 0!important;border-color:#ffffff12!important;color:#777487!important}
+@media(max-width:760px){.nav{width:calc(100% - 22px);margin-top:10px;padding:9px 11px}.navlinks a:not(.linkbtn){display:none}.hero{width:calc(100% - 18px);min-height:690px!important;padding:55px 8px 50px!important}.hero h1{font-size:clamp(43px,13vw,70px)!important}.hero h1 strong{font-size:.32em;letter-spacing:.23em;margin-top:17px}.hero .eyebrow{font-size:8px!important;letter-spacing:.11em!important}.hero p{max-width:440px;font-size:13px!important}.hero-meta{font-size:7px;gap:9px;margin-top:38px}.hero-orbit-label{font-size:7px}.orbit-one{top:12%;left:4%}.orbit-two{bottom:10%;right:4%}.section{padding:58px 0!important}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:440px){.grid{grid-template-columns:1fr}.hero h1{font-size:42px!important}.hero-orbit-label{display:none}.actions .btn{padding:12px 14px!important}.hero-meta{letter-spacing:.12em}}
+@media(prefers-reduced-motion:reduce){.hero .lido-constellation{display:none!important}.card,.btn{transition:none!important}}
 </style></head>
 <body>
 <header class="nav shell"><a class="brand" href="/"><span class="mark">N</span><span>NEXUS LIDO<br><small style="font-size:10px;letter-spacing:.16em">PROFESSOR</small></span></a><nav class="navlinks"><a href="#workspace">مساحة العمل</a><a href="#forge">صانع الأوامر</a><a href="#vault">خزنة المعرفة</a><a href="#focus">مركز التركيز</a><a class="linkbtn" href="/admin.html">الإدارة</a></nav></header>
 <main>
-<section class="v3Coming shell" aria-labelledby="v3ComingTitle">
-<div class="v3ComingTop"><span class="v3ComingBadge">✦ COMING SOON</span><span class="v3ComingEdition">A NEW GENERATION · V3</span></div>
-<div class="v3ComingMain"><div><small>BEYOND AI · BEYOND LIMITS</small><h2 id="v3ComingTitle">جيل جديد من الذكاء الاصطناعي <em>يبدأ من هنا.</em></h2><p>منصة متكاملة تجمع المحادثة والإبداع والإنتاج وإدارة العمل في تجربة واحدة.</p></div><div class="v3ComingSymbol" aria-hidden="true">N<span>V3</span></div></div>
-<div class="v3ComingGrid"><span>واجهة رئيسية سينمائية وفاخرة</span><span>شات مستقل بواجهة احترافية</span><span>استوديو صور متقدم</span><span>مركز ملفات ومستندات</span><span>مختبر برمجة</span><span>وكلاء ذكاء اصطناعي متخصصون</span><span>مكتبة مشاريع وذاكرة ذكية</span><span>لوحة تحكم احترافية للمالك</span></div>
-<div class="v3ComingFoot"><strong>NEXUS LIDO PROFESSOR V3</strong><span>BEYOND AI. BEYOND LIMITS.</span><b>قريبًا... 🔥</b><a class="v3CrossLink" href="https://nexus-lido-professor-v3.waleedas044.workers.dev/" target="_blank" rel="noopener noreferrer">اكتشف V3 الجديدة ↗</a></div>
+<section class="hero shell">
+<canvas class="lido-constellation" aria-hidden="true"></canvas>
+<div class="hero-copy">
+<div class="eyebrow"><span class="live-dot"></span> INTELLIGENCE · CREATIVITY · NEXT GENERATION</div>
+<h1>NEXUS <span>LIDO</span><strong>PROFESSOR</strong></h1>
+<p>مساحة ذكية تجمع التفكير والإبداع وصناعة المستقبل — أدواتك، أفكارك، وعالمك في مكان واحد.</p>
+<div class="actions"><a class="btn primary" href="/chat.html">ابدأ مع LIDO AI <b>↗</b></a><a class="btn" href="#workspace">استكشف المنصة <b>↓</b></a></div>
+<div class="hero-meta"><span>BUILT TO THINK DIFFERENT</span><i></i><span>POWERED BY CURIOSITY</span></div>
+</div>
+<div class="hero-orbit-label orbit-one">LIDO INTELLIGENCE <b>●</b></div><div class="hero-orbit-label orbit-two">SYSTEM ONLINE <b>✦</b></div>
 </section>
-<section class="hero shell"><canvas class="lido-constellation" aria-hidden="true"></canvas><div><div class="eyebrow">BE SMART · BE PROFESSIONAL · WITH NEXUS LIDO</div><h1>NEXUS LIDO <span>PROFESSOR</span></h1><p>أكثر من مجرد مساعد… إنه شريكك في الإبداع والنجاح. أفكار تتحول إلى حقيقة، ومستقبلك يبدأ من هنا.</p><div class="actions"><a class="btn primary" href="/chat.html">ابدأ محادثة مع LIDO AI ↗</a><a class="btn" href="#workspace">اكتشف المنصة ↓</a></div></div></section>
 <section class="section" id="workspace"><div class="shell"><div class="sectionhead"><small>01 · WORKSPACE</small><h2>مساحة العمل الذكية</h2><p>افتح الأداة المناسبة مباشرة، وكل صفحة تحتفظ بوظيفتها الأساسية.</p></div><div class="grid">
 <a class="card" href="/chat.html"><div class="ico">✧</div><h3>المحادثة الذكية</h3><p>اسأل، اكتب، حلّل، وواصل سياق محادثتك.</p></a>
 <a class="card" href="/studio.html"><div class="ico">◈</div><h3>استوديو الصور</h3><p>ارفع صورة، عدّل الألوان والإضاءة، واحفظ النتيجة.</p></a>
@@ -123,52 +164,56 @@ $("resetTimer").addEventListener("click",()=>{clearInterval(interval);interval=n
 
 <script id="constellation-canvas-script">
 (()=> {
- const canvas=document.querySelector(".lido-constellation");
- if(!canvas) return;
- const ctx=canvas.getContext("2d");
- if(!ctx) return;
- const colors=["#8052ff","#ffb829","#15846e","#bda7ff","#47b8ff","#e58cff"];
- let points=[],w=0,h=0,frame=0,raf=0;
+ const canvas=document.querySelector(".lido-constellation"); if(!canvas)return;
+ const ctx=canvas.getContext("2d"); if(!ctx)return;
  const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const palette=["#a78bfa","#8052ff","#ffbd4a","#36c9a6","#d8ccff","#77b8ff"];
+ let w=1,h=1,dpr=1,points=[],edges=[],frame=0,raf=0,observer;
+ const count=680;
  function resize(){
-   const rect=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);
-   w=Math.max(1,rect.width);h=Math.max(1,rect.height);
-   canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
-   ctx.setTransform(dpr,0,0,dpr,0,0);
-   const count=Math.round(Math.min(850,Math.max(360,w*h/310)));
-   points=Array.from({length:count},()=>{
-     const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random());
-     const edge=1+.11*Math.sin(a*5)+.055*Math.sin(a*9);
-     return{x:.5+Math.cos(a)*r*edge*.43,y:.5+Math.sin(a)*r*edge*.31,
-       size:.7+Math.random()*1.3,phase:Math.random()*Math.PI*2,
-       speed:.35+Math.random()*.8,color:colors[Math.floor(Math.random()*colors.length)]};
-   });
+  const r=canvas.getBoundingClientRect();w=Math.max(1,r.width);h=Math.max(1,r.height);dpr=Math.min(devicePixelRatio||1,2);
+  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
+  points=Array.from({length:count},(_,i)=>{
+   const z=2*Math.random()-1,a=Math.random()*Math.PI*2,q=Math.sqrt(1-z*z);
+   return{x:q*Math.cos(a),y:q*Math.sin(a),z,phase:Math.random()*6.28,size:.45+Math.random()*1.25,color:palette[i%palette.length]};
+  });
+  edges=[];
+  for(let i=0;i<points.length;i++)for(let j=i+1;j<points.length;j++){
+   const a=points[i],b=points[j],d=(a.x-b.x)**2+(a.y-b.y)**2+(a.z-b.z)**2;
+   if(d<.105)edges.push([i,j]);
+  }
  }
  function draw(){
-   ctx.clearRect(0,0,w,h);
-   const drift=reduced?0:frame*.006;
-   const pts=points.map(p=>({x:p.x*w+Math.sin(drift*p.speed+p.phase)*3.2,
-     y:p.y*h+Math.cos(drift*p.speed+p.phase)*3.2,size:p.size,color:p.color,phase:p.phase}));
-   for(let i=0;i<pts.length;i++){
-     const p=pts[i];
-     if(i%5===0) for(let j=i+1;j<Math.min(i+8,pts.length);j++){
-       const q=pts[j],d=Math.hypot(p.x-q.x,p.y-q.y);
-       if(d<25){ctx.globalAlpha=(1-d/25)*.13;ctx.strokeStyle=p.color;ctx.lineWidth=.55;
-         ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();}
-     }
-     ctx.globalAlpha=.48+.38*(.5+.5*Math.sin(drift+p.phase));
-     ctx.fillStyle=p.color;ctx.beginPath();ctx.moveTo(p.x,p.y-p.size);
-     ctx.lineTo(p.x+p.size,p.y+p.size);ctx.lineTo(p.x-p.size,p.y+p.size);
-     ctx.closePath();ctx.fill();
-   }
-   ctx.globalAlpha=1;frame++;
-   if(!reduced) raf=requestAnimationFrame(draw);
+  ctx.clearRect(0,0,w,h);
+  const cx=w/2,cy=h*.49,scale=Math.min(w*.31,h*.43,285),t=frame*.003;
+  const glow=ctx.createRadialGradient(cx,cy,scale*.04,cx,cy,scale*1.25);
+  glow.addColorStop(0,"rgba(117,82,255,.12)");glow.addColorStop(.48,"rgba(64,48,130,.065)");glow.addColorStop(1,"rgba(0,0,0,0)");
+  ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);
+  const c=Math.cos(t),s=Math.sin(t),tilt=.35,ct=Math.cos(tilt),st=Math.sin(tilt);
+  const projected=points.map(p=>{
+   const x=p.x*c-p.z*s,z=p.x*s+p.z*c,y=p.y*ct-z*st,zz=p.y*st+z*ct;
+   const perspective=1/(1.8-zz*.48);
+   return{x:cx+x*scale*perspective,y:cy+y*scale*perspective,z:zz,alpha:.25+(.75*(zz+1)/2),size:p.size*perspective};
+  });
+  ctx.lineWidth=.55;
+  for(const [i,j] of edges){const a=projected[i],b=projected[j];if(a.z<-.45&&b.z<-.45)continue;
+   const dist=Math.hypot(a.x-b.x,a.y-b.y);if(dist>scale*.14)continue;
+   ctx.globalAlpha=Math.min(a.alpha,b.alpha)*.19*(1-dist/(scale*.14));
+   ctx.strokeStyle=palette[(i+j)%palette.length];ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+  }
+  for(let i=0;i<projected.length;i++){const p=projected[i];ctx.globalAlpha=p.alpha*.78;ctx.fillStyle=points[i].color;
+   ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill();
+  }
+  ctx.globalAlpha=1;
+  for(let k=0;k<3;k++){ctx.save();ctx.translate(cx,cy);ctx.rotate(t*(k%2?-.18:.13)+k*1.05);ctx.scale(1,k===1?.36:.2);
+   ctx.beginPath();ctx.ellipse(0,0,scale*(1.08+k*.12),scale*(1.08+k*.12),0,0,Math.PI*2);
+   ctx.strokeStyle=k===1?"rgba(255,189,74,.16)":"rgba(166,139,255,.18)";ctx.lineWidth=1;ctx.stroke();ctx.restore();}
+  frame++;if(!reduced)raf=requestAnimationFrame(draw);
  }
  resize();draw();
- let observer;
- if("ResizeObserver" in window){observer=new ResizeObserver(resize);observer.observe(canvas.parentElement);}
+ if("ResizeObserver"in window){observer=new ResizeObserver(()=>{resize();if(reduced)draw()});observer.observe(canvas.parentElement)}
  else window.addEventListener("resize",resize);
- window.addEventListener("pagehide",()=>{cancelAnimationFrame(raf);observer?.disconnect();},{once:true});
+ window.addEventListener("pagehide",()=>{cancelAnimationFrame(raf);observer?.disconnect()},{once:true});
 })();
 </script>
 
