@@ -1,254 +1,978 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#030303"><meta name="color-scheme" content="dark">
-<meta name="description" content="NEXUS LIDO PROFESSOR — مساحة ذكية تجمع المحادثة بالذكاء الاصطناعي، إنشاء الصور، فهم الملفات، تحرير الأكواد وأدوات التركيز. من تطوير وليد أشرف.">
-<meta name="keywords" content="ليدو, NEXUS LIDO PROFESSOR, Professor Lido, ذكاء اصطناعي, إنشاء الصور, محرر الأكواد">
-<meta name="robots" content="index,follow"><link rel="canonical" href="https://nexus-lido-professor.waleedas044.workers.dev/">
-<meta property="og:type" content="website"><meta property="og:site_name" content="NEXUS LIDO PROFESSOR"><meta property="og:title" content="NEXUS LIDO PROFESSOR | مساحة الذكاء والإبداع — وليد أشرف"><meta property="og:description" content="NEXUS LIDO PROFESSOR — مساحة ذكية تجمع المحادثة بالذكاء الاصطناعي، إنشاء الصور، فهم الملفات، تحرير الأكواد وأدوات التركيز. من تطوير وليد أشرف."><meta property="og:url" content="https://nexus-lido-professor.waleedas044.workers.dev/"><meta property="og:image" content="https://nexus-lido-professor.waleedas044.workers.dev/professor-lido-mark.webp"><meta property="og:image:alt" content="شعار NEXUS LIDO PROFESSOR">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet"><title>NEXUS LIDO PROFESSOR | مساحة الذكاء والإبداع — وليد أشرف</title><link rel="stylesheet" href="/viking.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#11111a">
+<title>المحادثة الذكية | NEXUS LIDO PROFESSOR — وليد أشرف</title>
+<meta name="description" content="تحدث مع Professor Lido، مساعد ذكي باللغة العربية للمذاكرة والشرح والكتابة والبرمجة وتنظيم الأفكار.">
+<meta name="keywords" content="ليدو, وليد أشرف, البرفسور ليدو, Professor Lido">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://nexus-lido-professor.waleedas044.workers.dev/chat.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NEXUS LIDO PROFESSOR">
+<meta property="og:title" content="المحادثة الذكية | NEXUS LIDO PROFESSOR — وليد أشرف">
+<meta property="og:description" content="تحدث مع Professor Lido، مساعد ذكي باللغة العربية للمذاكرة والشرح والكتابة والبرمجة وتنظيم الأفكار.">
+<meta property="og:url" content="https://nexus-lido-professor.waleedas044.workers.dev/chat.html">
+<meta property="og:image" content="https://nexus-lido-professor.waleedas044.workers.dev/professor-lido-mark.webp">
+<meta property="og:image:alt" content="شعار NEXUS LIDO PROFESSOR">
+<link rel="stylesheet" href="/viking.css">
 <style>
-:root{--gold:#d6ad67;--red:#a51b24;--line:#d6ad6733}*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:24px}body{margin:0;background:#09090b;color:#f6f0e5;font-family:Cairo,system-ui,Arial,sans-serif}.shell{width:min(1160px,calc(100% - 30px));margin:auto}.nav{position:sticky;top:10px;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;margin:10px auto;border:1px solid var(--line);border-radius:18px;background:#100e0eeb;backdrop-filter:blur(16px)}.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#f6e6c7;font-weight:900}.mark{display:grid;place-items:center;width:40px;height:40px;border-radius:13px;background:linear-gradient(145deg,#4a161b,#c18d42);color:white;font-size:21px}.navlinks{display:flex;gap:6px;flex-wrap:wrap}.navlinks a,.linkbtn{color:#ead9b8;text-decoration:none;font-size:12px;padding:9px 12px;border-radius:10px;border:1px solid transparent}.navlinks a:hover,.linkbtn:hover{border-color:var(--line);background:#ffffff09}.hero{min-height:75vh;display:grid;place-items:center;text-align:center;padding:70px 0 80px}.eyebrow{color:var(--gold);letter-spacing:.16em;font-size:11px}.hero h1{font-size:clamp(42px,8vw,88px);line-height:1.15;margin:16px 0;font-weight:950}.hero h1 span{display:block;color:var(--gold)}.hero p{max-width:700px;margin:0 auto 25px;color:#c3b7a5;line-height:2;font-size:15px}.actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;padding:13px 19px;text-decoration:none;font-weight:800;font-size:13px;border:1px solid var(--line);color:#f8e8c9;background:#211716;cursor:pointer}.btn.primary{background:linear-gradient(130deg,#8e151e,#c12b2e 58%,#7e1119);color:white}.section{padding:64px 0;border-top:1px solid #ffffff0d}.sectionhead{text-align:center;margin-bottom:25px}.sectionhead small{color:var(--gold);letter-spacing:.14em;font-size:10px}.sectionhead h2{font-size:clamp(25px,4vw,39px);margin:8px 0}.sectionhead p{color:#b7aa98;line-height:1.9;font-size:13px;margin:0}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}.card{padding:20px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#211a16dd,#100e0eeb);color:#f6f0e5;text-decoration:none;min-height:165px;transition:transform .2s,border-color .2s}.card:hover{transform:translateY(-3px);border-color:#d6ad6788}.ico{font-size:25px;color:var(--gold)}.card h3{margin:12px 0 7px;font-size:15px}.card p{margin:0;color:#b7aa98;font-size:12px;line-height:1.9}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.panel{border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#211a16dd,#100e0eeb);padding:20px}.panel h3{margin:0 0 10px;font-size:17px}.field{width:100%;background:#09090b;border:1px solid #c79b5540;border-radius:11px;padding:12px;color:#f6f0e5;font:inherit;font-size:13px;outline:none;margin:6px 0}.field:focus{border-color:#d6ad6788}.panel textarea{min-height:105px;resize:vertical}.output{padding:12px;border:1px solid #ffffff15;border-radius:11px;color:#d8cbb5;white-space:pre-wrap;line-height:1.8;font-size:12px;min-height:50px;margin:8px 0}.note-list{display:grid;gap:8px;margin-top:12px}.noteitem{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border:1px solid #ffffff15;border-radius:10px;color:#d8cbb5;font-size:12px}.noteitem button{background:#35151a;border:1px solid #ffffff20;color:#f4d9bd;border-radius:8px;padding:6px 9px;cursor:pointer}.timer{text-align:center;font-size:clamp(40px,8vw,65px);font-variant-numeric:tabular-nums;color:var(--gold);font-weight:900;padding:10px}.status{color:#c6b59b;font-size:12px;min-height:22px;margin:8px 0}.foot{padding:25px 0;border-top:1px solid #ffffff12;color:#a99c89;font-size:11px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-@media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}.navlinks a:not(.linkbtn){display:none}.hero{min-height:65vh;padding:45px 0}.section{padding:48px 0}}
-@media(max-width:480px){.grid{grid-template-columns:1fr}.card{min-height:0}.hero h1{font-size:44px}.hero p{font-size:13px}.shell{width:calc(100% - 22px)}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
-
-/* NEXUS LIDO PROFESSOR red/black home redesign */
-:root{--gold:#ff2525;--red:#cc0000;--line:rgba(255,0,0,.22);--bg:#030000;--text:#fff;--muted:#aaa;--accent:#cc0000;--accent2:#ff3030}
-body{background-color:#030000!important;background-image:linear-gradient(180deg,rgba(0,0,0,.62),rgba(3,0,0,.72) 52%,#030000),url('https://images.unsplash.com/photo-1550751827-4bd374c3f58b?q=80&w=2070&auto=format&fit=crop')!important;background-position:center 20%!important;background-size:cover!important;background-attachment:fixed!important;color:#fff!important;font-family:'Cairo',system-ui,Arial,sans-serif!important}
-body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle at 50% 30%,rgba(255,0,0,.18),transparent 60%),radial-gradient(circle at 10% 80%,rgba(255,0,0,.1),transparent 50%),linear-gradient(to bottom,transparent,#030000);}
-.nav{background:rgba(8,0,0,.82)!important;border-color:rgba(255,0,0,.25)!important;border-radius:50px!important}
-.brand{color:#fff!important;font-family:Montserrat,'Cairo',sans-serif!important;letter-spacing:.04em}
-.mark{background:linear-gradient(145deg,#260000,#cc0000)!important;border-color:#ff2525!important;box-shadow:0 0 22px #f0000033!important}
-.navlinks a,.linkbtn{color:#fff!important;border-radius:30px!important}.navlinks a:hover,.linkbtn:hover{background:#cc0000!important;color:#fff!important}
-.hero{min-height:75vh!important;background:transparent!important;position:relative!important}
-.hero h1{font-family:Montserrat,'Cairo',sans-serif!important;font-weight:900!important;letter-spacing:-.035em!important;text-shadow:0 5px 24px #000!important;text-transform:uppercase!important}
-.hero h1 span{background:none!important;color:#cc0000!important;-webkit-text-fill-color:#cc0000!important;font-style:italic!important}
-.hero .eyebrow{color:#ff2525!important;letter-spacing:.13em!important;font-family:Montserrat,'Cairo',sans-serif!important;font-weight:800!important}
-.hero p{color:#eee!important;text-shadow:0 2px 10px #000!important}
-.btn,.btn.primary{border-radius:14px!important;border-color:#ff252555!important;background:rgba(18,0,0,.8)!important;color:#fff!important;backdrop-filter:blur(12px)!important}
-.btn.primary{background:linear-gradient(135deg,#8e0000,#cc0000 58%,#660000)!important;box-shadow:0 0 24px #f0000033!important}
-.section{background:linear-gradient(180deg,rgba(3,0,0,.4),rgba(3,0,0,.78))!important;border-color:#ff00001c!important}
-.sectionhead small,.ico{color:#ff2525!important}.sectionhead h2{color:#fff!important}
-.card,.panel{background:rgba(10,0,0,.76)!important;border-color:rgba(255,0,0,.22)!important;backdrop-filter:blur(14px)!important;box-shadow:0 12px 35px #0008!important;color:#fff!important}
-.card:hover{border-color:#cc0000!important;background:rgba(30,0,0,.86)!important;box-shadow:0 10px 24px #f000001b!important}
-.field{background:#080000!important;border-color:#ff000033!important;color:#fff!important}.field:focus{border-color:#cc0000!important}
-.output,.noteitem{background:rgba(0,0,0,.65)!important;border-color:#ff000022!important;color:#eee!important}
-.timer{color:#ff2525!important}.foot{background:rgba(0,0,0,.8)!important;border-color:#ff000022!important;color:#aaa!important}
-@media(max-width:760px){body{background-attachment:scroll!important;background-position:center top!important}.hero{min-height:65vh!important}}
-</style>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://nexus-lido-professor.waleedas044.workers.dev/#website","url":"https://nexus-lido-professor.waleedas044.workers.dev/","name":"NEXUS LIDO PROFESSOR","alternateName":["ليدو","Professor Lido"],"inLanguage":"ar","publisher":{"@id":"https://nexus-lido-professor.waleedas044.workers.dev/#organization"}},{"@type":"Organization","@id":"https://nexus-lido-professor.waleedas044.workers.dev/#organization","name":"NEXUS LIDO PROFESSOR","url":"https://nexus-lido-professor.waleedas044.workers.dev/","logo":{"@type":"ImageObject","url":"https://nexus-lido-professor.waleedas044.workers.dev/professor-lido-mark.webp"},"founder":{"@type":"Person","name":"وليد أشرف"}}]}</script><style>
-.v3Coming{position:relative;overflow:hidden;margin:25px auto 12px;padding:24px 27px 18px;border:1px solid #ff30305c;border-radius:22px;background:radial-gradient(ellipse at 85% 20%,#a9000033,transparent 38%),linear-gradient(120deg,#180606f5,#080505f5);box-shadow:0 20px 65px #0009,inset 0 1px #ffffff12}
-.v3ComingTop,.v3ComingFoot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.v3ComingBadge{padding:7px 12px;border:1px solid #ff383866;border-radius:30px;color:#ff9a9a;background:#b000001c;font:800 9px Montserrat,Cairo,sans-serif;letter-spacing:.13em}
-.v3ComingEdition{color:#d8ad70;font:700 9px Montserrat,Cairo,sans-serif;letter-spacing:.12em}
-.v3ComingMain{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:18px 0}
-.v3ComingMain small{color:#ff6969;font:800 9px Montserrat,Cairo,sans-serif;letter-spacing:.15em}
-.v3ComingMain h2{font-size:clamp(21px,3vw,31px);line-height:1.5;margin:7px 0;color:#fff}
-.v3ComingMain h2 em{font-style:normal;color:#ff4141}
-.v3ComingMain p{margin:0;color:#c6baba;font-size:12px;line-height:1.9}
-.v3ComingSymbol{width:75px;height:75px;flex:0 0 75px;display:grid;place-content:center;text-align:center;border:1px solid #ff444477;border-radius:21px;transform:rotate(45deg);color:#ff6969;font:900 29px Montserrat,sans-serif;background:#5c000022;box-shadow:0 0 34px #ed000022}
-.v3ComingSymbol span{font-size:9px;letter-spacing:.15em}
-.v3ComingGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;padding:2px 0 16px}
-.v3ComingGrid span{padding:8px 9px;border:1px solid #ffffff17;border-radius:9px;background:#ffffff08;color:#e8dddd;font-size:10px;text-align:center}
-.v3ComingFoot{padding-top:13px;border-top:1px solid #ffffff19}
-.v3ComingFoot strong{color:#f2d2a4;font:800 9px Montserrat,Cairo,sans-serif;letter-spacing:.08em}
-.v3ComingFoot>span{color:#a99b9b;font:700 8px Montserrat,sans-serif;letter-spacing:.12em}
-.v3ComingFoot b{color:#ff7777;font-size:11px}.v3CrossLink{color:#fff;text-decoration:none;border:1px solid #ff444466;border-radius:9px;padding:7px 11px;font-size:10px;background:#a0000022}.v3CrossLink:hover{background:#b00000}
-@media(max-width:760px){.v3Coming{padding:17px 14px}.v3ComingGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.v3ComingSymbol{width:53px;height:53px;flex-basis:53px;border-radius:15px;font-size:21px}.v3ComingMain h2{font-size:20px}.v3ComingMain p{font-size:10px}.v3ComingFoot>span{display:none}}
-
-/* LIDO constellation identity — original public homepage */
-:root{--gold:#ffb829;--red:#8052ff;--line:rgba(128,82,255,.28);--accent:#8052ff;--accent2:#15846e}
-body{background:#000!important;background-image:radial-gradient(ellipse at 50% 12%,rgba(128,82,255,.13),transparent 42%),radial-gradient(ellipse at 12% 85%,rgba(21,132,110,.10),transparent 42%),#000!important;background-attachment:scroll!important}
-.nav{background:rgba(5,5,8,.84)!important;border-color:rgba(128,82,255,.25)!important}
-.mark{background:linear-gradient(145deg,#8052ff,#15846e)!important;box-shadow:0 0 24px #8052ff45!important}
-.brand{color:#fff!important}
-.hero{position:relative!important;isolation:isolate;overflow:hidden;background:#000!important;min-height:78vh!important}
-.hero:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,rgba(128,82,255,.10),transparent 56%),linear-gradient(180deg,transparent 65%,#000 100%)}
-.hero .lido-constellation{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.96}
-.hero>div{position:relative;z-index:1}
-.hero h1{letter-spacing:-.045em!important;text-shadow:0 4px 30px #000!important}
-.hero h1 span{color:#fff!important;-webkit-text-fill-color:#fff!important;background:linear-gradient(90deg,#fff,#bda7ff 48%,#ffb829 78%,#15846e)!important;background-clip:text!important;-webkit-background-clip:text!important}
-.hero .eyebrow,.sectionhead small,.ico{color:#bda7ff!important}
-.hero p{color:#d2d0dc!important}
-.btn,.btn.primary{border-color:#8052ff66!important;background:rgba(18,14,31,.86)!important;color:#fff!important}
-.btn.primary{background:linear-gradient(120deg,#6840db,#8052ff 55%,#15846e)!important;box-shadow:0 0 28px #8052ff35!important}
-.section{border-color:#ffffff12!important}
-.card,.panel{background:linear-gradient(145deg,rgba(20,17,31,.92),rgba(5,8,12,.94))!important;border-color:rgba(128,82,255,.24)!important}
-.card:hover{border-color:#8052ff99!important;box-shadow:0 12px 35px #8052ff18!important}
-.field{border-color:#8052ff44!important}
-.field:focus{border-color:#8052ff!important}
-.timer{color:#ffb829!important}
-.foot{border-color:#ffffff18!important}
-@media(max-width:760px){.hero{min-height:68vh!important}.hero .lido-constellation{opacity:.78}}
-@media(prefers-reduced-motion:reduce){.hero .lido-constellation{display:none!important}}
-
-/* lido-constellation-identity */
-</style><style id="lido-premium-redesign">
-:root{--gold:#d9ad62;--red:#8052ff;--line:rgba(205,170,110,.2);--accent:#c59a58;--accent2:#7b6b9d}
-html,body{background:#030303!important;color:#f2eee7!important}
-body:before{display:none!important}
-.nav{position:relative;z-index:20;width:min(1280px,calc(100% - 48px));margin:17px auto 0;padding:10px 18px;border:1px solid rgba(213,177,116,.17)!important;border-radius:16px!important;background:rgba(8,8,9,.65)!important;backdrop-filter:blur(18px);box-shadow:none}
-.brand{gap:12px}.mark{background:linear-gradient(145deg,#e4c58d,#85633a 58%,#24201b)!important;box-shadow:0 0 25px #d0a65b38!important}
-.navlinks a,.linkbtn{color:#c7c0b4!important}.navlinks a:hover,.linkbtn:hover{color:#fff!important;background:#ffffff0a!important}
-.hero.hero-cinematic{width:min(1400px,100%);min-height:min(850px,calc(100svh - 76px))!important;height:min(850px,calc(100svh - 76px));position:relative!important;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:flex-start;text-align:left;padding:70px clamp(26px,7vw,110px)!important;margin:0 auto 38px;background:radial-gradient(ellipse at 70% 55%,#18130d 0%,#080706 38%,#030303 78%)!important}
-.hero-cinematic:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,#030303 0%,rgba(3,3,3,.94) 27%,rgba(3,3,3,.48) 53%,rgba(3,3,3,.08) 100%);pointer-events:none}
-.hero-cinematic .lido-constellation{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
-.hero-cinematic .hero-copy{position:relative;z-index:3;width:min(540px,48%);padding:28px 0;margin:0}
-.hero-cinematic .eyebrow{display:inline-flex;align-items:center;gap:10px;color:#d5b67e!important;font:700 9px Montserrat,Cairo,sans-serif!important;letter-spacing:.18em!important;margin-bottom:20px}
-.live-dot{width:6px;height:6px;border-radius:50%;background:#dcb66e;box-shadow:0 0 13px #dcb66e;display:inline-block}
-.hero-cinematic h1{font-family:Montserrat,Cairo,sans-serif!important;font-size:clamp(44px,6.4vw,84px)!important;line-height:.98!important;letter-spacing:-.065em!important;font-weight:800!important;margin:8px 0 24px!important;color:#f7f2e9!important;text-shadow:0 8px 45px #000!important}
-.hero-cinematic h1 span{color:#d8b77c!important;background:none!important;-webkit-text-fill-color:initial!important}
-.hero-cinematic h1 strong{display:block;font-size:10px;letter-spacing:.28em;font-weight:600;color:#b4a58e;margin-top:22px}
-.hero-cinematic p{max-width:450px;margin:0 0 28px!important;color:#c3bcb0!important;font-size:14px!important;line-height:2.1!important;text-shadow:none!important}
-.hero-cinematic .actions{justify-content:flex-start;gap:10px}
-.hero-cinematic .btn,.hero-cinematic .btn.primary{border-radius:8px!important;padding:13px 19px!important;font-size:11px!important;border:1px solid rgba(214,181,124,.28)!important;background:rgba(12,11,9,.72)!important;color:#f5efe4!important;backdrop-filter:blur(14px);transition:transform .3s,border-color .3s,background .3s}
-.hero-cinematic .btn:hover{transform:translateY(-3px);border-color:#d7b778!important}
-.hero-cinematic .btn.primary{background:linear-gradient(110deg,#b18a4c,#e0c18a)!important;border:0!important;color:#17120b!important;box-shadow:0 8px 30px #c69d5a30!important}
-.hero-cinematic .hero-meta{display:flex;justify-content:flex-start;align-items:center;gap:13px;margin-top:42px;color:#847b6c;font:600 7px Montserrat,sans-serif;letter-spacing:.18em}
-.hero-cinematic .hero-meta i{width:3px;height:3px;border-radius:50%;background:#d8b77c}
-.scene-caption{position:absolute;z-index:3;left:clamp(26px,7vw,110px);right:clamp(26px,7vw,110px);bottom:24px;display:flex;justify-content:space-between;color:#8b806e;font:600 7px Montserrat,sans-serif;letter-spacing:.2em;pointer-events:none}
-.hero-orbit-label{display:none}
-.section{padding:80px 0!important;border-color:#ffffff0d!important;background:#050505!important}
-.sectionhead small,.ico{color:#d0ad72!important}.sectionhead h2{color:#f3eee5!important}.sectionhead p,.card p{color:#aaa398!important}
-.card,.panel{border-radius:12px!important;border:1px solid rgba(202,171,119,.15)!important;background:linear-gradient(145deg,#11100e,#090909)!important;box-shadow:none!important}
-.card:hover{border-color:#b89965aa!important;transform:translateY(-4px)}
-.field{background:#080807!important;border:1px solid #ffffff1b!important;color:#fff!important}
-.output,.noteitem{background:#080807!important;border-color:#ffffff14!important;color:#ddd5c8!important}
-.btn.primary{background:linear-gradient(110deg,#b18a4c,#e0c18a)!important;color:#17120b!important}
-.timer{color:#d7b477!important}.foot{border-color:#ffffff12!important;color:#777064!important}
-@media(max-width:760px){
- .nav{width:calc(100% - 20px);margin-top:10px;padding:9px 11px}
- .hero.hero-cinematic{width:100%;min-height:760px!important;height:calc(100svh - 65px);max-height:900px;padding:38px 22px 60px!important;align-items:flex-end;text-align:center}
- .hero-cinematic:before{background:linear-gradient(180deg,rgba(3,3,3,.05) 0%,rgba(3,3,3,.14) 28%,rgba(3,3,3,.82) 60%,#030303 100%)}
- .hero-cinematic .hero-copy{width:100%;padding:0 0 25px}
- .hero-cinematic .eyebrow{font-size:8px!important;letter-spacing:.12em!important}
- .hero-cinematic h1{font-size:clamp(40px,12vw,65px)!important}
- .hero-cinematic h1 strong{font-size:8px;letter-spacing:.19em}
- .hero-cinematic p{margin:0 auto 20px!important;max-width:440px;font-size:13px!important}
- .hero-cinematic .actions{justify-content:center}
- .hero-cinematic .hero-meta{justify-content:center;margin-top:25px;font-size:6px}
- .scene-caption{left:20px;right:20px;bottom:14px;font-size:6px;letter-spacing:.12em}
+/* =====================================================
+   Professor Lido — Chat
+   ===================================================== */
+:root{
+  color-scheme:dark;
+  --bg:#0f0f17; --side:#14141e; --panel:#1b1b28; --panel2:#222233;
+  --line:#ffffff17; --line2:#ffffff2b;
+  --text:#f5f2ff; --muted:#a9a4b8; --faint:#777286;
+  --accent:#ff2638; --accent2:#a00018; --gold:#d6ad67;
+  --user:#272238; --code:#0b0b12; --ok:#4cc38a; --err:#ff6b6b;
+  --fs:14px; --shadow:0 14px 45px #0005;
 }
-@media(prefers-reduced-motion:reduce){.hero-cinematic .lido-constellation{display:none!important}.card,.btn{transition:none!important}}
-</style><style id="lido-user-scene">
-.hero.hero-cinematic{background:#030303!important;isolation:isolate}
-.hero-cinematic .lido-scene-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 48%;z-index:0;pointer-events:none;animation:lidoSceneReveal 1.5s ease both;filter:saturate(1.08) contrast(1.04)}
-.hero-cinematic .lido-constellation{display:none!important}
-.hero-cinematic:before{z-index:1!important;background:linear-gradient(90deg,#030303 0%,rgba(3,3,3,.92) 23%,rgba(3,3,3,.54) 45%,rgba(3,3,3,.08) 76%,rgba(3,3,3,.12) 100%)!important}
-.hero-cinematic .hero-copy,.hero-cinematic .scene-caption{z-index:2!important}
-@keyframes lidoSceneReveal{from{opacity:0;transform:scale(1.035)}to{opacity:1;transform:scale(1)}}
-@media(max-width:760px){.hero-cinematic .lido-scene-art{object-position:center 34%;height:100%;}.hero-cinematic:before{background:linear-gradient(180deg,rgba(3,3,3,.02) 0%,rgba(3,3,3,.12) 28%,rgba(3,3,3,.78) 62%,#030303 100%)!important}}
-@media(prefers-reduced-motion:reduce){.hero-cinematic .lido-scene-art{animation:none!important}}
-</style></head>
+:root[data-theme="light"]{
+  color-scheme:light;
+  --bg:#f7f5fb; --side:#efecf6; --panel:#ffffff; --panel2:#f1eef8;
+  --line:#00000014; --line2:#00000026;
+  --text:#1c1830; --muted:#6a6479; --faint:#8d879c;
+  --user:#ece6fa; --code:#1e1b2e; --shadow:0 12px 36px #3a2a6a1f;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Cairo,system-ui,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:#ff8790}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.hidden{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+.app{height:100vh;height:100dvh;display:grid;grid-template-columns:300px 1fr;overflow:hidden}
+
+/* ---------- Sidebar ---------- */
+.sidebar{background:var(--side);border-inline-end:1px solid var(--line);padding:16px 14px;display:flex;flex-direction:column;min-height:0}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font-weight:850;letter-spacing:.05em;margin:2px 4px 18px}
+.logo{width:38px;height:38px;border:1px solid #ff263877;border-radius:13px;display:grid;place-items:center;color:#ff8790;font-size:20px;background:#ff263818}
+.new{width:100%;border:1px solid #ff263877;background:linear-gradient(135deg,#ff263826,#a0001833);padding:12px 14px;border-radius:13px;text-align:start;font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px;transition:.15s}
+.new:hover{background:linear-gradient(135deg,#ff263840,#a0001844)}
+.new kbd{margin-inline-start:auto}
+kbd{font-family:ui-monospace,monospace;font-size:9px;border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:1px 5px;color:var(--muted);direction:ltr;display:inline-block}
+.search{width:100%;margin:12px 0 6px;background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:10px 12px;color:var(--text);outline:0;font-size:12px}
+.search:focus{border-color:var(--line2)}
+.history{flex:1;overflow:auto;min-height:0;padding-bottom:8px}
+.group-label{font-size:10px;color:var(--faint);padding:14px 6px 5px;letter-spacing:.05em}
+.hitem{display:flex;align-items:center;gap:4px;border-radius:10px;padding:0 4px 0 0;position:relative}
+[dir=rtl] .hitem{padding:0 0 0 4px}
+.hitem:hover,.hitem.active{background:var(--panel2)}
+.hitem .t{flex:1;min-width:0;border:0;background:transparent;text-align:start;padding:10px;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hitem.active .t,.hitem:hover .t{color:var(--text)}
+.hitem .pin{font-size:10px;color:var(--gold)}
+.hitem .acts{display:none;gap:2px}
+.hitem:hover .acts,.hitem:focus-within .acts{display:flex}
+.hitem .acts button{border:0;background:transparent;border-radius:7px;padding:4px 6px;font-size:12px;color:var(--muted)}
+.hitem .acts button:hover{background:var(--line);color:var(--text)}
+.empty-h{font-size:11px;color:var(--faint);padding:12px 8px}
+.sidefoot{border-top:1px solid var(--line);padding-top:10px;display:grid;gap:2px}
+.sidefoot a,.sidefoot button{color:var(--muted);text-decoration:none;font-size:12px;padding:9px 10px;border-radius:9px;border:0;background:transparent;text-align:start;display:block;width:100%}
+.sidefoot a:hover,.sidefoot button:hover{background:var(--panel2);color:var(--text)}
+
+/* ---------- Main ---------- */
+.main{display:flex;flex-direction:column;min-width:0;min-height:0;position:relative}
+.top{min-height:60px;display:flex;align-items:center;gap:10px;padding:0 20px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px)}
+.top .ttl{flex:1;min-width:0}
+.top strong{font-size:13px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top small{font-size:10px;color:var(--muted)}
+.ibtn{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:7px 10px;font-size:12px;color:var(--muted);transition:.15s}
+.ibtn:hover{color:var(--text);border-color:var(--line2)}
+.menu-btn{display:none}
+.status-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok);margin-inline-end:5px}
+.status-dot.busy{background:var(--gold);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.35}}
+
+.thread-wrap{flex:1;min-height:0;position:relative}
+.thread{height:100%;overflow:auto;scroll-behavior:smooth}
+.thread-in{width:min(860px,100%);margin:0 auto;padding:28px 22px 24px;display:flex;flex-direction:column;gap:22px;min-height:100%}
+.welcome{text-align:center;margin:auto 0;padding:20px 0}
+.welcome .mark{width:60px;height:60px;border-radius:20px;border:1px solid #ff263855;background:linear-gradient(135deg,#ff263826,#5432a533);color:#ffc0c5;display:grid;place-items:center;font-size:28px;margin:0 auto 18px;box-shadow:0 10px 40px #ff263830}
+.welcome h1{font-size:clamp(25px,4vw,36px);margin:0 0 10px}
+.welcome p{font-size:13px;line-height:1.9;color:var(--muted);margin:0 auto;max-width:540px}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:26px auto 0;max-width:640px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:start;transition:.15s}
+.card:hover{border-color:#ff263866;transform:translateY(-2px)}
+.card b{display:block;font-size:13px;margin-bottom:3px}
+.card span{font-size:11px;color:var(--muted);line-height:1.6}
+
+.message{display:flex;gap:12px;align-items:flex-start;max-width:100%;font-size:var(--fs);line-height:1.95}
+.message.user{align-self:flex-start;max-width:86%}
+.message.user .bubble{background:var(--user);border:1px solid #ff26382b;padding:12px 16px;border-radius:17px 17px 5px 17px;white-space:pre-wrap;word-break:break-word}
+.message.assistant{align-self:stretch}
+.avatar{width:32px;height:32px;flex:none;border-radius:11px;background:linear-gradient(135deg,#ff2638,#5432a5);display:grid;place-items:center;color:#fff;font-size:14px;font-weight:800}
+.mbody{min-width:0;flex:1}
+.md > :first-child{margin-top:0}
+.md > :last-child{margin-bottom:0}
+.md p{margin:.6em 0}
+.md h1,.md h2,.md h3,.md h4{margin:1.1em 0 .4em;line-height:1.5}
+.md h1{font-size:1.35em}.md h2{font-size:1.2em}.md h3{font-size:1.08em}.md h4{font-size:1em}
+.md ul,.md ol{margin:.5em 0;padding-inline-start:1.5em}
+.md li{margin:.2em 0}
+.md blockquote{margin:.8em 0;padding:.3em 1em;border-inline-start:3px solid var(--accent);background:var(--panel);border-radius:8px;color:var(--muted)}
+.md hr{border:0;border-top:1px solid var(--line2);margin:1.2em 0}
+.md code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88em;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;direction:ltr;unicode-bidi:isolate}
+.md pre{margin:.9em 0;background:var(--code);border:1px solid var(--line);border-radius:12px;overflow:hidden;direction:ltr;text-align:left}
+.md pre .ph{display:flex;align-items:center;justify-content:space-between;padding:6px 12px;background:#ffffff0d;font-size:11px;color:#b9b3c9}
+.md pre .ph button{border:0;background:transparent;color:#d9d3ea;font-size:11px;padding:3px 8px;border-radius:6px}
+.md pre .ph button:hover{background:#ffffff1a}
+.md pre code{display:block;background:transparent;border:0;padding:12px 14px;overflow:auto;color:#eae6f7;line-height:1.7;font-size:12.5px;white-space:pre}
+.md table{border-collapse:collapse;margin:.9em 0;display:block;overflow:auto;max-width:100%}
+.md th,.md td{border:1px solid var(--line2);padding:7px 12px;font-size:.92em}
+.md th{background:var(--panel2)}
+.md img{max-width:100%;border-radius:12px}
+.md .tk-k{color:#ff8fa0}.md .tk-s{color:#9ee6b0}.md .tk-c{color:#7c7791}.md .tk-n{color:#f3c97a}
+.streaming .md::after{content:"";display:inline-block;width:7px;height:1em;background:var(--gold);margin-inline-start:4px;vertical-align:text-bottom;animation:blink .8s steps(2,end) infinite}
+@keyframes blink{50%{opacity:0}}
+.typing{display:inline-flex;gap:4px;padding:6px 0}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:bounce 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes bounce{0%,60%,100%{transform:none;opacity:.5}30%{transform:translateY(-5px);opacity:1}}
+.mtools{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;opacity:.0;transition:.15s}
+.message:hover .mtools,.message:focus-within .mtools,.message.last .mtools{opacity:1}
+.mtools button{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:8px;padding:4px 10px;font-size:11px}
+.mtools button:hover{color:var(--text);border-color:var(--line2)}
+.mmeta{font-size:10px;color:var(--faint);margin-top:4px}
+.message.err .md{color:var(--err)}
+.gen-img{display:block;max-width:100%;max-height:650px;border-radius:14px;margin-top:12px;border:1px solid var(--line2)}
+.dl{display:inline-block;margin-top:8px;font-size:12px}
+.att-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.att-chip{font-size:10px;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:3px 8px;color:var(--muted)}
+
+.to-bottom{position:absolute;inset-inline-end:20px;bottom:14px;width:38px;height:38px;border-radius:50%;border:1px solid var(--line2);background:var(--panel);color:var(--text);box-shadow:var(--shadow);display:grid;place-items:center;opacity:0;pointer-events:none;transition:.2s}
+.to-bottom.show{opacity:1;pointer-events:auto}
+
+/* ---------- Composer ---------- */
+.composer-wrap{width:min(860px,100%);margin:0 auto;padding:8px 22px calc(14px + env(safe-area-inset-bottom))}
+.attachments{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.attachments:empty{display:none}
+.att{position:relative;display:flex;align-items:center;gap:8px;border:1px solid var(--line2);background:var(--panel);border-radius:11px;padding:6px 10px 6px 8px;font-size:11px;max-width:220px}
+.att img{width:32px;height:32px;object-fit:cover;border-radius:7px}
+.att .ic{width:32px;height:32px;border-radius:7px;background:var(--panel2);display:grid;place-items:center;font-size:15px}
+.att .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:110px}
+.att .sz{font-size:9px;color:var(--faint)}
+.att button{border:0;background:transparent;color:var(--err);font-size:16px;line-height:1;padding:0 2px}
+.composer{border:1px solid var(--line2);background:var(--panel);border-radius:20px;padding:10px 12px 9px;box-shadow:var(--shadow);transition:.15s;position:relative}
+.composer:focus-within{border-color:#ff263899}
+.composer.drag{border-color:var(--gold);background:var(--panel2)}
+.composer textarea{width:100%;min-height:54px;max-height:220px;resize:none;border:0;outline:0;background:transparent;color:var(--text);padding:6px 8px;font-size:var(--fs);line-height:1.8}
+.composer textarea::placeholder{color:var(--faint)}
+.cbot{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tool{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:10px;padding:7px 10px;font-size:11px;transition:.15s}
+.tool:hover{color:var(--text);border-color:var(--line2)}
+.tool.rec{color:#fff;background:var(--accent);border-color:var(--accent);animation:pulse 1s infinite}
+.cnt{font-size:10px;color:var(--faint);font-variant-numeric:tabular-nums}
+.cnt.warn{color:var(--gold)} .cnt.bad{color:var(--err)}
+.send{border:0;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-radius:12px;padding:9px 18px;font-size:12px;font-weight:850;min-width:84px;transition:.15s}
+.send:hover{filter:brightness(1.1)}
+.send:disabled{opacity:.45;cursor:not-allowed}
+.send.stop{background:var(--panel2);color:var(--text);border:1px solid var(--line2)}
+.disclaimer{text-align:center;font-size:10px;color:var(--faint);margin-top:8px}
+
+/* ---------- Overlays ---------- */
+.ov{position:fixed;inset:0;z-index:100;background:#000a;display:grid;place-items:center;padding:16px;backdrop-filter:blur(4px)}
+.modal{width:100%;max-width:480px;background:var(--panel);border:1px solid var(--line2);border-radius:18px;padding:20px;box-shadow:var(--shadow);max-height:88vh;overflow:auto}
+.modal h3{margin:0 0 10px;font-size:17px}
+.modal .mb{font-size:13px;color:var(--muted);line-height:1.8;margin-bottom:14px}
+.modal input[type=text]{width:100%;background:var(--bg);border:1px solid var(--line2);border-radius:10px;padding:10px 12px;outline:0;margin-top:10px}
+.modal .row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:13px}
+.modal .row small{display:block;color:var(--muted);font-size:11px}
+.modal .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.btn{border:1px solid var(--line2);background:var(--panel2);border-radius:10px;padding:9px 14px;font-size:13px}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:transparent;color:#fff}
+.btn.danger{border-color:#ff6b6b88;color:var(--err)}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:transparent;padding:6px 12px;font-size:12px;color:var(--muted)}
+.seg button.on{background:var(--accent);color:#fff}
+.switch{position:relative;width:42px;height:23px;flex:none}
+.switch input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;z-index:2}
+.switch i{position:absolute;inset:0;border-radius:23px;background:var(--panel2);border:1px solid var(--line2);transition:.2s}
+.switch i::after{content:"";position:absolute;top:2px;inset-inline-start:2px;width:17px;height:17px;border-radius:50%;background:var(--muted);transition:.2s}
+.switch input:checked + i{background:var(--accent);border-color:var(--accent)}
+.switch input:checked + i::after{inset-inline-start:21px;background:#fff}
+.shortcuts{display:grid;gap:8px;font-size:12px}
+.shortcuts div{display:flex;justify-content:space-between;gap:10px;align-items:center}
+#toasts{position:fixed;inset-inline-start:16px;bottom:16px;z-index:200;display:grid;gap:8px;max-width:calc(100vw - 32px)}
+.toast{padding:10px 14px;border-radius:11px;background:var(--panel);border:1px solid var(--line2);box-shadow:var(--shadow);font-size:12px;animation:tin .25s ease}
+.toast.err{border-color:#ff6b6b88}.toast.ok{border-color:#4cc38a88}
+@keyframes tin{from{opacity:0;transform:translateY(10px)}}
+.scrim{display:none}
+
+/* ---------- Responsive ---------- */
+@media(max-width:860px){
+  .app{grid-template-columns:1fr}
+  .sidebar{position:fixed;inset-block:0;inset-inline-start:0;width:min(86vw,320px);z-index:60;transform:translateX(110%);transition:transform .25s;box-shadow:var(--shadow)}
+  [dir=rtl] .sidebar{transform:translateX(110%)}
+  .sidebar.open{transform:none}
+  .scrim.show{display:block;position:fixed;inset:0;background:#0008;z-index:50}
+  .menu-btn{display:inline-block}
+  .top{padding:0 12px}
+  .thread-in{padding:20px 14px}
+  .composer-wrap{padding-inline:12px}
+  .cards{grid-template-columns:1fr}
+  .message.user{max-width:94%}
+  .mtools{opacity:1}
+  .tool .lbl{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media print{.sidebar,.top,.composer-wrap,.to-bottom,.mtools{display:none!important}.app{display:block;height:auto}.thread{overflow:visible}}
+</style>
+</head>
 <body>
-<header class="nav shell"><a class="brand" href="/"><span class="mark">N</span><span>NEXUS LIDO<br><small style="font-size:10px;letter-spacing:.16em">PROFESSOR</small></span></a><nav class="navlinks"><a href="#workspace">مساحة العمل</a><a href="#forge">صانع الأوامر</a><a href="#vault">خزنة المعرفة</a><a href="#focus">مركز التركيز</a><a class="linkbtn" href="/admin.html">الإدارة</a></nav></header>
-<main>
-<section class="hero shell hero-cinematic">
-<canvas class="lido-constellation" aria-hidden="true"></canvas>
-<img class="lido-scene-art" src="https://github.com/user-attachments/assets/7b0ef153-70ca-4dfb-b56c-e25927f07a7c" alt="LIDO — الشخصية المقنّعة فوق المنصة الحجرية وسط الحلقات الذهبية والدخان الأحمر" fetchpriority="high">
-<div class="hero-copy">
-<div class="eyebrow"><span class="live-dot"></span> NEXUS LIDO · BEYOND THE ORDINARY</div>
-<h1>ENTER THE<br><span>LIDO</span><strong>INTELLIGENCE UNIVERSE</strong></h1>
-<p>عالمك الذكي يبدأ من هنا. مساحة للإبداع والتفكير وصناعة أفكار تتحول إلى واقع.</p>
-<div class="actions"><a class="btn primary" href="/chat.html">ابدأ مع LIDO AI <b>↗</b></a><a class="btn" href="#workspace">اكتشف العالم <b>↓</b></a></div>
-<div class="hero-meta"><span>THINK BEYOND</span><i></i><span>CREATE THE NEXT</span></div>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="المحادثات">
+    <a class="brand" href="/"><span class="logo">N</span><span>PROFESSOR LIDO</span></a>
+    <button class="new" id="newChat" type="button">＋ محادثة جديدة <kbd>Ctrl+Shift+O</kbd></button>
+    <input class="search" id="searchHistory" type="search" placeholder="ابحث في محادثاتك… (Ctrl+K)" aria-label="بحث في المحادثات">
+    <div class="history" id="history"></div>
+    <div class="sidefoot">
+      <a href="/">← الصفحة الرئيسية</a>
+      <a href="/studio.html">▧ استوديو الصور</a>
+      <a href="/files.html">▤ الملفات والمستندات</a>
+      <a href="/code.html">⌘ مساحة البرمجة</a>
+      <button type="button" id="openSettings">⚙ الإعدادات</button>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+
+  <main class="main">
+    <header class="top">
+      <button class="ibtn menu-btn" id="menuBtn" type="button" aria-label="القائمة">☰</button>
+      <div class="ttl"><strong id="chatTitle">محادثة PROFESSOR LIDO</strong><small><span class="status-dot" id="dot"></span><span id="statusTxt">جاهز</span></small></div>
+      <button class="ibtn" id="exportChat" type="button" title="تصدير المحادثة">⬇ تصدير</button>
+      <button class="ibtn" id="themeBtn" type="button" title="تبديل المظهر">🌓</button>
+    </header>
+
+    <div class="thread-wrap">
+      <section class="thread" id="thread" aria-live="polite"><div class="thread-in" id="threadIn"></div></section>
+      <button class="to-bottom" id="toBottom" type="button" aria-label="إلى آخر الرسائل">↓</button>
+    </div>
+
+    <div class="composer-wrap">
+      <div class="attachments" id="attachments"></div>
+      <div class="composer" id="composer">
+        <textarea id="prompt" rows="2" placeholder="اكتب رسالتك… Enter للإرسال، وShift + Enter لسطر جديد" aria-label="رسالتك"></textarea>
+        <div class="cbot">
+          <div class="tools">
+            <button class="tool" id="attach" type="button">＋ <span class="lbl">إرفاق ملف</span></button>
+            <button class="tool" id="mic" type="button" title="إملاء صوتي">🎤 <span class="lbl">صوت</span></button>
+            <button class="tool" id="clear" type="button">✕ <span class="lbl">مسح</span></button>
+            <span class="cnt" id="cnt"></span>
+          </div>
+          <button class="send" id="send" type="button">إرسال ↑</button>
+        </div>
+      </div>
+      <div class="disclaimer">الصور وPDF والنصوص تُرسل للمعالجة دون حفظها على الموقع. صور التعديل تُصغّر تلقائيًا لتناسب محرك الصور. قد يخطئ المساعد، راجع المعلومات المهمة.</div>
+      <input id="filePicker" type="file" multiple hidden accept="image/jpeg,image/png,image/webp,image/gif,.pdf,.txt,.md,.js,.ts,.py,.html,.css,.json,.csv">
+    </div>
+  </main>
 </div>
-<div class="scene-caption"><span>01 / THE AWAKENING</span><span>MOVE YOUR CURSOR TO EXPLORE</span></div>
-</section>
-<section class="section" id="workspace"><div class="shell"><div class="sectionhead"><small>01 · WORKSPACE</small><h2>مساحة العمل الذكية</h2><p>افتح الأداة المناسبة مباشرة، وكل صفحة تحتفظ بوظيفتها الأساسية.</p></div><div class="grid">
-<a class="card" href="/chat.html"><div class="ico">✧</div><h3>المحادثة الذكية</h3><p>اسأل، اكتب، حلّل، وواصل سياق محادثتك.</p></a>
-<a class="card" href="/studio.html"><div class="ico">◈</div><h3>استوديو الصور</h3><p>ارفع صورة، عدّل الألوان والإضاءة، واحفظ النتيجة.</p></a>
-<a class="card" href="/files.html"><div class="ico">▤</div><h3>مركز الملفات</h3><p>افتح المستندات واستخرج النصوص للتحليل.</p></a>
-<a class="card" href="/code.html"><div class="ico">⌘</div><h3>محرر الأكواد</h3><p>اكتب وراجع الأكواد في مساحة مستقلة.</p></a>\n</div></div></section>
-<section class="section" id="forge"><div class="shell"><div class="sectionhead"><small>02 · PROMPT FORGE</small><h2>صانع الأوامر الذكي</h2><p>حوّل الفكرة القصيرة إلى طلب أوضح تقدر تنسخه وتستخدمه في الشات.</p></div><div class="panel"><label for="idea">اكتب فكرتك</label><textarea class="field" id="idea" placeholder="مثلاً: ساعدني أذاكر الفيزياء..."></textarea><button class="btn primary" id="forgeBtn">تحسين صياغة الأمر</button><div class="output" id="forgeOutput" aria-live="polite">النص المحسّن سيظهر هنا.</div><button class="btn" id="copyForge">نسخ الأمر</button><div class="status" id="forgeStatus"></div></div></div></section>
-<section class="section" id="vault"><div class="shell"><div class="sectionhead"><small>03 · KNOWLEDGE VAULT</small><h2>خزنة المعرفة المحلية</h2><p>احفظ ملاحظاتك في هذا المتصفح فقط. لا تُرفع إلى خادم أو تُشارك بين الأجهزة.</p></div><div class="panel"><input class="field" id="noteTitle" maxlength="80" placeholder="عنوان الملاحظة"><textarea class="field" id="noteText" maxlength="3000" placeholder="اكتب فكرة أو ملخص..."></textarea><button class="btn primary" id="saveNote">حفظ الملاحظة</button><div class="status" id="noteStatus"></div><div class="note-list" id="noteList"></div></div></div></section>
-<section class="section" id="focus"><div class="shell"><div class="sectionhead"><small>04 · FOCUS CHAMBER</small><h2>مركز التركيز</h2><p>جلسة تركيز بسيطة لمدة 25 دقيقة، تعمل داخل الصفحة.</p></div><div class="panel" style="text-align:center"><div class="timer" id="timer">25:00</div><div class="actions"><button class="btn primary" id="startTimer">ابدأ</button><button class="btn" id="pauseTimer">إيقاف مؤقت</button><button class="btn" id="resetTimer">إعادة</button></div><div class="status" id="timerStatus">ابدأ جلسة واحدة وركز على مهمة واحدة.</div></div></div></section>
-<section class="section" id="quick"><div class="shell"><div class="sectionhead"><small>05 · QUICK COMMANDS</small><h2>بوابة الأوامر السريعة</h2><p>انتقل لأهم أجزاء المنصة بضغطة واحدة.</p></div><div class="grid"><a class="card" href="/chat.html"><div class="ico">✧</div><h3>افتح مساعد ليدو</h3><p>ابدأ محادثة جديدة.</p></a><a class="card" href="/studio.html"><div class="ico">◈</div><h3>افتح الاستوديو</h3><p>ابدأ العمل على صورة.</p></a><a class="card" href="/files.html"><div class="ico">▤</div><h3>حلّل ملف</h3><p>انتقل لمركز الملفات.</p></a><a class="card" href="/admin.html"><div class="ico">⚙</div><h3>لوحة الإدارة</h3><p>إعدادات المنصة للمالك.</p></a></div></div></section>
-</main>
-<footer class="shell foot"><span>PROFESSOR LIDO</span><span>المطور وليد أشرف</span><span>الأدوات المحلية تحفظ بياناتها على جهازك.</span></footer>
+<div id="toasts" aria-live="polite"></div>
+<div id="ovRoot"></div>
+
 <script>
-(()=>{const $=id=>document.getElementById(id);let output="",seconds=1500,interval=null;
-$("forgeBtn").addEventListener("click",()=>{const idea=$("idea").value.trim();if(!idea){$("forgeStatus").textContent="اكتب فكرتك أولاً.";return}output="أنت مساعد خبير. نفّذ المطلوب بدقة وبأسلوب واضح ومنظم.\n\nالمهمة: "+idea+"\n\nالتزم بالآتي:\n- اشرح الخطوات المهمة دون حشو.\n- إذا كانت معلومة ناقصة، اسأل سؤالاً واحداً واضحاً.\n- راجع الإجابة وتأكد من صحتها قبل تقديمها."; $("forgeOutput").textContent=output;$("forgeStatus").textContent="تم تجهيز صياغة محسّنة."});
-$("copyForge").addEventListener("click",async()=>{if(!output){$("forgeStatus").textContent="حسّن الأمر أولاً.";return}try{await navigator.clipboard.writeText(output);$("forgeStatus").textContent="تم نسخ الأمر."}catch{$("forgeStatus").textContent="تعذر النسخ تلقائياً؛ حدّد النص وانسخه."}});
-const getNotes=()=>{try{return JSON.parse(localStorage.getItem("lido.vault")||"[]")}catch{return[]}};
-function drawNotes(){const notes=getNotes();$("noteList").innerHTML="";notes.forEach((n,i)=>{const row=document.createElement("div");row.className="noteitem";const txt=document.createElement("span");txt.textContent=n.title+" — "+n.text.slice(0,90);const del=document.createElement("button");del.textContent="حذف";del.addEventListener("click",()=>{const next=getNotes();next.splice(i,1);localStorage.setItem("lido.vault",JSON.stringify(next));drawNotes()});row.append(txt,del);$("noteList").append(row)})}
-$("saveNote").addEventListener("click",()=>{const title=$("noteTitle").value.trim(),txt=$("noteText").value.trim();if(!title||!txt){$("noteStatus").textContent="اكتب عنوان الملاحظة ومحتواها.";return}const notes=getNotes();notes.unshift({title,text:txt,created:Date.now()});localStorage.setItem("lido.vault",JSON.stringify(notes.slice(0,50)));$("noteTitle").value="";$("noteText").value="";$("noteStatus").textContent="حُفظت الملاحظة على هذا الجهاز.";drawNotes()});drawNotes();
-function paint(){$("timer").textContent=String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0")}
-$("startTimer").addEventListener("click",()=>{if(interval)return;interval=setInterval(()=>{seconds=Math.max(0,seconds-1);paint();if(!seconds){clearInterval(interval);interval=null;$("timerStatus").textContent="انتهت جلسة التركيز. خذ استراحة قصيرة."}},1000);$("timerStatus").textContent="جلسة التركيز تعمل."});
-$("pauseTimer").addEventListener("click",()=>{clearInterval(interval);interval=null;$("timerStatus").textContent="تم إيقاف الجلسة مؤقتاً."});
-$("resetTimer").addEventListener("click",()=>{clearInterval(interval);interval=null;seconds=1500;paint();$("timerStatus").textContent="تمت إعادة ضبط المؤقت."});paint();
+(() => {
+"use strict";
+
+/* =====================================================
+   1) Basics
+   ===================================================== */
+const $ = id => document.getElementById(id);
+const KEY = "lido.chat.sessions.v1";
+const SKEY = "lido.chat.settings.v1";
+const MAX_CHARS = 8000;
+const DEFAULTS = { theme: "dark", fontSize: 14, enterSend: true, autoScroll: true };
+
+let sessions = [], current = null, files = [], pendingFile = null;
+let settings = { ...DEFAULTS };
+let busy = false, abortCtl = null, recog = null, recOn = false, stickBottom = true;
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function lsGet(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } }
+function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } }
+
+sessions = lsGet(KEY, []);
+if (!Array.isArray(sessions)) sessions = [];
+settings = { ...DEFAULTS, ...lsGet(SKEY, {}) };
+try {
+  pendingFile = JSON.parse(localStorage.getItem("lido.pending.file.context") || "null");
+  localStorage.removeItem("lido.pending.file.context");
+} catch {}
+
+function save() {
+  if (!lsSet(KEY, sessions)) {
+    // التخزين ممتلئ: احذف أقدم المحادثات غير المثبتة وحاول مرة أخرى
+    const idx = sessions.map((s, i) => [s, i]).filter(([s]) => !s.pinned).map(([, i]) => i);
+    while (idx.length > 1 && !lsSet(KEY, sessions)) sessions.splice(idx.pop(), 1);
+  }
+}
+const saveSettings = () => lsSet(SKEY, settings);
+
+function toast(msg, type = "") {
+  const el = document.createElement("div");
+  el.className = "toast " + type; el.textContent = msg;
+  $("toasts").appendChild(el);
+  setTimeout(() => { el.style.transition = ".3s"; el.style.opacity = "0"; setTimeout(() => el.remove(), 320); }, 3200);
+}
+
+function dialog({ title, body, html, input, value = "", confirmText = "تأكيد", cancelText = "إلغاء", danger = false, onlyOk = false }) {
+  return new Promise(resolve => {
+    const ov = document.createElement("div"); ov.className = "ov";
+    ov.innerHTML = '<div class="modal" role="dialog" aria-modal="true"><h3></h3><div class="mb"></div><div class="acts"></div></div>';
+    ov.querySelector("h3").textContent = title || "";
+    const mb = ov.querySelector(".mb");
+    if (html) mb.innerHTML = html; else mb.textContent = body || "";
+    let inp = null;
+    if (input) { inp = document.createElement("input"); inp.type = "text"; inp.value = value; inp.maxLength = 80; mb.appendChild(inp); }
+    const acts = ov.querySelector(".acts");
+    const done = v => { ov.remove(); document.removeEventListener("keydown", onKey, true); resolve(v); };
+    if (!onlyOk) { const n = document.createElement("button"); n.className = "btn"; n.textContent = cancelText; n.onclick = () => done(input ? null : false); acts.appendChild(n); }
+    const ok = document.createElement("button"); ok.className = "btn " + (danger ? "danger" : "primary"); ok.textContent = confirmText;
+    ok.onclick = () => done(input ? inp.value : true); acts.appendChild(ok);
+    const onKey = e => { if (e.key === "Escape") { e.stopPropagation(); done(input ? null : false); } else if (e.key === "Enter" && inp && document.activeElement === inp) { e.preventDefault(); done(inp.value); } };
+    document.addEventListener("keydown", onKey, true);
+    ov.addEventListener("mousedown", e => { if (e.target === ov) done(input ? null : false); });
+    $("ovRoot").appendChild(ov);
+    (inp || ok).focus(); if (inp) inp.select();
+  });
+}
+
+/* =====================================================
+   2) Markdown (آمن: يهرب HTML أولًا)
+   ===================================================== */
+const KW = /\b(function|return|const|let|var|if|else|for|while|class|import|from|export|async|await|try|catch|new|def|self|None|True|False|print|in|is|not|and|or|public|private|static|void|int|string|true|false|null|undefined|SELECT|FROM|WHERE|INSERT|UPDATE|DELETE)\b/g;
+function highlight(code) {
+  // يعمل على نص مُهرَّب بالفعل
+  const parts = []; let out = code;
+  // العناصر المحجوزة تُرمَّز بحروف خاصة (وليس أرقام) حتى لا تلمسها قاعدة الأرقام
+  const hold = html => { parts.push(html); return "\u0000" + String.fromCharCode(0xE000 + parts.length - 1) + "\u0000"; };
+  out = out.replace(/(&quot;.*?&quot;|&#39;.*?&#39;|`[^`]*`)/g, m => hold('<span class="tk-s">' + m + "</span>"));
+  out = out.replace(/(\/\/[^\n]*|#[^\n]*)/g, m => hold('<span class="tk-c">' + m + "</span>"));
+  out = out.replace(KW, '<span class="tk-k">$1</span>').replace(/\b(\d+(?:\.\d+)?)\b/g, '<span class="tk-n">$1</span>');
+  return out.replace(/\u0000([-])\u0000/g, (_, c) => parts[c.charCodeAt(0) - 0xE000]);
+}
+
+function inline(s) {
+  s = s.replace(/`([^`\n]+)`/g, (_, c) => "<code>" + c + "</code>");
+  s = s.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
+  s = s.replace(/(^|[^*\w])\*([^*\n]+)\*(?!\*)/g, "$1<em>$2</em>");
+  s = s.replace(/~~([^~\n]+)~~/g, "<del>$1</del>");
+  s = s.replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+  s = s.replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g, '$1<a href="$2" target="_blank" rel="noopener noreferrer">$2</a>');
+  return s;
+}
+
+function markdown(src) {
+  const blocks = [];
+  let text = esc(src).replace(/```([\w+-]*)\n?([\s\S]*?)(```|$)/g, (_, lang, code) => {
+    const clean = code.replace(/\n$/, "");
+    blocks.push('<pre><div class="ph"><span>' + (lang || "code") + '</span><button type="button" data-copycode>نسخ</button></div><code>' + highlight(clean) + "</code></pre>");
+    return "\n\u0001" + (blocks.length - 1) + "\u0001\n";
+  });
+  const lines = text.split("\n"), out = [];
+  let i = 0;
+  const flushPara = buf => { if (buf.length) out.push("<p>" + inline(buf.join("<br>")) + "</p>"); };
+  let para = [];
+  while (i < lines.length) {
+    const ln = lines[i];
+    if (/^\u0001\d+\u0001$/.test(ln.trim())) { flushPara(para); para = []; out.push(blocks[+ln.trim().slice(1, -1)]); i++; continue; }
+    if (!ln.trim()) { flushPara(para); para = []; i++; continue; }
+    let m;
+    if ((m = ln.match(/^(#{1,4})\s+(.*)$/))) { flushPara(para); para = []; out.push("<h" + m[1].length + ">" + inline(m[2]) + "</h" + m[1].length + ">"); i++; continue; }
+    if (/^\s*([-*_])\1\1+\s*$/.test(ln)) { flushPara(para); para = []; out.push("<hr>"); i++; continue; }
+    if (/^&gt;\s?/.test(ln)) {
+      flushPara(para); para = []; const q = [];
+      while (i < lines.length && /^&gt;\s?/.test(lines[i])) { q.push(lines[i].replace(/^&gt;\s?/, "")); i++; }
+      out.push("<blockquote>" + inline(q.join("<br>")) + "</blockquote>"); continue;
+    }
+    if (/^\s*[-*+]\s+/.test(ln) || /^\s*\d+[.)]\s+/.test(ln)) {
+      flushPara(para); para = [];
+      const ordered = /^\s*\d+[.)]\s+/.test(ln), items = [];
+      while (i < lines.length && (ordered ? /^\s*\d+[.)]\s+/.test(lines[i]) : /^\s*[-*+]\s+/.test(lines[i]))) {
+        items.push("<li>" + inline(lines[i].replace(/^\s*(?:[-*+]|\d+[.)])\s+/, "")) + "</li>"); i++;
+      }
+      out.push((ordered ? "<ol>" : "<ul>") + items.join("") + (ordered ? "</ol>" : "</ul>")); continue;
+    }
+    if (ln.includes("|") && i + 1 < lines.length && /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(lines[i + 1])) {
+      flushPara(para); para = [];
+      const cells = r => r.trim().replace(/^\||\|$/g, "").split("|").map(c => inline(c.trim()));
+      const head = cells(ln); i += 2; const rows = [];
+      while (i < lines.length && lines[i].includes("|") && lines[i].trim()) { rows.push(cells(lines[i])); i++; }
+      out.push("<table><thead><tr>" + head.map(c => "<th>" + c + "</th>").join("") + "</tr></thead><tbody>" +
+        rows.map(r => "<tr>" + r.map(c => "<td>" + c + "</td>").join("") + "</tr>").join("") + "</tbody></table>");
+      continue;
+    }
+    para.push(ln); i++;
+  }
+  flushPara(para);
+  return out.join("");
+}
+
+/* =====================================================
+   3) Sessions
+   ===================================================== */
+function newSession(focus = true) {
+  if (current && !current.messages.length) { renderAll(); if (focus) $("prompt").focus(); return; }
+  current = { id: uid(), title: "محادثة جديدة", messages: [], updated: Date.now(), pinned: false };
+  sessions.unshift(current); save(); renderAll();
+  if (focus) $("prompt").focus();
+  closeSidebar();
+}
+function selectSession(id) {
+  const s = sessions.find(x => x.id === id); if (!s) return;
+  if (busy) stopGen();
+  current = s; renderAll(); closeSidebar();
+}
+async function deleteSession(id) {
+  if (!await dialog({ title: "حذف المحادثة؟", body: "لن تتمكن من استرجاعها.", danger: true, confirmText: "حذف" })) return;
+  sessions = sessions.filter(s => s.id !== id);
+  if (current && current.id === id) { current = sessions[0] || null; if (!current) { newSession(false); return; } }
+  save(); renderAll(); toast("تم حذف المحادثة");
+}
+async function renameSession(id) {
+  const s = sessions.find(x => x.id === id); if (!s) return;
+  const v = await dialog({ title: "إعادة تسمية", input: true, value: s.title, confirmText: "حفظ" });
+  if (v && v.trim()) { s.title = v.trim().slice(0, 80); save(); renderAll(); }
+}
+function pinSession(id) {
+  const s = sessions.find(x => x.id === id); if (!s) return;
+  s.pinned = !s.pinned; save(); renderHistory();
+}
+
+function groupOf(s) {
+  if (s.pinned) return "📌 المثبتة";
+  const d = new Date(s.updated || 0), now = new Date();
+  const day = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const diff = Math.round((day(now) - day(d)) / 86400000);
+  if (diff <= 0) return "اليوم";
+  if (diff === 1) return "أمس";
+  if (diff <= 7) return "آخر 7 أيام";
+  return "أقدم";
+}
+
+function renderHistory() {
+  const q = $("searchHistory").value.trim().toLowerCase();
+  const list = sessions.filter(s => !q || s.title.toLowerCase().includes(q) || s.messages.some(m => String(m.text || "").toLowerCase().includes(q)));
+  list.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.updated || 0) - (a.updated || 0));
+  if (!list.length) { $("history").innerHTML = '<div class="empty-h">لا توجد محادثات مطابقة.</div>'; return; }
+  let html = "", last = "";
+  list.forEach(s => {
+    const g = groupOf(s);
+    if (g !== last) { html += '<div class="group-label">' + esc(g) + "</div>"; last = g; }
+    html += '<div class="hitem' + (current && s.id === current.id ? " active" : "") + '" data-id="' + esc(s.id) + '">' +
+      '<button class="t" type="button" data-act="open">' + (s.pinned ? '<span class="pin">📌</span> ' : "") + esc(s.title) + "</button>" +
+      '<span class="acts"><button type="button" data-act="pin" title="تثبيت">📌</button><button type="button" data-act="rename" title="إعادة تسمية">✎</button><button type="button" data-act="del" title="حذف">🗑</button></span></div>';
+  });
+  $("history").innerHTML = html;
+}
+
+/* =====================================================
+   4) Message rendering
+   ===================================================== */
+function autoDir(t) { return /[؀-ۿ]/.test(String(t).slice(0, 80)) ? "rtl" : (/[A-Za-z]/.test(String(t).slice(0, 80)) ? "ltr" : "auto"); }
+
+function welcomeHtml() {
+  const cards = [
+    ["🧠 اشرح ببساطة", "اشرحلي فكرة صعبة ببساطة"],
+    ["🚀 طوّر مشروعي", "ساعدني أطور مشروع"],
+    ["🛠 راجع الكود", "راجعلي كود برمجي"],
+    ["✍️ اكتب معي", "اكتب مسودة وطورها معايا"]
+  ];
+  return '<div class="welcome" id="welcome"><div class="mark">N</div><h1>أهلاً، أنا PROFESSOR LIDO.</h1>' +
+    "<p>اتكلم بطريقتك العادية. اسأل، ناقش، ابحث، اكتب، خطط أو اطلب شرحًا. هنكمل من حيث وقفنا داخل المحادثة دي.</p>" +
+    '<div class="cards">' + cards.map(c => '<button class="card" type="button" data-suggest="' + esc(c[1]) + '"><b>' + c[0] + "</b><span>" + esc(c[1]) + "</span></button>").join("") + "</div></div>";
+}
+
+function fmtTime(t) { try { return new Date(t).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" }); } catch { return ""; } }
+
+function buildMessage(m, opts = {}) {
+  const node = document.createElement("div");
+  const isUser = m.role === "user";
+  node.className = "message " + (isUser ? "user" : "assistant") + (m.error ? " err" : "");
+  node.dataset.id = m.id || "";
+  if (isUser) {
+    node.innerHTML = '<div class="mbody"><div class="bubble" dir="auto"></div><div class="mtools"><button type="button" data-act="copy">نسخ</button><button type="button" data-act="edit">تعديل</button></div></div>';
+    node.querySelector(".bubble").textContent = m.text;
+  } else {
+    node.innerHTML = '<div class="avatar">N</div><div class="mbody"><div class="md" dir="auto"></div><div class="mtools"><button type="button" data-act="copy">نسخ</button><button type="button" data-act="speak">🔊 استماع</button><button type="button" data-act="regen">↻ إعادة توليد</button></div><div class="mmeta"></div></div>';
+    node.querySelector(".md").innerHTML = markdown(m.text || "");
+    node.querySelector(".mmeta").textContent = m.t ? fmtTime(m.t) : "";
+  }
+  return node;
+}
+
+function renderThread() {
+  const box = $("threadIn");
+  box.innerHTML = "";
+  if (!current || !current.messages.length) { box.innerHTML = welcomeHtml(); return; }
+  current.messages.forEach(m => box.appendChild(buildMessage(m)));
+  markLast(); scrollBottom(true);
+}
+function markLast() {
+  document.querySelectorAll(".message.last").forEach(n => n.classList.remove("last"));
+  const all = document.querySelectorAll(".message.assistant"); const l = all[all.length - 1];
+  if (l && !l.classList.contains("streaming")) l.classList.add("last");
+}
+function renderAll() {
+  renderHistory(); renderThread();
+  $("chatTitle").textContent = current && current.messages.length ? current.title : "محادثة PROFESSOR LIDO";
+  document.title = (current && current.messages.length ? current.title + " | " : "") + "المحادثة الذكية | PROFESSOR LIDO";
+}
+
+function scrollBottom(force) {
+  const t = $("thread");
+  if (force || (settings.autoScroll && stickBottom)) t.scrollTo({ top: t.scrollHeight, behavior: force ? "auto" : "smooth" });
+}
+function onScroll() {
+  const t = $("thread"), far = t.scrollHeight - t.scrollTop - t.clientHeight;
+  stickBottom = far < 140;
+  $("toBottom").classList.toggle("show", far > 300);
+}
+
+/* =====================================================
+   5) Files
+   ===================================================== */
+const fmtSize = b => b < 1024 ? b + "B" : b < 1048576 ? (b / 1024).toFixed(0) + "KB" : (b / 1048576).toFixed(1) + "MB";
+const TEXT_EXT = ["txt","md","js","ts","py","html","css","json","csv"];
+const ALLOWED_IMG = ["image/jpeg","image/png","image/webp","image/gif"];
+
+function addFiles(list) {
+  const arr = Array.from(list || []);
+  for (const f of arr) {
+    if (files.length >= 6) { toast("الحد الأقصى 6 ملفات في الرسالة.", "err"); break; }
+    if (f.size > 5 * 1024 * 1024) { toast("الملف " + f.name + " أكبر من 5MB.", "err"); continue; }
+    files.push(f);
+  }
+  renderFiles();
+}
+function renderFiles() {
+  const box = $("attachments"); box.innerHTML = "";
+  files.forEach((f, i) => {
+    const el = document.createElement("div"); el.className = "att";
+    const isImg = (f.type || "").startsWith("image/");
+    if (isImg) { const im = document.createElement("img"); im.alt = ""; im.src = URL.createObjectURL(f); im.onload = () => URL.revokeObjectURL(im.src); el.appendChild(im); }
+    else { const ic = document.createElement("span"); ic.className = "ic"; ic.textContent = /pdf$/i.test(f.name) ? "📄" : "📝"; el.appendChild(ic); }
+    const nm = document.createElement("div"); nm.innerHTML = '<div class="nm"></div><div class="sz"></div>';
+    nm.querySelector(".nm").textContent = f.name; nm.querySelector(".sz").textContent = fmtSize(f.size); el.appendChild(nm);
+    const x = document.createElement("button"); x.type = "button"; x.textContent = "×"; x.setAttribute("aria-label", "إزالة"); x.onclick = () => { files.splice(i, 1); renderFiles(); }; el.appendChild(x);
+    box.appendChild(el);
+  });
+  updateSend();
+}
+const readDataUrl = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(new Error("تعذر قراءة " + f.name)); r.readAsDataURL(f); });
+
+async function prepareFiles() {
+  const payload = [], texts = [];
+  for (const f of files) {
+    const ext = f.name.split(".").pop().toLowerCase();
+    const mime = f.type || ({ jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp", gif: "image/gif", pdf: "application/pdf" }[ext] || "");
+    if (f.size > 5 * 1024 * 1024) throw new Error("الملف " + f.name + " أكبر من 5MB. اختار ملف أصغر.");
+    if (mime.startsWith("image/")) {
+      if (!ALLOWED_IMG.includes(mime)) throw new Error("نوع الصورة غير مدعوم: " + f.name);
+      if (["image/jpeg", "image/png", "image/webp"].includes(mime)) {
+        const bmp = await createImageBitmap(f);
+        const scale = Math.min(1, 480 / Math.max(bmp.width, bmp.height));
+        const cv = document.createElement("canvas");
+        cv.width = Math.max(1, Math.round(bmp.width * scale)); cv.height = Math.max(1, Math.round(bmp.height * scale));
+        cv.getContext("2d").drawImage(bmp, 0, 0, cv.width, cv.height); bmp.close();
+        payload.push({ name: f.name, mimeType: "image/jpeg", data: cv.toDataURL("image/jpeg", 0.86).split(",")[1] });
+      } else payload.push({ name: f.name, mimeType: mime, data: (await readDataUrl(f)).split(",")[1] });
+    } else if (mime === "application/pdf" || ext === "pdf") {
+      payload.push({ name: f.name, mimeType: "application/pdf", data: (await readDataUrl(f)).split(",")[1] });
+    } else if (TEXT_EXT.includes(ext) || (f.type || "").startsWith("text/")) {
+      if (f.size > 1024 * 1024) throw new Error("الملف النصي " + f.name + " لازم يكون أقل من 1MB.");
+      texts.push("\n\nمحتوى الملف " + f.name + ":\n" + (await f.text()).slice(0, 5000));
+    } else throw new Error("النوع " + ext + " لسه مش مدعوم. حاليًا الصور وPDF والملفات النصية فقط.");
+  }
+  return { payload, texts };
+}
+
+/* =====================================================
+   6) Sending
+   ===================================================== */
+function setBusy(b, label) {
+  busy = b;
+  $("dot").classList.toggle("busy", b);
+  $("statusTxt").textContent = b ? (label || "يكتب…") : "جاهز";
+  updateSend();
+}
+function updateSend() {
+  const btn = $("send");
+  if (busy) { btn.textContent = "■ إيقاف"; btn.classList.add("stop"); btn.disabled = false; }
+  else {
+    btn.textContent = "إرسال ↑"; btn.classList.remove("stop");
+    const n = $("prompt").value.length;
+    btn.disabled = (!$("prompt").value.trim() && !files.length) || n > MAX_CHARS;
+  }
+}
+function updateCount() {
+  const n = $("prompt").value.length, c = $("cnt");
+  c.textContent = n ? n + " / " + MAX_CHARS : "";
+  c.className = "cnt" + (n > MAX_CHARS ? " bad" : n > MAX_CHARS * 0.9 ? " warn" : "");
+  updateSend();
+}
+function stopGen() { if (abortCtl) abortCtl.abort(); }
+
+const EDIT_ANALYSIS = /(حلل|تحليل|اشرح|وصف|اوصف|ما الذي|ماذا يوجد|اقرأ|استخرج النص|تعرف على|ما نوع|what is|describe|analyze|analyse|read the text|ocr)/i;
+
+async function send() {
+  if (busy) { stopGen(); return; }
+  let text = $("prompt").value.trim();
+  if (!text && !files.length) return;
+  if (text.length > MAX_CHARS) return toast("الرسالة طويلة جدًا.", "err");
+  if (!text && files.length) text = "حلل الملفات المرفقة واشرح محتواها.";
+  if (!current) newSession(false);
+
+  const attached = files.map(f => f.name);
+  let prepared;
+  try { prepared = await prepareFiles(); }
+  catch (e) { toast(e.message || "تعذر تجهيز الملف.", "err"); return; }
+  const { payload, texts } = prepared;
+
+  const wantsImageEdit = payload.length === 1 && attached.length === 1 &&
+    ["image/jpeg", "image/png", "image/webp"].includes(payload[0].mimeType) && !!text && !EDIT_ANALYSIS.test(text);
+
+  if (wantsImageEdit) return runImageEdit(text, payload[0], attached[0]);
+
+  const fileContext = pendingFile ? "\n\nمحتوى الملف " + pendingFile.name + ":\n" + String(pendingFile.text || "").slice(0, 5000) : "";
+  const userText = text + (attached.length ? "\n\nالملفات المرفقة: " + attached.join("، ") : "") + fileContext + texts.join("");
+  pendingFile = null;
+  const um = { id: uid(), role: "user", text: userText, t: Date.now() };
+  current.messages.push(um);
+  if (current.messages.length === 1) current.title = text.slice(0, 42) || "محادثة مع ملفات";
+  current.updated = Date.now();
+  resetComposer(); save();
+  if ($("welcome")) $("threadIn").innerHTML = "";
+  $("threadIn").appendChild(buildMessage(um));
+  renderHistory(); $("chatTitle").textContent = current.title;
+  stickBottom = true; scrollBottom(true);
+  await runChat(payload);
+}
+
+function resetComposer() {
+  $("prompt").value = ""; $("prompt").style.height = "";
+  files = []; renderFiles(); updateCount();
+}
+
+function buildContext() {
+  const recent = current.messages.filter(m => !m.error).slice(-4);
+  return recent.map((m, i) => (m.role === "user" ? "المستخدم: " : "PROFESSOR LIDO: ") + String(m.text || "").slice(i === recent.length - 1 ? -6500 : -700)).join("\n");
+}
+
+function assistantPlaceholder() {
+  const node = document.createElement("div");
+  node.className = "message assistant streaming";
+  node.innerHTML = '<div class="avatar">N</div><div class="mbody"><div class="md" dir="auto"><span class="typing"><i></i><i></i><i></i></span></div><div class="mtools"><button type="button" data-act="copy">نسخ</button><button type="button" data-act="speak">🔊 استماع</button><button type="button" data-act="regen">↻ إعادة توليد</button></div><div class="mmeta"></div></div>';
+  $("threadIn").appendChild(node);
+  document.querySelectorAll(".message.last").forEach(n => n.classList.remove("last"));
+  return node;
+}
+
+async function runChat(payload = []) {
+  const wait = assistantPlaceholder(), md = wait.querySelector(".md");
+  setBusy(true, "يفكر…");
+  abortCtl = new AbortController();
+  let answer = "", paint = false, streamError = "", aborted = false;
+  const repaint = () => {
+    if (paint) return; paint = true;
+    requestAnimationFrame(() => { paint = false; md.innerHTML = markdown(answer); scrollBottom(); });
+  };
+  try {
+    const res = await fetch("/api/chat/stream", {
+      method: "POST", headers: { "Content-Type": "application/json" }, signal: abortCtl.signal,
+      body: JSON.stringify({ goal: buildContext(), language: "ar", attachments: payload })
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error((err.error || "تعذر إكمال الطلب") + (err.providerStatus ? " (" + err.providerStatus + ")" : ""));
+    }
+    if ((res.headers.get("content-type") || "").includes("text/event-stream")) {
+      setBusy(true, "يكتب…");
+      const reader = res.body.getReader(), dec = new TextDecoder(); let buf = "";
+      const consume = ev => {
+        const lines = ev.split("\n").filter(l => l.startsWith("data:")).map(l => l.slice(5).trim());
+        for (const raw of lines) {
+          if (!raw || raw === "[DONE]") continue;
+          try {
+            const p = JSON.parse(raw);
+            if (p.error) { streamError = p.error.message || "Gemini stream error"; continue; }
+            const cands = Array.isArray(p.candidates) ? p.candidates : [];
+            const piece = cands.flatMap(c => Array.isArray(c.content && c.content.parts) ? c.content.parts : []).map(x => typeof x.text === "string" ? x.text : "").join("") || (typeof p.text === "string" ? p.text : "");
+            if (piece) { answer += piece; repaint(); }
+          } catch {}
+        }
+      };
+      while (true) {
+        const ch = await reader.read(); if (ch.done) break;
+        buf += dec.decode(ch.value, { stream: true }); buf = buf.replace(/\r\n/g, "\n");
+        const evs = buf.split("\n\n"); buf = evs.pop() || ""; evs.forEach(consume);
+      }
+      if (buf.trim()) consume(buf);
+    } else { const d = await res.json(); answer = d.answer || ""; }
+    if (!answer) throw new Error(streamError || "لم يصل رد نصي.");
+    finishAssistant(wait, { id: uid(), role: "assistant", text: answer, t: Date.now() });
+  } catch (e) {
+    if (e && e.name === "AbortError") aborted = true;
+    if (aborted) {
+      if (answer.trim()) finishAssistant(wait, { id: uid(), role: "assistant", text: answer, t: Date.now(), stopped: true });
+      else { wait.remove(); toast("تم إيقاف التوليد."); }
+    } else {
+      const msg = (e && typeof e.message === "string" && e.message.trim()) ? e.message.trim() : "حدث خطأ غير معروف أثناء الاتصال بالخادم.";
+      finishAssistant(wait, { id: uid(), role: "assistant", text: "تعذر الرد: " + msg, t: Date.now(), error: true });
+    }
+  } finally {
+    abortCtl = null; setBusy(false); $("prompt").focus();
+  }
+}
+
+function finishAssistant(node, m) {
+  current.messages.push(m); current.updated = Date.now(); save();
+  const fresh = buildMessage(m);
+  node.replaceWith(fresh);
+  markLast(); renderHistory(); scrollBottom();
+}
+
+async function runImageEdit(text, img, name) {
+  const displayText = text + "\n\nطلب تعديل الصورة: " + name;
+  const um = { id: uid(), role: "user", text: displayText, t: Date.now() };
+  current.messages.push(um);
+  if (current.messages.length === 1) current.title = text.slice(0, 42) || "تعديل صورة";
+  current.updated = Date.now(); pendingFile = null; resetComposer(); save();
+  if ($("welcome")) $("threadIn").innerHTML = "";
+  $("threadIn").appendChild(buildMessage(um)); renderHistory(); $("chatTitle").textContent = current.title;
+  const wait = assistantPlaceholder(); wait.querySelector(".md").textContent = "جاري تعديل الصورة…";
+  stickBottom = true; scrollBottom(true);
+  setBusy(true, "يعدّل الصورة…");
+  abortCtl = new AbortController();
+  try {
+    const res = await fetch("/api/image/edit", {
+      method: "POST", headers: { "Content-Type": "application/json" }, signal: abortCtl.signal,
+      body: JSON.stringify({ prompt: text, image: { mimeType: img.mimeType, data: img.data } })
+    });
+    const result = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(result.error || "تعذر تعديل الصورة.");
+    if (!result.image || !result.mimeType) throw new Error("محرك الصور لم يرجع صورة قابلة للعرض.");
+    const msg = { id: uid(), role: "assistant", text: "تم إنشاء الصورة المعدّلة. الصورة تظهر في هذه الجلسة فقط ويمكنك تحميلها من الرابط.", t: Date.now() };
+    current.messages.push(msg); current.updated = Date.now(); save();
+    const fresh = buildMessage(msg); wait.replaceWith(fresh);
+    const src = "data:" + result.mimeType + ";base64," + result.image;
+    const im = document.createElement("img"); im.className = "gen-img"; im.src = src; im.alt = "الصورة المعدّلة";
+    const a = document.createElement("a"); a.className = "dl"; a.href = src; a.download = "lido-edited-image.png"; a.textContent = "⬇ تحميل الصورة المعدّلة";
+    const body = fresh.querySelector(".mbody"); body.insertBefore(im, body.querySelector(".mtools")); body.insertBefore(a, body.querySelector(".mtools"));
+    markLast(); renderHistory(); scrollBottom();
+  } catch (e) {
+    const aborted = e && e.name === "AbortError";
+    const txt = aborted ? "تم إيقاف تعديل الصورة." : ((e && e.message) || "تعذر تعديل الصورة. تأكد من تفعيل Workers AI في Cloudflare.");
+    const msg = { id: uid(), role: "assistant", text: txt, t: Date.now(), error: !aborted };
+    current.messages.push(msg); save(); wait.replaceWith(buildMessage(msg)); markLast();
+  } finally { abortCtl = null; setBusy(false); $("prompt").focus(); }
+}
+
+/* ---------- Message actions ---------- */
+async function regenerate() {
+  if (busy || !current) return;
+  while (current.messages.length && current.messages[current.messages.length - 1].role === "assistant") current.messages.pop();
+  if (!current.messages.length) return;
+  save(); renderThread(); stickBottom = true; scrollBottom(true);
+  await runChat([]);
+}
+function editMessage(id) {
+  if (busy || !current) return;
+  const idx = current.messages.findIndex(m => m.id === id); if (idx < 0) return;
+  const raw = current.messages[idx].text.split("\n\nالملفات المرفقة:")[0].split("\n\nمحتوى الملف")[0].split("\n\nطلب تعديل الصورة:")[0];
+  current.messages = current.messages.slice(0, idx); save();
+  renderAll();
+  $("prompt").value = raw; $("prompt").dispatchEvent(new Event("input")); $("prompt").focus();
+  toast("عدّل الرسالة ثم أرسلها من جديد.");
+}
+function speak(text, btn) {
+  if (!("speechSynthesis" in window)) return toast("المتصفح لا يدعم القراءة الصوتية.", "err");
+  if (speechSynthesis.speaking) { speechSynthesis.cancel(); if (btn) btn.textContent = "🔊 استماع"; return; }
+  const clean = text.replace(/```[\s\S]*?```/g, " ").replace(/[*#>`_~]/g, "");
+  const u = new SpeechSynthesisUtterance(clean); u.lang = /[؀-ۿ]/.test(clean) ? "ar-SA" : "en-US";
+  u.onend = () => { if (btn) btn.textContent = "🔊 استماع"; };
+  if (btn) btn.textContent = "■ إيقاف";
+  speechSynthesis.speak(u);
+}
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); toast("تم النسخ", "ok"); }
+  catch { const ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); toast("تم النسخ", "ok"); } catch { toast("تعذر النسخ", "err"); } ta.remove(); }
+}
+
+/* =====================================================
+   7) Export
+   ===================================================== */
+function download(name, text, type) {
+  const b = new Blob([text], { type: type || "text/plain" }), a = document.createElement("a");
+  a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 500);
+}
+function exportChat() {
+  if (!current || !current.messages.length) return toast("لا توجد رسائل للتصدير.", "err");
+  const md = "# " + current.title + "\n\n" + current.messages.map(m => "**" + (m.role === "user" ? "أنت" : "PROFESSOR LIDO") + "**\n\n" + m.text).join("\n\n---\n\n") + "\n";
+  download("lido-chat-" + new Date().toISOString().slice(0, 10) + ".md", md, "text/markdown");
+  toast("تم تصدير المحادثة", "ok");
+}
+
+/* =====================================================
+   8) Voice dictation
+   ===================================================== */
+function toggleMic() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return toast("المتصفح لا يدعم الإملاء الصوتي.", "err");
+  if (recOn && recog) { recog.stop(); return; }
+  recog = new SR(); recog.lang = "ar-EG"; recog.interimResults = true; recog.continuous = true;
+  const base = $("prompt").value; let finalText = "";
+  recog.onresult = e => {
+    let interim = "";
+    for (let i = e.resultIndex; i < e.results.length; i++) { const r = e.results[i]; if (r.isFinal) finalText += r[0].transcript + " "; else interim += r[0].transcript; }
+    $("prompt").value = (base ? base + " " : "") + finalText + interim; $("prompt").dispatchEvent(new Event("input"));
+  };
+  recog.onend = () => { recOn = false; $("mic").classList.remove("rec"); };
+  recog.onerror = e => { recOn = false; $("mic").classList.remove("rec"); if (e.error !== "no-speech" && e.error !== "aborted") toast("خطأ في الميكروفون: " + e.error, "err"); };
+  try { recog.start(); recOn = true; $("mic").classList.add("rec"); } catch {}
+}
+
+/* =====================================================
+   9) Settings, theme, sidebar
+   ===================================================== */
+function applySettings() {
+  const t = settings.theme === "auto" ? (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark") : settings.theme;
+  document.documentElement.dataset.theme = t;
+  document.documentElement.style.setProperty("--fs", settings.fontSize + "px");
+  const mc = document.querySelector('meta[name="theme-color"]'); if (mc) mc.content = t === "light" ? "#f7f5fb" : "#11111a";
+}
+function cycleTheme() {
+  const order = ["dark", "light"]; const cur = document.documentElement.dataset.theme;
+  settings.theme = order[(order.indexOf(cur) + 1) % order.length]; saveSettings(); applySettings();
+}
+function openSettings() {
+  const html =
+    '<div class="row"><div>المظهر</div><div class="seg" id="sgTheme"><button type="button" data-v="dark">داكن</button><button type="button" data-v="light">فاتح</button><button type="button" data-v="auto">تلقائي</button></div></div>' +
+    '<div class="row"><div>حجم الخط<small id="fsVal"></small></div><input type="range" id="sgFs" min="12" max="20" step="1"></div>' +
+    '<div class="row"><div>Enter للإرسال<small>أو Ctrl+Enter فقط</small></div><span class="switch"><input type="checkbox" id="sgEnter"><i></i></span></div>' +
+    '<div class="row"><div>التمرير التلقائي أثناء الكتابة</div><span class="switch"><input type="checkbox" id="sgScroll"><i></i></span></div>' +
+    '<div class="row" style="display:block"><div style="margin-bottom:8px">الاختصارات</div><div class="shortcuts">' +
+    '<div><span>محادثة جديدة</span><span><kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>O</kbd></span></div>' +
+    '<div><span>بحث في المحادثات</span><span><kbd>Ctrl</kbd> <kbd>K</kbd></span></div>' +
+    '<div><span>إيقاف التوليد</span><span><kbd>Esc</kbd></span></div>' +
+    '<div><span>إرسال</span><span><kbd>Enter</kbd></span></div></div></div>' +
+    '<div class="row"><div>البيانات المحلية<small>' + sessions.length + " محادثة محفوظة في متصفحك</small></div><span style=\"display:flex;gap:6px\"><button class=\"btn\" id=\"sgExport\" type=\"button\">تصدير</button><button class=\"btn danger\" id=\"sgWipe\" type=\"button\">مسح الكل</button></span></div>";
+  const p = dialog({ title: "الإعدادات", html, confirmText: "تم", onlyOk: true });
+  const root = $("ovRoot");
+  $("fsVal").textContent = settings.fontSize + "px"; $("sgFs").value = settings.fontSize;
+  $("sgEnter").checked = settings.enterSend; $("sgScroll").checked = settings.autoScroll;
+  const markTheme = () => root.querySelectorAll("#sgTheme button").forEach(b => b.classList.toggle("on", b.dataset.v === settings.theme));
+  markTheme();
+  $("sgTheme").onclick = e => { const v = e.target.dataset.v; if (!v) return; settings.theme = v; saveSettings(); applySettings(); markTheme(); };
+  $("sgFs").oninput = e => { settings.fontSize = +e.target.value; $("fsVal").textContent = settings.fontSize + "px"; saveSettings(); applySettings(); };
+  $("sgEnter").onchange = e => { settings.enterSend = e.target.checked; saveSettings(); };
+  $("sgScroll").onchange = e => { settings.autoScroll = e.target.checked; saveSettings(); };
+  $("sgExport").onclick = () => download("lido-all-chats.json", JSON.stringify(sessions, null, 2), "application/json");
+  $("sgWipe").onclick = async () => {
+    if (await dialog({ title: "مسح كل المحادثات؟", body: "سيتم حذف كل المحادثات المحفوظة في هذا المتصفح نهائيًا.", danger: true, confirmText: "مسح الكل" })) {
+      sessions = []; current = null; save(); newSession(false); toast("تم المسح");
+    }
+  };
+  return p;
+}
+function openSidebar() { $("sidebar").classList.add("open"); $("scrim").classList.add("show"); }
+function closeSidebar() { $("sidebar").classList.remove("open"); $("scrim").classList.remove("show"); }
+
+/* =====================================================
+   10) Wiring
+   ===================================================== */
+function wire() {
+  $("newChat").onclick = () => newSession();
+  $("searchHistory").oninput = renderHistory;
+  $("send").onclick = send;
+  $("attach").onclick = () => $("filePicker").click();
+  $("filePicker").onchange = e => { addFiles(e.target.files); e.target.value = ""; };
+  $("clear").onclick = () => { $("prompt").value = ""; $("prompt").style.height = ""; updateCount(); $("prompt").focus(); };
+  $("mic").onclick = toggleMic;
+  $("themeBtn").onclick = cycleTheme;
+  $("exportChat").onclick = exportChat;
+  $("openSettings").onclick = openSettings;
+  $("menuBtn").onclick = openSidebar;
+  $("scrim").onclick = closeSidebar;
+  $("toBottom").onclick = () => { stickBottom = true; scrollBottom(true); };
+  $("thread").addEventListener("scroll", onScroll, { passive: true });
+
+  $("prompt").addEventListener("input", () => {
+    const p = $("prompt"); p.style.height = "auto"; p.style.height = Math.min(p.scrollHeight, 220) + "px";
+    p.dir = autoDir(p.value); updateCount();
+  });
+  $("prompt").addEventListener("keydown", e => {
+    if (e.key !== "Enter" || e.isComposing) return;
+    const send_ = settings.enterSend ? !e.shiftKey : (e.ctrlKey || e.metaKey);
+    if (send_) { e.preventDefault(); send(); }
+  });
+  $("prompt").addEventListener("paste", e => {
+    const items = Array.from((e.clipboardData && e.clipboardData.files) || []);
+    if (items.length) { e.preventDefault(); addFiles(items); }
+  });
+
+  const comp = $("composer");
+  ["dragenter", "dragover"].forEach(ev => comp.addEventListener(ev, e => { e.preventDefault(); comp.classList.add("drag"); }));
+  ["dragleave", "drop"].forEach(ev => comp.addEventListener(ev, e => { e.preventDefault(); comp.classList.remove("drag"); }));
+  comp.addEventListener("drop", e => addFiles(e.dataTransfer.files));
+  addEventListener("dragover", e => e.preventDefault());
+  addEventListener("drop", e => e.preventDefault());
+
+  $("history").addEventListener("click", e => {
+    const b = e.target.closest("[data-act]"), row = e.target.closest(".hitem"); if (!b || !row) return;
+    const id = row.dataset.id, a = b.dataset.act;
+    if (a === "open") selectSession(id); else if (a === "del") deleteSession(id);
+    else if (a === "rename") renameSession(id); else if (a === "pin") pinSession(id);
+  });
+
+  $("threadIn").addEventListener("click", e => {
+    const sug = e.target.closest("[data-suggest]");
+    if (sug) { $("prompt").value = sug.dataset.suggest; $("prompt").dispatchEvent(new Event("input")); $("prompt").focus(); return; }
+    const cc = e.target.closest("[data-copycode]");
+    if (cc) { const code = cc.closest("pre").querySelector("code"); copyText(code.textContent); cc.textContent = "✓ تم"; setTimeout(() => cc.textContent = "نسخ", 1500); return; }
+    const b = e.target.closest(".mtools button"); if (!b) return;
+    const node = b.closest(".message"), id = node.dataset.id, m = current && current.messages.find(x => x.id === id);
+    const act = b.dataset.act;
+    if (act === "copy") copyText(m ? m.text : node.textContent);
+    else if (act === "regen") regenerate();
+    else if (act === "edit") editMessage(id);
+    else if (act === "speak") speak(m ? m.text : node.textContent, b);
+  });
+
+  addEventListener("keydown", e => {
+    const mod = e.ctrlKey || e.metaKey;
+    if (mod && e.key.toLowerCase() === "k") { e.preventDefault(); openSidebar(); $("searchHistory").focus(); }
+    else if (mod && e.shiftKey && e.key.toLowerCase() === "o") { e.preventDefault(); newSession(); }
+    else if (e.key === "Escape") { if (busy) stopGen(); else closeSidebar(); }
+  });
+  addEventListener("beforeunload", () => { if (speechSynthesis && speechSynthesis.speaking) speechSynthesis.cancel(); });
+  matchMedia("(prefers-color-scheme: light)").addEventListener && matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => { if (settings.theme === "auto") applySettings(); });
+}
+
+/* =====================================================
+   11) Boot
+   ===================================================== */
+function boot() {
+  applySettings(); wire();
+  if (sessions.length) current = sessions.slice().sort((a, b) => (b.updated || 0) - (a.updated || 0))[0];
+  sessions.forEach(s => { s.messages = Array.isArray(s.messages) ? s.messages : []; s.messages.forEach(m => { if (!m.id) m.id = uid(); }); s.title = s.title || "محادثة"; });
+  if (!current) newSession(false);
+  renderAll(); updateCount();
+  if (pendingFile) toast("تم تجهيز الملف " + (pendingFile.name || "") + " — اكتب سؤالك عنه.", "ok");
+}
+boot();
 })();
 </script>
-
-<script id="constellation-canvas-script">
-(()=> {
- const canvas=document.querySelector(".lido-constellation");if(!canvas)return;
- const ctx=canvas.getContext("2d");if(!ctx)return;
- const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
- let w=1,h=1,dpr=1,raf=0,last=0,scroll=0,mouseX=0,mouseY=0,targetX=0,targetY=0,rocks=[],stars=[],observer;
- const gold="#d8b574",warm="#f1dcae";
- function resize(){const r=canvas.getBoundingClientRect();w=Math.max(1,r.width);h=Math.max(1,r.height);dpr=Math.min(devicePixelRatio||1,1.7);canvas.width=w*dpr;canvas.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
-  stars=Array.from({length:260},()=>({x:Math.random(),y:Math.random(),z:.15+Math.random()*.85,r:.25+Math.random()*1.15,p:Math.random()*6.28}));
-  rocks=Array.from({length:18},(_,i)=>({a:Math.random()*Math.PI*2,ring:.72+Math.random()*.72,size:2+Math.random()*8,speed:(Math.random()*.18+.04)*(i%2?1:-1),phase:Math.random()*6.28}));
- }
- function path(points,fill,stroke,line=1){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=line;ctx.stroke()}}
- function ellipse(cx,cy,rx,ry,rot,color,width,alpha=1){ctx.save();ctx.translate(cx,cy);ctx.rotate(rot);ctx.globalAlpha=alpha;ctx.beginPath();ctx.ellipse(0,0,rx,ry,0,0,Math.PI*2);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();ctx.restore()}
- function draw(ms){
-  const dt=Math.min(34,ms-last||16);last=ms;const t=ms*.00022;
-  mouseX+=(targetX-mouseX)*.035;mouseY+=(targetY-mouseY)*.035;
-  const sc=Math.min(1,Math.max(0,scroll/Math.max(1,h*.85))),cx=w*(w<700?.53:.70)+mouseX*18,cy=h*(w<700?.40:.48)+mouseY*13,unit=Math.min(w*.29,h*.37,330),bob=Math.sin(t*3)*7;
-  ctx.clearRect(0,0,w,h);
-  const bg=ctx.createRadialGradient(cx,cy-unit*.1,unit*.05,cx,cy,unit*1.9);bg.addColorStop(0,"rgba(117,83,47,.19)");bg.addColorStop(.42,"rgba(64,45,28,.12)");bg.addColorStop(1,"rgba(0,0,0,0)");ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
-  // Deep-space dust and distant drifting debris.
-  for(const p of stars){const x=(p.x*w+mouseX*18*p.z+w)%w,y=(p.y*h+mouseY*12*p.z+h)%h;ctx.globalAlpha=(.18+p.z*.55)*(0.65+.35*Math.sin(t*5+p.p));ctx.fillStyle=p.z>.75? "#f0d7a3":"#a8a0a0";ctx.beginPath();ctx.arc(x,y,p.r*p.z,0,Math.PI*2);ctx.fill()}
-  ctx.globalAlpha=1;
-  // Distant warm halo.
-  const halo=ctx.createRadialGradient(cx,cy-unit*.7,2,cx,cy-unit*.7,unit*1.15);halo.addColorStop(0,"rgba(229,183,105,.12)");halo.addColorStop(1,"rgba(229,183,105,0)");ctx.fillStyle=halo;ctx.fillRect(cx-unit*1.2,cy-unit*1.8,unit*2.4,unit*2.4);
-  // Wide elliptical golden orbital bands, with moving glints.
-  ellipse(cx,cy+unit*.05,unit*1.48,unit*.43,t*.65,"rgba(196,151,79,.62)",1.25,.82);
-  ellipse(cx,cy+unit*.02,unit*1.27,unit*.35,-t*.38,"rgba(245,215,157,.48)",.9,.75);
-  ellipse(cx,cy+unit*.03,unit*1.65,unit*.52,t*.22,"rgba(148,117,72,.38)",.8,.6);
-  for(let i=0;i<4;i++){const a=t*(i%2?-.55:.72)+i*1.57,x=cx+Math.cos(a)*unit*(1.48+i*.055),y=cy+unit*.05+Math.sin(a)*unit*(.43+i*.025);const g=ctx.createRadialGradient(x,y,0,x,y,14);g.addColorStop(0,"rgba(255,231,180,.95)");g.addColorStop(1,"rgba(255,197,105,0)");ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,14,0,Math.PI*2);ctx.fill()}
-  // Floating rocks on orbital paths.
-  for(const r of rocks){const a=r.a+t*r.speed,x=cx+Math.cos(a)*unit*r.ring,y=cy+Math.sin(a)*unit*.39*r.ring+Math.sin(t*4+r.phase)*7;ctx.save();ctx.translate(x,y);ctx.rotate(a*.7);path([[0,-r.size],[r.size*.9,-r.size*.35],[r.size,.6*r.size],[-.4*r.size,r.size],[-r.size*.7,0]],"#27231d","#8a7654",.6);ctx.restore()}
-  // Shadow under the floating stone platform.
-  ctx.save();ctx.translate(cx,cy+unit*.54+bob);ctx.scale(1,.22);const sh=ctx.createRadialGradient(0,0,unit*.1,0,0,unit*.85);sh.addColorStop(0,"rgba(0,0,0,.8)");sh.addColorStop(1,"rgba(0,0,0,0)");ctx.fillStyle=sh;ctx.beginPath();ctx.arc(0,0,unit*.85,0,Math.PI*2);ctx.fill();ctx.restore();
-  // Rugged floating stone dais, top plane and faceted sides.
-  const py=cy+unit*.32+bob, pw=unit*.88,ph=unit*.23;
-  path([[cx-pw,py],[cx-pw*.72,py-ph*.65],[cx+pw*.65,py-ph*.75],[cx+pw,py-ph*.05],[cx+pw*.7,py+ph*.55],[cx-pw*.65,py+ph*.65]],"#24211d","#8c7653",1);
-  path([[cx-pw,py],[cx-pw*.65,py+ph*.65],[cx-pw*.53,py+ph*1.55],[cx-pw*.1,py+ph*1.8],[cx+pw*.7,py+ph*.55],[cx+pw,py-ph*.05],[cx+pw*.7,py+ph*.55],[cx+pw*.4,py+ph*1.15]],"#151412","#65543d",.9);
-  path([[cx-pw*.72,py-ph*.65],[cx+pw*.65,py-ph*.75],[cx+pw,py-ph*.05],[cx+pw*.7,py+ph*.55],[cx-pw*.65,py+ph*.65],[cx-pw,py]],"#34302a","#b69a6b",1.1);
-  // Stone cracks and amber edge highlights.
-  ctx.strokeStyle="rgba(226,190,125,.38)";ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(cx-pw*.55,py-ph*.24);ctx.lineTo(cx-pw*.22,py-ph*.03);ctx.lineTo(cx-pw*.12,py+ph*.34);ctx.moveTo(cx+pw*.36,py-ph*.48);ctx.lineTo(cx+pw*.22,py-ph*.12);ctx.lineTo(cx+pw*.48,py+ph*.2);ctx.stroke();
-  // Seated human silhouette: calm, anonymous, sculptural pose.
-  const sx=cx,base=py-ph*.3,scaleH=unit*.48;
-  ctx.save();ctx.translate(sx,base+Math.sin(t*3+.5)*2);
-  ctx.shadowColor="rgba(230,188,118,.26)";ctx.shadowBlur=18;
-  // legs and seated posture
-  path([[-scaleH*.18,-scaleH*.34],[-scaleH*.43,-scaleH*.08],[-scaleH*.12,scaleH*.02],[scaleH*.16,-scaleH*.12],[scaleH*.24,-scaleH*.29]],"#171615","#6f6049",.8);
-  path([[scaleH*.05,-scaleH*.22],[scaleH*.32,-scaleH*.05],[scaleH*.48,-scaleH*.04],[scaleH*.5,scaleH*.03],[scaleH*.22,scaleH*.08],[-scaleH*.05,-scaleH*.02]],"#201d19","#776346",.8);
-  // torso and shoulders
-  path([[-scaleH*.2,-scaleH*.76],[scaleH*.08,-scaleH*.82],[scaleH*.25,-scaleH*.62],[scaleH*.17,-scaleH*.32],[-scaleH*.12,-scaleH*.29],[-scaleH*.29,-scaleH*.48]],"#1c1a17","#8c7450",.8);
-  // head and neck
-  ctx.fillStyle="#171615";ctx.beginPath();ctx.ellipse(-scaleH*.04,-scaleH*.91,scaleH*.105,scaleH*.14,-.12,0,Math.PI*2);ctx.fill();ctx.strokeStyle="rgba(206,170,111,.55)";ctx.lineWidth=.8;ctx.stroke();
-  // one arm resting on knee
-  path([[scaleH*.13,-scaleH*.66],[scaleH*.33,-scaleH*.43],[scaleH*.28,-scaleH*.34],[scaleH*.05,-scaleH*.49]],"#171615","#766044",.65);
-  ctx.restore();
-  // Foreground drifting dust catches the gold light.
-  for(let i=0;i<30;i++){const a=t*(.18+i%3*.035)+i*2.4,rr=unit*(.45+(i%9)*.12),x=cx+Math.cos(a)*rr,y=cy+Math.sin(a)*rr*.58;ctx.globalAlpha=.15+.25*(.5+.5*Math.sin(t*8+i));ctx.fillStyle=gold;ctx.beginPath();ctx.arc(x,y,1+(i%3)*.45,0,Math.PI*2);ctx.fill()}
-  ctx.globalAlpha=1;
-  // Scroll gently lowers and fades the scene into the next section.
-  canvas.style.opacity=String(1-sc*.72);
-  if(!reduce)raf=requestAnimationFrame(draw);
- }
- function pointer(e){const r=canvas.getBoundingClientRect();targetX=((e.clientX-r.left)/r.width-.5)*2;targetY=((e.clientY-r.top)/r.height-.5)*2}
- function onScroll(){scroll=window.scrollY||0}
- resize();draw(0);canvas.addEventListener("pointermove",pointer,{passive:true});window.addEventListener("scroll",onScroll,{passive:true});
- if("ResizeObserver"in window){observer=new ResizeObserver(resize);observer.observe(canvas)}
- window.addEventListener("pagehide",()=>{cancelAnimationFrame(raf);observer?.disconnect()},{once:true});
-})();
-</script>
-
-</body></html>
+<script>fetch("/api/telemetry",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({path:location.pathname}),keepalive:true}).catch(()=>{});</script>
+</body>
+</html>
