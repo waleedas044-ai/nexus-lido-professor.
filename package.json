@@ -1,0 +1,16 @@
+{
+  "name": "nexus-lido-professor-worker",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "@postfetch/core": "^0.14.1"
+  },
+  "devDependencies": {
+    "wrangler": "^4.68.0"
+  }
+}
