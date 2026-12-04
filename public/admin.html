@@ -536,6 +536,11 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px}
           <button class="btn small" id="lgReload">تحديث</button></div>
         <div class="scroll"><table class="tbl"><thead><tr><th>الوقت</th><th>النتيجة</th><th>IP</th><th>النظام</th><th>المتصفح</th><th>الدولة</th><th>البصمة</th></tr></thead><tbody id="lgRows"></tbody></table></div>
       </div>
+      <div class="panel mt">
+        <div class="panel-head"><div><h2>سجل الأحداث الأمنية</h2><p class="muted" style="margin:0">محاولات رفع الملفات المرفوضة ومحاولات الدخول الفاشلة. تُحفظ لمدة 90 يومًا.</p></div>
+          <button class="btn small" id="secReload">تحديث</button></div>
+        <div class="scroll"><table class="tbl"><thead><tr><th>الوقت</th><th>الحدث</th><th>IP</th><th>الملف</th><th>النوع المعلن</th><th>النوع الحقيقي</th><th>الحجم</th><th>السبب</th></tr></thead><tbody id="secRows"></tbody></table></div>
+      </div>
     </section>
 
     <!-- Audit -->
@@ -1507,6 +1512,16 @@ async function loadLogins() {
     $("lgRows").innerHTML = (d.items || []).map(v => "<tr><td>" + esc(fmtTime(v.t)) + '</td><td><span class="badge ' + (v.ok ? "ok" : "bad") + '">' + (v.ok ? "نجاح" : "فشل") + '</span></td><td class="ltr">' + esc(v.ip) + "</td><td>" + esc(v.os) + "</td><td>" + esc(v.br) + "</td><td>" + esc(v.cc || "—") + '</td><td class="ltr">' + esc(v.fp) + "</td></tr>").join("") || '<tr><td colspan="7" class="muted">لا توجد محاولات مسجلة.</td></tr>';
   } catch (e) { $("lgRows").innerHTML = '<tr><td colspan="7" class="muted">' + esc(e.message) + "</td></tr>"; }
 }
+
+async function loadSecurityEvents() {
+  try {
+    const d = await api("/api/admin/security?limit=100");
+    $("secRows").innerHTML = (d.items || []).map(v => {
+      const kind = v.kind === "admin_login_failed" ? "دخول إدارة فاشل" : "رفع ملف مرفوض";
+      return "<tr><td>" + esc(fmtTime(v.t)) + '</td><td><span class="badge bad">' + kind + "</span></td><td class=\"ltr\">" + esc(v.ip || "—") + "</td><td>" + esc(v.filename || "—") + '</td><td class="ltr">' + esc(v.claimedType || "—") + '</td><td class="ltr">' + esc(v.realType || "—") + '</td><td class="num">' + esc(num(v.size || 0)) + "</td><td>" + esc(v.reason || "—") + "</td></tr>";
+    }).join("") || '<tr><td colspan="8" class="muted">لا توجد أحداث أمنية مسجلة حتى الآن.</td></tr>';
+  } catch (e) { $("secRows").innerHTML = '<tr><td colspan="8" class="muted">' + esc(e.message) + "</td></tr>"; }
+}
 function renderSecurity() {
   $("idleSel").value = String(readLS(LS.idle, 30));
   $("sessStart").textContent = state.loginAt ? fmtTime(state.loginAt) : "—";
@@ -1553,7 +1568,7 @@ function route() {
   if (id === "analytics") renderAnalytics();
   if (id === "activity") renderLog();
   if (id === "backup") renderSnaps();
-  if (id === "security") { renderSecurity(); loadBlocklist(); loadLogins(); }
+  if (id === "security") { renderSecurity(); loadBlocklist(); loadLogins(); loadSecurityEvents(); }
   if (id === "visitors") loadVisitors(true);
   if (id === "inbox") loadInbox(true);
   if (id === "audit") loadAudit();
@@ -1665,6 +1680,7 @@ function wire() {
     catch (er) { toast("❌ " + er.message, "err"); }
   });
   $("lgReload").addEventListener("click", loadLogins);
+  $("secReload").addEventListener("click", loadSecurityEvents);
   document.addEventListener("click", e => {
     const q = e.target.closest("[data-quick]"), g = e.target.closest("[data-go]"), n = e.target.closest("[data-new]");
     if (q) quickToggle(q.dataset.quick === "chat" ? "featureChat" : "maintenance");
