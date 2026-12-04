@@ -590,7 +590,7 @@ const DOWNLOAD_HOSTS = [
 function isAllowedSocialPost(value) {
   try {
     const parsed = new URL(value);
-    if (parsed.protocol !== "https:" || parsed.username || parsed.password) return false;
+    if (parsed.protocol !== "https:" || parsed.username || parsed.password || (parsed.port && parsed.port !== "443")) return false;
     const host = parsed.hostname.toLowerCase();
     return DOWNLOAD_HOSTS.some(domain => host === domain || host.endsWith("." + domain));
   } catch {
@@ -618,7 +618,8 @@ async function downloadRateGate(request, env) {
 
 function safeDownloadFilename(value, fallback) {
   const name = String(value || fallback || "NEXUS-LIDO-media")
-    .replace(/[\\/\\r\\n"]/g, "_")
+    .replace(/[\\/]/g, "_")
+    .replace(/[\\r\\n"]/g, "_")
     .replace(/[^a-zA-Z0-9._ -]/g, "_")
     .replace(/\s+/g, "_")
     .replace(/^\.+/, "")
