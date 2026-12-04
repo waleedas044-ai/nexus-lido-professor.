@@ -4,6 +4,12 @@
   "main": "src/worker.js",
   "compatibility_date": "2026-12-02",
   "workers_dev": true,
+  "kv_namespaces": [
+    {
+      "binding": "ADMIN_KV",
+      "id": "ee56d83e320b432fb064fbca8e60a4b5"
+    }
+  ],
   "ratelimits": [
     {
       "name": "DOWNLOAD_LIMIT",
