@@ -26,7 +26,7 @@ const BOOLS = ["maintenance", "featureChat", "featureStudio", "featureFiles", "f
 const SCHEMAS = {
   pages: {
     title: { max: 120, req: 1 }, slug: { max: 80, req: 1, slug: 1 }, image: { max: 300, img: 1 },
-    content: { max: 60000 }, published: { bool: 1 }
+    content: { max: 60000 }, publishAt: { max: 30, iso: 1 }, published: { bool: 1 }
   },
   branches: {
     name: { max: 100, req: 1 }, city: { max: 80 }, address: { max: 300 }, phone: { max: 40 },
@@ -34,7 +34,7 @@ const SCHEMAS = {
   },
   posts: {
     title: { max: 140, req: 1 }, category: { max: 60 }, excerpt: { max: 300 }, image: { max: 300, img: 1 },
-    content: { max: 60000 }, date: { max: 10, date: 1 }, pinned: { bool: 1 }, published: { bool: 1 }
+    content: { max: 60000 }, date: { max: 10, date: 1 }, publishAt: { max: 30, iso: 1 }, pinned: { bool: 1 }, published: { bool: 1 }
   }
 };
 const MAX_ITEMS = 500;
@@ -183,6 +183,7 @@ function cleanItem(name, body) {
     if (r.url && v && !/^https?:\/\//i.test(v)) throw Error("الرابط يجب أن يبدأ بـ http(s)://");
     if (r.img && v && !/^(https?:\/\/|\/api\/media\/)/i.test(v)) throw Error("رابط الصورة غير صالح.");
     if (r.date && v && !/^\d{4}-\d{2}-\d{2}$/.test(v)) throw Error("تاريخ غير صالح.");
+    if (r.iso && v && isNaN(Date.parse(v))) throw Error("تاريخ الجدولة غير صالح.");
     out[k] = v;
   }
   return out;
@@ -302,7 +303,8 @@ async function publicSettings(env) {
 }
 async function publicCol(env, name) {
   if (!SCHEMAS[name]) return fail("غير موجود", 404);
-  const items = (await getCol(env, name)).filter(i => i.published);
+  const now = Date.now();
+  const items = (await getCol(env, name)).filter(i => i.published && (!i.publishAt || Date.parse(i.publishAt) <= now));
   return json({ items }, 200, { "Cache-Control": "public, max-age=10" });
 }
 async function track(req, env, ctx) {
@@ -311,7 +313,10 @@ async function track(req, env, ctx) {
   if (rec.br === "Bot") return json({ ok: true });
   const bl = await getBlocklist(env);
   if (bl.ip[rec.ip] || bl.fp[rec.fp]) return json({ blocked: true }, 403);
+  const onlineKey = "online:" + (rec.fp !== "unknown" ? rec.fp : rec.ip);
+  if (body.ping) { await kv(env).put(onlineKey, "1", { expirationTtl: 60 }); return json({ ok: true }); }
   const job = (async () => {
+    await kv(env).put(onlineKey, "1", { expirationTtl: 60 });
     await bump(env, "stat:" + today() + ":views");
     const seenKey = "seen:" + (rec.fp !== "unknown" ? rec.fp : rec.ip);
     if (!(await kv(env).get(seenKey))) {
@@ -323,8 +328,82 @@ async function track(req, env, ctx) {
   return json({ ok: true });
 }
 
+/* ---------------- contact form (inbox) ---------------- */
+async function adjUnread(env, d) {
+  const v = Math.max(0, (+(await kv(env).get("inbox:unread")) || 0) + d);
+  await kv(env).put("inbox:unread", String(v));
+}
+async function contact(req, env) {
+  const body = await readJson(req, 8000).catch(() => null);
+  if (!body) return fail("طلب غير صالح");
+  if (body.website) return json({ ok: true }); // honeypot ضد البوتات
+  const rec = visitorRecord(req, body), bl = await getBlocklist(env);
+  if (bl.ip[rec.ip] || bl.fp[rec.fp]) return fail("غير مسموح", 403);
+  const name = clip(body.name, 80).trim(), contactV = clip(body.contact, 120).trim(), message = clip(body.message, 3000).trim();
+  if (!name || !contactV || message.length < 5) return fail("أكمل الاسم ووسيلة التواصل والرسالة.");
+  const rl = "rl:contact:" + rec.ip, n = +(await kv(env).get(rl)) || 0;
+  if (n >= 5) return fail("رسائل كثيرة. حاول لاحقًا.", 429);
+  await kv(env).put(rl, String(n + 1), { expirationTtl: 3600 });
+  const t = Date.now();
+  const meta = { t, name: clip(name, 40), contact: clip(contactV, 50), preview: clip(message, 60), read: false };
+  await kv(env).put("msg:" + revStamp() + ":" + rid(), JSON.stringify({ name, contact: contactV, message, ip: rec.ip, fp: rec.fp, t }), { metadata: meta, expirationTtl: 180 * 86400 });
+  await adjUnread(env, 1);
+  return json({ ok: true });
+}
+const okKey = (k, pre) => typeof k === "string" && k.startsWith(pre) && k.length < 80;
+
+async function inboxRoute(req, env, url, parts) {
+  if (parts[3] === "msg" && req.method === "GET") {
+    const key = url.searchParams.get("key");
+    if (!okKey(key, "msg:")) return fail("مفتاح غير صالح");
+    const v = await kv(env).get(key, "json");
+    return v ? json(v) : fail("الرسالة غير موجودة", 404);
+  }
+  if (parts[3] === "read" && req.method === "POST") {
+    const { key } = await readJson(req, 1000);
+    if (!okKey(key, "msg:")) return fail("مفتاح غير صالح");
+    const { value, metadata } = await kv(env).getWithMetadata(key, "text");
+    if (value == null) return fail("الرسالة غير موجودة", 404);
+    if (metadata && !metadata.read) {
+      await kv(env).put(key, value, { metadata: { ...metadata, read: true }, expirationTtl: 180 * 86400 });
+      await adjUnread(env, -1);
+    }
+    return json({ ok: true });
+  }
+  if (req.method === "DELETE") {
+    const { key } = await readJson(req, 1000);
+    if (!okKey(key, "msg:")) return fail("مفتاح غير صالح");
+    const { metadata } = await kv(env).getWithMetadata(key, "text");
+    await kv(env).delete(key);
+    if (metadata && !metadata.read) await adjUnread(env, -1);
+    return json({ ok: true });
+  }
+  if (req.method === "GET") {
+    const limit = Math.min(100, +url.searchParams.get("limit") || 50);
+    const res = await kv(env).list({ prefix: "msg:", limit, cursor: url.searchParams.get("cursor") || undefined });
+    return json({ items: res.keys.map(k => ({ key: k.name, ...(k.metadata || {}) })), cursor: res.list_complete ? null : res.cursor });
+  }
+  return fail("طريقة غير مدعومة", 405);
+}
+
+/* ---------------- audit log ---------------- */
+async function audit(env, req, action) {
+  await writeLog(env, "audit:", { t: Date.now(), action: clip(action, 120), ip: clientIp(req), fp: clip(req.headers.get("X-Lido-FP") || "", 32) }, LOGIN_TTL);
+}
+
 /* ---------------- main router ---------------- */
 export async function handleApi(req, env, ctx) {
+  const res = await handleApiInner(req, env, ctx);
+  try {
+    const p = new URL(req.url).pathname;
+    if (res && res.status < 400 && req.method !== "GET" && p.startsWith("/api/admin/") && p !== "/api/admin/login" && !p.startsWith("/api/admin/inbox/read")) {
+      const job = audit(env, req, req.method + " " + p.replace("/api/admin/", ""));
+      if (ctx && ctx.waitUntil) ctx.waitUntil(job); else await job;
+    }
+  } catch { /* التدقيق لا يجب أن يكسر الطلب */ }
+  return res;
+}
+async function handleApiInner(req, env, ctx) {
   const url = new URL(req.url), p = url.pathname;
   if (!p.startsWith("/api/")) return null;
   const parts = p.split("/").filter(Boolean); // ["api", ...]
@@ -332,6 +411,7 @@ export async function handleApi(req, env, ctx) {
   try {
     // public
     if (p === "/api/track" && req.method === "POST") return await track(req, env, ctx);
+    if (p === "/api/contact" && req.method === "POST") return await contact(req, env);
     if (p === "/api/public/settings" && req.method === "GET") return await publicSettings(env);
     if (parts[1] === "public" && parts[2] === "col" && req.method === "GET") return await publicCol(env, parts[3]);
     if (parts[1] === "media" && req.method === "GET" && parts[2]) return await mediaServe(env, parts[2]);
@@ -344,12 +424,13 @@ export async function handleApi(req, env, ctx) {
     const route = parts[2];
 
     if (route === "overview" && req.method === "GET") {
-      const [settings, stats, pages, branches, posts, media] = await Promise.all([
-        getSettings(env), buildStats(env), getCol(env, "pages"), getCol(env, "branches"), getCol(env, "posts"), getCol(env, "media")
+      const [settings, stats, pages, branches, posts, media, unread, online] = await Promise.all([
+        getSettings(env), buildStats(env), getCol(env, "pages"), getCol(env, "branches"), getCol(env, "posts"), getCol(env, "media"),
+        kv(env).get("inbox:unread"), kv(env).list({ prefix: "online:", limit: 1000 })
       ]);
       return json({
-        settings, stats, services: { geminiConfigured: !!env.GEMINI_API_KEY },
-        counts: { pages: pages.length, branches: branches.length, posts: posts.length, media: media.length }
+        settings, stats, online: online.keys.length, services: { geminiConfigured: !!env.GEMINI_API_KEY },
+        counts: { pages: pages.length, branches: branches.length, posts: posts.length, media: media.length, unread: +unread || 0 }
       });
     }
 
@@ -366,6 +447,8 @@ export async function handleApi(req, env, ctx) {
       if (req.method === "DELETE" && parts[3]) return await mediaDelete(env, parts[3]);
     }
 
+    if (route === "inbox") return await inboxRoute(req, env, url, parts);
+    if (route === "audit" && req.method === "GET") return await listLog(env, "audit:", url);
     if (route === "visitors" && req.method === "GET") return await listLog(env, "v:", url);
     if (route === "logins" && req.method === "GET") return await listLog(env, "login:", url);
 
