@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080000">
+<meta name="description" content="أداة NEXUS LIDO لتحميل الوسائط العامة التي تملكها أو لديك إذن بحفظها.">
+<title>تنزيل الوسائط | NEXUS LIDO PROFESSOR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--red:#d20b18;--line:#e22b343b;--muted:#b6a5a5}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#41070b 0,transparent 45%),#080607;color:#fff;font-family:Cairo,Arial,sans-serif}
+.wrap{width:min(760px,calc(100% - 28px));margin:0 auto;padding:24px 0 55px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:55px}
+.brand{font:900 13px Montserrat,Cairo,sans-serif;letter-spacing:.04em;color:#fff;text-decoration:none}
+.back{color:#f5c6c6;text-decoration:none;font-size:12px;border:1px solid var(--line);border-radius:30px;padding:8px 13px}
+.hero{text-align:center;margin-bottom:25px}
+.kicker{font:800 10px Montserrat,Cairo,sans-serif;letter-spacing:.18em;color:#ff555e}
+h1{font-size:clamp(32px,7vw,54px);line-height:1.25;margin:12px 0}
+h1 span{color:#ef2632}
+.lead{max-width:570px;margin:auto;color:#cbbcbc;font-size:13px;line-height:2}
+.panel{padding:22px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(145deg,#1b1012ed,#0d090aed);box-shadow:0 22px 70px #0008}
+label{display:block;font-size:12px;font-weight:800;margin-bottom:8px}
+input[type=url]{width:100%;padding:15px;border-radius:12px;border:1px solid #ffffff24;background:#080607;color:#fff;font:13px Cairo,Arial;outline:none;direction:ltr;text-align:left}
+input:focus{border-color:#e33b45}
+.primary{width:100%;margin-top:12px;padding:13px;border:0;border-radius:12px;background:linear-gradient(120deg,#8f0710,#e21b27);color:#fff;font:800 13px Cairo;cursor:pointer}
+.primary:disabled{opacity:.55;cursor:wait}
+.status{min-height:24px;margin:12px 2px 0;color:#e6bcbc;font-size:12px;line-height:1.8}
+.results{display:grid;gap:12px;margin-top:16px}
+.item{padding:16px;border:1px solid #ffffff1b;border-radius:15px;background:#090607b8}
+.itemhead{display:flex;align-items:center;gap:12px}
+.symbol{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:#4b090f;color:#ff6970;font-size:20px}
+.itemtitle{font-size:13px;font-weight:800;overflow-wrap:anywhere}
+.itemmeta{font-size:11px;color:var(--muted);margin-top:3px;direction:ltr;text-align:right}
+.downloadrow{display:flex;gap:9px;margin-top:14px}
+select{min-width:0;flex:1;padding:10px;border:1px solid #ffffff25;border-radius:10px;background:#100b0c;color:#fff;font:12px Cairo}
+.download{padding:10px 16px;border:1px solid #e32b3655;border-radius:10px;background:#35080d;color:#fff;font:800 12px Cairo;cursor:pointer}
+.note{margin-top:18px;padding:13px 15px;border:1px solid #ffffff17;border-radius:12px;color:#c5b5b5;font-size:11px;line-height:1.9}
+.note strong{color:#ff9a9f}
+.footer{text-align:center;margin-top:28px;color:#756b6c;font-size:10px}
+@media(max-width:480px){.top{margin-bottom:38px}.panel{padding:16px}.downloadrow{flex-direction:column}.download{width:100%}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <a class="brand" href="/">NEXUS LIDO PROFESSOR</a>
+    <a class="back" href="/">العودة للرئيسية</a>
+  </header>
+  <section class="hero">
+    <div class="kicker">NEXUS MEDIA TOOL</div>
+    <h1>تنزيل <span>الوسائط</span></h1>
+    <p class="lead">ضع رابط منشور عام، وسنعرض الملفات المتاحة. اختر الملف والجودة المفضلة، وسيحاول النظام جلب أقرب جودة توفرها المنصة.</p>
+  </section>
+  <section class="panel">
+    <form id="resolveForm">
+      <label for="postUrl">رابط المنشور</label>
+      <input id="postUrl" type="url" inputmode="url" placeholder="https://..." autocomplete="url" maxlength="2048" required>
+      <button class="primary" id="resolveButton" type="submit">فحص الرابط وعرض الملفات</button>
+    </form>
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+    <div class="results" id="results"></div>
+  </section>
+  <aside class="note"><strong>تنبيه مهم:</strong> استخدم الأداة فقط للمحتوى الذي أنشأته أو لديك إذن بحفظه. لا تدعم المنشورات الخاصة أو التي تتطلب تسجيل دخول أو تقييدًا عمريًا، ولا تتجاوز أنظمة الحماية أو حقوق أصحاب المحتوى. الجودة المختارة هي تفضيل للحجم، وقد تعيد المنصة جودة أقرب متاحة.</aside>
+  <footer class="footer">NEXUS LIDO PROFESSOR · Media tools</footer>
+</main>
+<script>
+const form=document.getElementById("resolveForm");
+const urlInput=document.getElementById("postUrl");
+const button=document.getElementById("resolveButton");
+const statusBox=document.getElementById("status");
+const results=document.getElementById("results");
+const labels={360:"توفير بيانات · 360",720:"متوازن · 720",1080:"أفضل متاح · 1080"};
+function setStatus(message){statusBox.textContent=message;}
+function makeDownloadForm(source,item,quality){
+  const form=document.createElement("form");
+  form.method="POST";
+  form.action="/api/download/file";
+  form.className="download-form";
+  const fields={url:source,index:String(item.index),quality:String(quality)};
+  for(const [name,value] of Object.entries(fields)){
+    const input=document.createElement("input");
+    input.type="hidden";input.name=name;input.value=value;form.append(input);
+  }
+  const submit=document.createElement("button");
+  submit.type="submit";submit.className="download";submit.textContent="تنزيل الملف";
+  form.append(submit);
+  return form;
+}
+function renderItems(data,source){
+  results.replaceChildren();
+  for(const item of data.items||[]){
+    const card=document.createElement("article");card.className="item";
+    const head=document.createElement("div");head.className="itemhead";
+    const symbol=document.createElement("div");symbol.className="symbol";symbol.textContent=item.kind==="video"?"▶":item.kind==="audio"?"♫":"▧";
+    const info=document.createElement("div");
+    const title=document.createElement("div");title.className="itemtitle";title.textContent=item.filename||("ملف "+(item.index+1));
+    const meta=document.createElement("div");meta.className="itemmeta";meta.textContent=(item.kind||"media")+" · "+(item.mime||"");
+    info.append(title,meta);head.append(symbol,info);card.append(head);
+    const row=document.createElement("div");row.className="downloadrow";
+    const select=document.createElement("select");select.setAttribute("aria-label","الجودة المفضلة");
+    for(const quality of data.qualities||[360,720,1080]){
+      const option=document.createElement("option");option.value=String(quality);option.textContent=labels[quality]||String(quality);select.append(option);
+    }
+    select.value="720";
+    const downloadForm=makeDownloadForm(source,item,Number(select.value));
+    select.addEventListener("change",()=>{downloadForm.querySelector('[name="quality"]').value=select.value;});
+    row.append(select,downloadForm);card.append(row);results.append(card);
+  }
+  if(!data.items?.length)setStatus("لم يتم العثور على ملفات وسائط متاحة.");
+  else setStatus("تم العثور على "+data.items.length+" ملف/ملفات. اختر الجودة ثم اضغط تنزيل.");
+}
+form.addEventListener("submit",async event=>{
+  event.preventDefault();
+  const source=urlInput.value.trim();
+  if(!source)return;
+  button.disabled=true;button.textContent="جارٍ فحص الرابط…";results.replaceChildren();setStatus("يتم التحقق من المنشور العام…");
+  try{
+    const response=await fetch("/api/download/resolve",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url:source})});
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(data.error||"تعذّر فحص الرابط.");
+    renderItems(data,source);
+  }catch(error){setStatus(error.message||"حدث خطأ غير متوقع.");}
+  finally{button.disabled=false;button.textContent="فحص الرابط وعرض الملفات";}
+});
+</script>
+</body>
+</html>
