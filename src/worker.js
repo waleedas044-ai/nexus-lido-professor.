@@ -4,6 +4,23 @@ import { handleApi as handleAdminApi } from "../public/admin-api.mjs";
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    // Serve the original hero image and Cairo font through this origin so crawlers do not have to follow third-party redirects.
+    const mediaSources = {
+      "/media/hero.webp": ["https://github.com/user-attachments/assets/7b0ef153-70ca-4dfb-b56c-e25927f07a7c", "image/webp"],
+      "/media/cairo.woff2": ["https://fonts.gstatic.com/s/cairo/v31/SLXVc1nY6HkvangtZmpQdkhzfH5lkSscQyyS8p4_RHH1.woff2", "font/woff2"]
+    };
+    if (mediaSources[url.pathname]) {
+      if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method not allowed", { status: 405 });
+      try {
+        const [source, contentType] = mediaSources[url.pathname];
+        const upstream = await fetch(source, { redirect: "follow", headers: { "User-Agent": "Mozilla/5.0" } });
+        if (!upstream.ok) return new Response("Media source unavailable", { status: 502 });
+        const headers = new Headers({ "Content-Type": upstream.headers.get("Content-Type") || contentType, "Cache-Control": "public, max-age=86400, s-maxage=604800", "X-Content-Type-Options": "nosniff" });
+        return new Response(request.method === "HEAD" ? null : upstream.body, { status: 200, headers });
+      } catch {
+        return new Response("Media source unavailable", { status: 502 });
+      }
+    }
     if (url.pathname === "/api/download/resolve") return resolveSocialMedia(request, env, url, false);
     if (url.pathname === "/api/download/file") return resolveSocialMedia(request, env, url, true);
 
