@@ -11,7 +11,7 @@
    وفي مسار الشات استدعِ:  if (await isBlocked(request, env)) return 403;  ثم  await bumpChat(env);
    ============================================================ */
 
-const kv = env => env.LIDO_KV || env.KV || env.SETTINGS_KV;
+const kv = env => env.ADMIN_KV || env.LIDO_KV || env.KV || env.SETTINGS_KV;
 
 const DEFAULTS = {
   siteTitle: "Professor Lido | وليد أشرف",
