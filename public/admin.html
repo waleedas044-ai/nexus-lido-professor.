@@ -566,7 +566,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px}
 <!-- Save bar -->
 <div class="savebar" id="savebar" role="region" aria-label="حفظ التغييرات">
   <div class="inner">
-    <span><b id="dirtyCount">0</b> تغييرات غير محفوظة</span>
+    <span><b id="dirtyCount">0</b> تغييرات غير محفوظة <span id="autosaveStatus" class="muted" aria-live="polite">الحفظ التلقائي جاهز</span></span>
     <button class="btn primary" id="save" type="button">حفظ <span class="kbd">Ctrl+S</span></button>
     <button class="btn" id="discard" type="button">تراجع</button>
   </div>
@@ -629,6 +629,7 @@ const state = {
   siteOk: null
 };
 let autoTimer = null, idleTimer = null, tickTimer = null;
+let autoSaveTimer = null, autoSaveBusy = false, autoSaveAgain = false;
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
 const num = n => (Number.isFinite(+n) ? (+n).toLocaleString("en") : "—");
@@ -852,29 +853,39 @@ function onInput(e) {
   state.draft[key] = el.type === "checkbox" ? el.checked : el.value;
   syncInputs(key, el);
   refreshDerived();
+  scheduleAutoSave();
 }
 
 function refreshDerived() {
   const dk = dirtyKeys();
   $("dirtyCount").textContent = dk.length;
-  $("savebar").classList.toggle("show", dk.length > 0);
+  $("savebar").classList.toggle("show", dk.length > 0 || autoSaveBusy);
   renderTokens(); renderSeo(); renderAnnounce(); renderServices(); renderNavBadges();
   validate(true);
+  if (!dk.length && !autoSaveBusy) $("autosaveStatus").textContent = "كل التغييرات محفوظة";
+}
+
+function scheduleAutoSave() {
+  if (autoSaveBusy) { autoSaveAgain = true; $("autosaveStatus").textContent = "تغييرات جديدة — ستُحفظ بعد الحالية"; return; }
+  clearTimeout(autoSaveTimer);
+  if (!dirtyKeys().length) return;
+  $("autosaveStatus").textContent = "سيتم الحفظ تلقائيًا…";
+  autoSaveTimer = setTimeout(() => save(true), 500);
 }
 
 function bindForm() {
   document.addEventListener("input", onInput);
   document.addEventListener("change", onInput);
   $("tokRange").addEventListener("input", e => {
-    state.draft.maxOutputTokens = e.target.value; syncInputs("maxOutputTokens"); refreshDerived();
+    state.draft.maxOutputTokens = e.target.value; syncInputs("maxOutputTokens"); refreshDerived(); scheduleAutoSave();
   });
   $("tokPresets").addEventListener("click", e => {
     const v = e.target.dataset.v; if (!v) return;
-    state.draft.maxOutputTokens = v; syncInputs("maxOutputTokens"); refreshDerived();
+    state.draft.maxOutputTokens = v; syncInputs("maxOutputTokens"); refreshDerived(); scheduleAutoSave();
   });
   $("annTemplates").addEventListener("click", e => {
     if (e.target.dataset.t === undefined) return;
-    state.draft.announcement = e.target.dataset.t; syncInputs("announcement"); refreshDerived();
+    state.draft.announcement = e.target.dataset.t; syncInputs("announcement"); refreshDerived(); scheduleAutoSave();
   });
 }
 
@@ -1113,7 +1124,8 @@ function applyToDraft(obj, label) {
   const n = normalize(obj);
   FIELDS.forEach(k => { state.draft[k] = n[k]; syncInputs(k); });
   refreshDerived();
-  toast(label + " — راجع التغييرات ثم اضغط حفظ", "ok");
+  scheduleAutoSave();
+  toast(label + " — سيتم حفظ التغييرات تلقائيًا", "ok");
 }
 async function doImport(file) {
   const st = $("importStatus"); st.style.display = "block";
@@ -1179,35 +1191,62 @@ function diffHtml(keys) {
   }).join("") + "</div>";
 }
 
-async function save() {
+async function save(silent = false) {
+  if (autoSaveBusy) { autoSaveAgain = true; return; }
   const keys = dirtyKeys();
-  if (!keys.length) return toast("لا توجد تغييرات.");
-  if (!validate()) return toast("صحّح الأخطاء أولًا.", "err");
-  const risky = keys.includes("maintenance") && state.draft.maintenance;
-  const ok = await modal({
-    title: "تأكيد الحفظ", html: (risky ? '<div class="notice" style="margin-bottom:10px">⚠ تفعيل وضع الصيانة سيوقف الشات فورًا.</div>' : "") + "<div>التغييرات التالية ستُطبّق على الموقع:</div>" + diffHtml(keys),
-    confirmText: "حفظ الآن", danger: risky
-  });
-  if (!ok) return;
-  const btn = $("save"); btn.disabled = true;
-  const body = {};
-  FIELDS.forEach(k => { body[k] = state.draft[k]; });
+  if (!keys.length) {
+    if (!silent) toast("كل التغييرات محفوظة.", "ok");
+    return;
+  }
+  if (!validate()) {
+    $("autosaveStatus").textContent = "راجع الحقول المحددة قبل الحفظ";
+    if (!silent) toast("صحّح الأخطاء أولًا.", "err");
+    return;
+  }
+
+  clearTimeout(autoSaveTimer);
+  autoSaveBusy = true;
+  autoSaveAgain = false;
+  const snapshot = { ...state.draft };
+  const btn = $("save");
+  btn.disabled = true;
+  $("autosaveStatus").textContent = "جارٍ الحفظ على الخادم…";
+  refreshDerived();
+
   try {
-    pushSnapshot(state.server, "قبل الحفظ");
-    const d = await api("/api/admin/settings", { method: "PUT", body: JSON.stringify(body) });
-    state.server = normalize(d.settings || body);
-    state.draft = { ...state.server };
-    FIELDS.forEach(k => syncInputs(k));
-    log("ok", "حفظ الإعدادات: " + keys.map(k => LABELS[k]).join("، "));
-    toast("تم حفظ الإعدادات. ستظهر تلقائيًا للزوار خلال ثوانٍ دون تحميل يدوي.", "ok");
-    renderAll();
+    pushSnapshot(state.server, "قبل الحفظ التلقائي");
+    const d = await api("/api/admin/settings", {
+      method: "PUT",
+      body: JSON.stringify(snapshot)
+    });
+    const saved = normalize(d.settings || snapshot);
+    state.server = saved;
+    FIELDS.forEach(k => {
+      // Keep newer typing intact if it happened while this request was in flight.
+      if (same(state.draft[k], snapshot[k])) state.draft[k] = saved[k];
+      syncInputs(k);
+    });
+    log("ok", "حفظ تلقائي: " + keys.map(k => LABELS[k]).join("، "));
+    $("autosaveStatus").textContent = "تم الحفظ ✓ — سيظهر للزوار خلال ثوانٍ";
+    if (!silent) toast("تم حفظ الإعدادات وتطبيقها تلقائيًا.", "ok");
   } catch (e) {
-    log("err", "فشل الحفظ: " + e.message);
+    log("err", "فشل الحفظ التلقائي: " + e.message);
+    $("autosaveStatus").textContent = "تعذّر الحفظ — التعديلات ما زالت محفوظة في النموذج؛ حاول مرة أخرى";
     toast("لم يتم الحفظ: " + e.message, "err");
-  } finally { btn.disabled = false; refreshDerived(); }
+  } finally {
+    autoSaveBusy = false;
+    btn.disabled = false;
+    refreshDerived();
+    if (autoSaveAgain) {
+      autoSaveAgain = false;
+      scheduleAutoSave();
+    }
+  }
 }
 
 function discard() {
+  if (autoSaveBusy) return toast("انتظر انتهاء الحفظ الجاري ثم حاول التراجع.", "");
+  clearTimeout(autoSaveTimer);
   state.draft = { ...state.server };
   FIELDS.forEach(k => syncInputs(k));
   refreshDerived();
@@ -1217,8 +1256,8 @@ function discard() {
 /* ---------- Quick actions ---------- */
 function quickToggle(key) {
   state.draft[key] = !state.draft[key];
-  syncInputs(key); refreshDerived();
-  toast(LABELS[key] + ": " + (state.draft[key] ? "مفعّل" : "متوقف") + " — اضغط حفظ للتطبيق");
+  syncInputs(key); refreshDerived(); scheduleAutoSave();
+  toast(LABELS[key] + ": " + (state.draft[key] ? "مفعّل" : "متوقف") + " — جارٍ تطبيق التغيير تلقائيًا");
 }
 
 /* ---------- Command palette ---------- */
@@ -1311,10 +1350,10 @@ function wire() {
   $("importBtn").addEventListener("click", () => $("importFile").click());
   $("importFile").addEventListener("change", e => { const f = e.target.files[0]; if (f) doImport(f); e.target.value = ""; });
   $("chartMode").addEventListener("click", e => { const m = e.target.dataset.mode; if (m) { state.chartMode = m; renderAnalytics(); } });
-  $("allOn").addEventListener("click", () => { SERVICES.forEach(s => { state.draft[s.key] = true; syncInputs(s.key); }); refreshDerived(); });
+  $("allOn").addEventListener("click", () => { SERVICES.forEach(s => { state.draft[s.key] = true; syncInputs(s.key); }); refreshDerived(); scheduleAutoSave(); });
   $("allOff").addEventListener("click", async () => {
     if (await modal({ title: "تعطيل كل الخدمات؟", body: "سيتم تعطيل الشات والاستوديو والملفات والأكواد (بعد الحفظ).", danger: true, confirmText: "تعطيل الكل" })) {
-      SERVICES.forEach(s => { state.draft[s.key] = false; syncInputs(s.key); }); refreshDerived();
+      SERVICES.forEach(s => { state.draft[s.key] = false; syncInputs(s.key); }); refreshDerived(); scheduleAutoSave();
     }
   });
   $("idleSel").addEventListener("change", e => { writeLS(LS.idle, +e.target.value); renderSecurity(); toast("تم تحديث مهلة الخمول.", "ok"); });
@@ -1338,7 +1377,7 @@ function wire() {
     if (g) go(g.dataset.go);
   });
   addEventListener("hashchange", route);
-  addEventListener("beforeunload", e => { if (dirtyKeys().length) { e.preventDefault(); e.returnValue = ""; } });
+  addEventListener("beforeunload", e => { if (dirtyKeys().length || autoSaveBusy) { e.preventDefault(); e.returnValue = ""; } });
   addEventListener("keydown", e => {
     const mod = e.ctrlKey || e.metaKey;
     if (mod && e.key.toLowerCase() === "s") { e.preventDefault(); if (!$("app").classList.contains("hidden")) save(); }
