@@ -618,8 +618,11 @@ async function downloadRateGate(request, env) {
 
 function safeDownloadFilename(value, fallback) {
   const name = String(value || fallback || "NEXUS-LIDO-media")
-    .replace(/[\\/]/g, "_")
-    .replace(/[\\r\\n"]/g, "_")
+    .replaceAll("/", "_")
+    .replaceAll("\\", "_")
+    .replaceAll(String.fromCharCode(13), "_")
+    .replaceAll(String.fromCharCode(10), "_")
+    .replaceAll('"', "_")
     .replace(/[^a-zA-Z0-9._ -]/g, "_")
     .replace(/\s+/g, "_")
     .replace(/^\.+/, "")
