@@ -11,7 +11,7 @@
    وفي مسار الشات استدعِ:  if (await isBlocked(request, env)) return 403;  ثم  await bumpChat(env);
    ============================================================ */
 
-const kv = env => env.LIDO_KV || env.KV || env.SETTINGS_KV;
+const kv = env => { const store = env.ADMIN_KV || env.LIDO_KV || env.KV || env.SETTINGS_KV; if (!store) throw Object.assign(Error("اربط Cloudflare KV باسم ADMIN_KV لحفظ بيانات لوحة الإدارة."), { status: 503 }); return store; };
 
 const DEFAULTS = {
   siteTitle: "Professor Lido | وليد أشرف",
@@ -436,6 +436,7 @@ async function handleApiInner(req, env, ctx) {
 
     if (route === "settings" && req.method === "PUT") {
       const clean = validateSettings(await readJson(req, 20_000));
+      clean.updatedAt = Date.now();
       await kv(env).put("settings", JSON.stringify(clean));
       return json({ settings: clean });
     }
