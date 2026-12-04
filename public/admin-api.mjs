@@ -226,19 +226,131 @@ function b64ToBytes(b64) {
   for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
   return out;
 }
+function detectImageMime(bytes) {
+  if (bytes.length >= 8 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47 && bytes[4] === 0x0d && bytes[5] === 0x0a && bytes[6] === 0x1a && bytes[7] === 0x0a) return "image/png";
+  if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return "image/jpeg";
+  if (bytes.length >= 12 && String.fromCharCode(...bytes.slice(0, 4)) === "RIFF" && String.fromCharCode(...bytes.slice(8, 12)) === "WEBP") return "image/webp";
+  if (bytes.length >= 6 && ["GIF87a", "GIF89a"].includes(String.fromCharCode(...bytes.slice(0, 6)))) return "image/gif";
+  return null;
+}
+const IMAGE_EXTENSIONS = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp", gif: "image/gif" };
+const DANGEROUS_UPLOAD_EXT = /\.(svgz?|html?|xhtml|xml|php\d?|phtml|js|mjs|cgi|pl|asp|aspx|jsp|sh|bash|exe|bat|cmd|ps1|jar|dll|scr|vbs|vbe|msi|com|hta|py|rb|wasm)$/i;
+
+async function notifySecurity(env, event) {
+  const ip = event.ip || "unknown";
+  const cooldownKey = "security_alert_cooldown:" + ip;
+  try {
+    const last = +(await kv(env).get(cooldownKey)) || 0;
+    if (last && Date.now() - last < 60000) return;
+    await kv(env).put(cooldownKey, String(Date.now()), { expirationTtl: 60 });
+  } catch (e) {
+    console.error("Security alert cooldown failed:", e?.message || "error");
+  }
+
+  const title = event.kind === "admin_login_failed" ? "فشل تسجيل دخول لوحة الإدارة" : "تم حظر محاولة رفع ملف غير صالح";
+  const lines = [
+    "🛡️ NEXUS LIDO PROFESSOR — " + title,
+    "IP: " + ip,
+    "الملف: " + clip(event.filename || "—", 100),
+    "النوع المعلن: " + clip(event.claimedType || "—", 60),
+    "النوع الحقيقي: " + clip(event.realType || "غير معروف", 60),
+    "الحجم: " + (Number(event.size) || 0) + " bytes",
+    "السبب: " + clip(event.reason || "—", 160),
+    "الوقت: " + new Date(event.t).toISOString(),
+    "المتصفح: " + clip(event.ua || "unknown", 180)
+  ];
+  if (env.DISCORD_WEBHOOK_URL) {
+    try {
+      await fetch(env.DISCORD_WEBHOOK_URL, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ content: lines.join("\n").slice(0, 1900) })
+      });
+    } catch (e) { console.error("Discord security alert failed:", e?.message || "error"); }
+  }
+  if (env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID) {
+    try {
+      await fetch("https://api.telegram.org/bot" + env.TELEGRAM_BOT_TOKEN + "/sendMessage", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ chat_id: env.TELEGRAM_CHAT_ID, text: lines.join("\n").slice(0, 3900) })
+      });
+    } catch (e) { console.error("Telegram security alert failed:", e?.message || "error"); }
+  }
+}
+
+async function recordSecurityEvent(env, req, details = {}) {
+  const event = {
+    t: Date.now(), kind: clip(details.kind || "suspicious_upload", 50),
+    action: "blocked", ip: clientIp(req),
+    ua: clip(req.headers.get("User-Agent") || "", 180),
+    filename: clip(details.filename || "—", 100),
+    claimedType: clip(details.claimedType || "—", 60),
+    realType: clip(details.realType || "unknown", 60),
+    size: Math.max(0, Number(details.size) || 0),
+    field: clip(details.field || "file", 40),
+    reason: clip(details.reason || "ملف غير صالح", 180)
+  };
+  try { await writeLog(env, "security:", event, LOGIN_TTL); }
+  catch (e) { console.error("Security event log failed:", e?.message || "error"); }
+  await notifySecurity(env, event);
+  return event;
+}
+
 async function mediaUpload(req, env) {
   const b = await readJson(req, 1_500_000);
-  const m = /^data:(image\/(?:png|jpeg|webp|gif));base64,([A-Za-z0-9+/=]+)$/.exec(String(b.data || ""));
-  if (!m) return fail("الصيغ المسموحة: PNG, JPG, WEBP, GIF.");
-  const bytes = b64ToBytes(m[2]);
-  if (bytes.length > MAX_IMG_BYTES) return fail("الصورة أكبر من 900KB.", 413);
+  const filename = clip(b.name || "image", 100);
+  const raw = String(b.data || "");
+  const m = /^data:(image\/(?:png|jpeg|webp|gif));base64,([A-Za-z0-9+/]+={0,2})$/.exec(raw);
+  if (!m) {
+    await recordSecurityEvent(env, req, { filename, claimedType: "unknown", reason: "صيغة رفع أو MIME غير مسموح بها" });
+    return fail("الصيغ المسموحة: PNG, JPG, WEBP, GIF.", 415);
+  }
+  let bytes;
+  try { bytes = b64ToBytes(m[2]); }
+  catch {
+    await recordSecurityEvent(env, req, { filename, claimedType: m[1], reason: "بيانات Base64 تالفة" });
+    return fail("محتوى الملف غير صالح.", 400);
+  }
+  const claimedType = m[1], realType = detectImageMime(bytes);
+  const extMatch = filename.match(/\.([a-z0-9]+)$/i);
+  const extension = extMatch ? extMatch[1].toLowerCase() : "";
+  const dangerousName = DANGEROUS_UPLOAD_EXT.test(filename);
+  const extensionMismatch = !!(extension && (!IMAGE_EXTENSIONS[extension] || IMAGE_EXTENSIONS[extension] !== realType));
+  if (!realType || realType !== claimedType || dangerousName || extensionMismatch) {
+    await recordSecurityEvent(env, req, {
+      filename, claimedType, realType: realType || "NOT_AN_IMAGE", size: bytes.length,
+      reason: dangerousName ? "امتداد ملف خطير" : extensionMismatch ? "امتداد الملف لا يطابق محتواه" : !realType ? "Magic Bytes لا تطابق صورة مدعومة" : "MIME المعلن لا يطابق المحتوى الحقيقي"
+    });
+    return fail("تم رفض الملف: محتواه أو امتداده لا يطابق صورة مدعومة.", 400);
+  }
+  if (bytes.length > MAX_IMG_BYTES) {
+    await recordSecurityEvent(env, req, { filename, claimedType, realType, size: bytes.length, reason: "تجاوز الحد الأقصى لحجم الصورة" });
+    return fail("الصورة أكبر من 900KB.", 413);
+  }
+  if (!bytes.length) {
+    await recordSecurityEvent(env, req, { filename, claimedType, realType, reason: "ملف فارغ" });
+    return fail("الملف فارغ.", 400);
+  }
   const items = await getCol(env, "media");
   if (items.length >= MAX_ITEMS) return fail("وصلت للحد الأقصى من الصور.", 409);
-  const id = rid(), type = m[1];
+  const id = rid(), type = realType;
   await kv(env).put("media:" + id, bytes, { metadata: { type } });
-  const item = { id, name: clip(b.name || "image", 80), type, size: bytes.length, url: "/api/media/" + id, createdAt: Date.now(), updatedAt: Date.now() };
+  const item = { id, name: filename.slice(0, 80), type, size: bytes.length, url: "/api/media/" + id, createdAt: Date.now(), updatedAt: Date.now() };
   items.push(item); await putCol(env, "media", items);
   return json({ item });
+}
+
+async function securityLogs(env, url) {
+  const limit = Math.min(200, Math.max(1, +url.searchParams.get("limit") || 100));
+  const [security, logins] = await Promise.all([
+    kv(env).list({ prefix: "security:", limit: 200 }),
+    kv(env).list({ prefix: "login:", limit: 200 })
+  ]);
+  const events = security.keys.map(k => k.metadata).filter(Boolean);
+  for (const item of logins.keys.map(k => k.metadata).filter(v => v && v.ok === false)) {
+    events.push({ ...item, kind: "admin_login_failed", action: "blocked", filename: "—", claimedType: "—", realType: "—", size: 0, reason: "محاولة دخول برمز إدارة غير صحيح" });
+  }
+  events.sort((a, b) => (b.t || 0) - (a.t || 0));
+  return json({ total: events.length, items: events.slice(0, limit) });
 }
 async function mediaDelete(env, id) {
   const items = await getCol(env, "media"), next = items.filter(i => i.id !== id);
@@ -280,11 +392,19 @@ async function adminLogin(req, env) {
   const tries = +(await kv(env).get(rlKey)) || 0;
   const body = await readJson(req, 4000).catch(() => ({}));
   const rec = { ...visitorRecord(req, body), ok: false };
-  if (tries >= 8) { await writeLog(env, "login:", { ...rec, ok: false }, LOGIN_TTL); return fail("محاولات كثيرة. حاول بعد 10 دقائق.", 429); }
+  if (tries >= 8) {
+    await writeLog(env, "login:", { ...rec, ok: false }, LOGIN_TTL);
+    await recordSecurityEvent(env, req, { kind: "admin_login_failed", field: "login", reason: "تجاوز الحد المسموح لمحاولات الدخول" });
+    return fail("محاولات كثيرة. حاول بعد 10 دقائق.", 429);
+  }
   const ok = !!env.ADMIN_TOKEN && safeEqual(body.token, env.ADMIN_TOKEN);
   rec.ok = ok;
   await writeLog(env, "login:", rec, LOGIN_TTL);
-  if (!ok) { await kv(env).put(rlKey, String(tries + 1), { expirationTtl: 600 }); return fail("رمز الإدارة غير صحيح.", 401); }
+  if (!ok) {
+    await kv(env).put(rlKey, String(tries + 1), { expirationTtl: 600 });
+    await recordSecurityEvent(env, req, { kind: "admin_login_failed", field: "login", reason: "رمز إدارة غير صحيح" });
+    return fail("رمز الإدارة غير صحيح.", 401);
+  }
   await kv(env).delete(rlKey);
   return json({ ok: true });
 }
@@ -451,6 +571,7 @@ async function handleApiInner(req, env, ctx) {
     if (route === "audit" && req.method === "GET") return await listLog(env, "audit:", url);
     if (route === "visitors" && req.method === "GET") return await listLog(env, "v:", url);
     if (route === "logins" && req.method === "GET") return await listLog(env, "login:", url);
+    if (route === "security" && req.method === "GET") return await securityLogs(env, url);
 
     if (route === "block") {
       const bl = await getBlocklist(env);
