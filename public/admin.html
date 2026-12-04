@@ -1199,7 +1199,7 @@ async function save() {
     state.draft = { ...state.server };
     FIELDS.forEach(k => syncInputs(k));
     log("ok", "حفظ الإعدادات: " + keys.map(k => LABELS[k]).join("، "));
-    toast("تم حفظ الإعدادات بنجاح. حدّث الموقع لرؤية التغييرات.", "ok");
+    toast("تم حفظ الإعدادات. ستظهر تلقائيًا للزوار خلال ثوانٍ دون تحميل يدوي.", "ok");
     renderAll();
   } catch (e) {
     log("err", "فشل الحفظ: " + e.message);

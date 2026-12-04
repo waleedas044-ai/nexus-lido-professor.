@@ -193,12 +193,21 @@ export default {
     headers.set("X-Frame-Options", "DENY");
     headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
     headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+    let responseBody = assetResponse.body;
     if (contentType.includes("text/html")) {
       headers.set("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0");
       headers.set("CDN-Cache-Control", "no-store");
       headers.set("Pragma", "no-cache");
+      // Refresh public pages when the administrator saves new settings.
+      // The admin editor itself is excluded so unsaved work is never lost.
+      if (assetResponse.ok && url.pathname !== "/admin.html") {
+        const revision = Number((await readSettings(env)).updatedAt) || 0;
+        const liveScript = '<script>(function(){var revision=' + revision + ';var busy=false;setInterval(async function(){if(busy||document.visibilityState==="hidden")return;busy=true;try{var r=await fetch("/api/site-config?live="+Date.now(),{cache:"no-store",credentials:"same-origin"});if(!r.ok)return;var s=await r.json();if((Number(s.revision)||0)!==revision){location.reload();}}catch(e){}finally{busy=false;}},2500);})();</script>';
+        const html = await assetResponse.text();
+        responseBody = html.includes("</body>") ? html.replace("</body>", liveScript + "</body>") : html + liveScript;
+      }
     }
-    return new Response(assetResponse.body, {
+    return new Response(responseBody, {
       status: assetResponse.status,
       statusText: assetResponse.statusText,
       headers
@@ -524,7 +533,8 @@ async function readSettings(env) {
 }
 function publicSettings(s) {
   return { siteTitle: s.siteTitle, description: s.description, announcement: s.announcement, maintenance: !!s.maintenance,
-    featureChat: !!s.featureChat, featureStudio: !!s.featureStudio, featureFiles: !!s.featureFiles, featureCode: !!s.featureCode };
+    featureChat: !!s.featureChat, featureStudio: !!s.featureStudio, featureFiles: !!s.featureFiles, featureCode: !!s.featureCode,
+    revision: Number(s.updatedAt) || 0 };
 }
 async function adminLogin(request, env) {
   const origin = request.headers.get("Origin");
@@ -559,7 +569,7 @@ async function adminApi(request, env, path) {
     let b; try { b = await request.json(); } catch { return json({ error: "Invalid JSON." }, 400); }
     const next = { siteTitle: clean(b.siteTitle, 90, ADMIN_DEFAULTS.siteTitle), description: clean(b.description, 300, ADMIN_DEFAULTS.description), announcement: clean(b.announcement, 220, ""),
       maintenance: !!b.maintenance, featureChat: b.featureChat !== false, featureStudio: b.featureStudio !== false, featureFiles: b.featureFiles !== false, featureCode: b.featureCode !== false,
-      maxOutputTokens: Math.max(256, Math.min(800, Number(b.maxOutputTokens) || 650)) };
+      maxOutputTokens: Math.max(256, Math.min(800, Number(b.maxOutputTokens) || 650)), updatedAt: Date.now() };
     await env.ADMIN_KV.put("settings", JSON.stringify(next));
     return json({ ok: true, settings: next });
   }
