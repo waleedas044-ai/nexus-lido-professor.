@@ -349,6 +349,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px}
         <div class="panel stat"><span class="label">بصمات أجهزة مختلفة</span><strong id="vFps">—</strong></div>
         <div class="panel stat"><span class="label">أكثر نظام</span><strong id="vTopOs" style="font-size:20px">—</strong></div>
       </div>
+      <div class="panel mt"><h2>توزيع الزوار</h2><p class="muted" style="margin:0">محسوب من السجلات المحمّلة حاليًا.</p><div class="grid g4" id="vBreak" style="margin-top:10px"></div></div>
       <div class="panel mt">
         <div class="panel-head"><div><h2>سجل دخول الزوار</h2>
           <p class="muted" style="margin:0">لكل زائر: عنوان IP، نظام التشغيل، المتصفح، الدولة، وبصمة الجهاز. تُحذف السجلات تلقائيًا بعد 60 يومًا.</p></div>
@@ -362,6 +363,16 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px}
           <thead><tr><th>الوقت</th><th>IP</th><th>النظام</th><th>المتصفح</th><th>الدولة</th><th>البصمة</th><th>الصفحة</th><th></th></tr></thead>
           <tbody id="vRows"></tbody></table></div>
         <div class="actions mt"><button class="btn" id="vMore">تحميل المزيد</button><span class="muted" id="vNote"></span></div>
+      </div>
+    </section>
+
+    <!-- Inbox -->
+    <section data-view="inbox" class="hidden">
+      <div class="panel">
+        <div class="panel-head"><div><h2>صندوق الرسائل</h2><p class="muted" style="margin:0">رسائل نموذج التواصل. <span id="inCount"></span></p></div>
+          <div class="actions"><button class="btn small" id="inReload">تحديث</button></div></div>
+        <div class="scroll"><table class="tbl"><thead><tr><th>الوقت</th><th>الاسم</th><th>التواصل</th><th>الرسالة</th><th></th></tr></thead><tbody id="inRows"></tbody></table></div>
+        <div class="actions mt"><button class="btn" id="inMore">تحميل المزيد</button></div>
       </div>
     </section>
 
@@ -527,6 +538,15 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px}
       </div>
     </section>
 
+    <!-- Audit -->
+    <section data-view="audit" class="hidden">
+      <div class="panel">
+        <div class="panel-head"><div><h2>سجل التدقيق</h2><p class="muted" style="margin:0">كل عملية تعديل ناجحة: ماذا، ومن أي IP وبصمة. يُحفظ 90 يومًا.</p></div>
+          <button class="btn small" id="auReload">تحديث</button></div>
+        <div class="scroll"><table class="tbl"><thead><tr><th>الوقت</th><th>العملية</th><th>IP</th><th>البصمة</th></tr></thead><tbody id="auRows"></tbody></table></div>
+      </div>
+    </section>
+
     <footer class="muted" style="text-align:center;margin-top:28px">PROFESSOR LIDO · المطور وليد أشرف · لا تعرض اللوحة مفاتيح API السرية.</footer>
   </div>
 </div>
@@ -579,6 +599,7 @@ const COLS = {
       { k: "slug", l: "الرابط (slug) — حروف وأرقام وشرطة", t: "slug", req: 1, max: 80 },
       { k: "image", l: "صورة الغلاف", t: "image" },
       { k: "content", l: "المحتوى", t: "rich", max: 60000 },
+      { k: "publishAt", l: "جدولة النشر (اتركه فارغًا للنشر فورًا)", t: "datetime" },
       { k: "published", l: "منشورة", t: "bool", def: true }
     ],
     title: i => i.title, sub: i => "/" + i.slug, flag: i => i.published
@@ -607,9 +628,10 @@ const COLS = {
       { k: "content", l: "المحتوى", t: "rich", max: 60000 },
       { k: "date", l: "تاريخ النشر", t: "date" },
       { k: "pinned", l: "تثبيت في الأعلى", t: "bool" },
+      { k: "publishAt", l: "جدولة النشر (اتركه فارغًا للنشر فورًا)", t: "datetime" },
       { k: "published", l: "منشور", t: "bool", def: true }
     ],
-    title: i => i.title, sub: i => [i.category, i.date].filter(Boolean).join(" · "), flag: i => i.published
+    title: i => i.title, sub: i => [i.category, i.date, (i.publishAt && new Date(i.publishAt) > Date.now()) ? "⏰ مجدول " + new Date(i.publishAt).toLocaleString("ar-EG") : ""].filter(Boolean).join(" · "), flag: i => i.published
   },
   media: { name: "مكتبة الصور", single: "صورة", ico: "🖼" }
 };
@@ -617,6 +639,7 @@ const VIEWS = [
   { id: "overview",  ico: "📊", name: "نظرة عامة",       sub: "ملخص الأداء وحالة النظام" },
   { id: "analytics", ico: "📈", name: "التحليلات",        sub: "تفاصيل الزيارات والشات" },
   { id: "visitors",  ico: "👥", name: "سجل الزوار",       sub: "IP والنظام والبصمة لكل زائر" },
+  { id: "inbox",     ico: "✉️", name: "صندوق الرسائل",    sub: "رسائل نموذج التواصل من الموقع" },
   { sep: "المحتوى" },
   { id: "posts",     ico: "📝", name: "المنشورات",        sub: "إضافة وتعديل المنشورات", col: "posts" },
   { id: "pages",     ico: "📄", name: "الصفحات",          sub: "صفحات الموقع ومحتواها", col: "pages" },
@@ -630,7 +653,8 @@ const VIEWS = [
   { sep: "النظام" },
   { id: "backup",    ico: "💾", name: "النسخ الاحتياطي",  sub: "تصدير واستيراد واسترجاع" },
   { id: "activity",  ico: "🕘", name: "سجل النشاط",       sub: "ما تغيّر ومتى" },
-  { id: "security",  ico: "🔐", name: "الأمان",           sub: "الجلسة والحظر وسجل دخول الإدارة" }
+  { id: "security",  ico: "🔐", name: "الأمان",           sub: "الجلسة والحظر وسجل دخول الإدارة" },
+  { id: "audit",     ico: "🧾", name: "سجل التدقيق",      sub: "كل تغيير تم من اللوحة (على الخادم)" }
 ];
 
 const state = {
@@ -741,7 +765,7 @@ async function api(path, opt = {}) {
   const t0 = performance.now();
   let r;
   try {
-    r = await fetch(path, { ...opt, headers: { "Content-Type": "application/json", "Authorization": "Bearer " + state.token, ...opt.headers } });
+    r = await fetch(path, { ...opt, headers: { "Content-Type": "application/json", "Authorization": "Bearer " + state.token, "X-Lido-FP": state.fp, ...opt.headers } });
   } catch { throw Error("تعذر الاتصال بالخادم. تحقق من الإنترنت."); }
   state.latency = Math.round(performance.now() - t0);
   const d = await r.json().catch(() => ({}));
@@ -1011,6 +1035,8 @@ function renderHealth() {
   rows.push(healthRow("اتصال API", state.latency != null ? "ok" : "bad", state.latency != null ? state.latency + "ms" : "—"));
   rows.push(healthRow("الموقع العام", state.siteOk == null ? "" : state.siteOk ? "ok" : "bad", state.siteOk == null ? "لم يُفحص" : state.siteOk ? "يعمل" : "لا يستجيب"));
   rows.push(healthRow("Gemini", o.services && o.services.geminiConfigured ? "ok" : "bad", o.services && o.services.geminiConfigured ? "مضبوط" : "غير مضبوط"));
+  inboxBadge();
+  rows.push(healthRow("متصلون الآن", "info", String(o.online ?? 0)));
   rows.push(healthRow("وضع الصيانة", d.maintenance ? "warn" : "ok", d.maintenance ? "مفعّل" : "متوقف"));
   const off = SERVICES.filter(s => !d[s.key]).length;
   rows.push(healthRow("الخدمات", off ? "warn" : "ok", off ? off + " معطّلة" : "كلها تعمل"));
@@ -1251,9 +1277,14 @@ function formModal(title, fields, vals) {
           if (a === "up") { const fs = await pickFiles(false); if (!fs.length) return; try { const it = await uploadImage(fs[0]); inp.value = it.url; show(); toast("✓ تم رفع الصورة", "ok"); } catch (er) { toast("❌ " + er.message, "err", 6000); } }
         });
       } else {
-        const type = f.t === "date" ? "date" : f.t === "url" ? "url" : "text";
+        const type = f.t === "date" ? "date" : f.t === "datetime" ? "datetime-local" : f.t === "url" ? "url" : "text";
         w.innerHTML = '<div class="row"><label for="' + id + '">' + esc(f.l) + '</label><span class="counter"></span></div><input id="' + id + '" type="' + type + '"' + (f.t === "slug" || f.t === "url" ? ' dir="ltr"' : "") + '><div class="err"></div>';
-        const inp = qs("input", w); inp.value = v; getters[f.k] = () => inp.value.trim();
+        const inp = qs("input", w);
+        if (f.t === "datetime") {
+          inp.value = "";
+          if (v) { const d = new Date(v); if (!isNaN(d)) inp.value = new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); }
+          getters[f.k] = () => inp.value ? new Date(inp.value).toISOString() : "";
+        } else { inp.value = v; getters[f.k] = () => inp.value.trim(); }
         const cnt = qs(".counter", w); if (f.max) { const upd = () => { cnt.textContent = inp.value.length + "/" + f.max; }; inp.addEventListener("input", upd); upd(); }
         if (f.t === "slug") inp.addEventListener("input", () => { touched.slug = true; });
       }
@@ -1395,6 +1426,7 @@ function drawVisitors() {
   sel.innerHTML = '<option value="">كل الأنظمة</option>' + oses.map(o => '<option ' + (o === cur ? "selected" : "") + ">" + esc(o) + "</option>").join("");
   $("vRows").innerHTML = list.length ? list.map(v => "<tr><td>" + esc(fmtTime(v.t)) + '</td><td class="ltr">' + esc(v.ip) + "</td><td>" + esc(v.os) + ' <span class="badge">' + esc(v.dev) + "</span></td><td>" + esc(v.br) + "</td><td>" + esc((v.cc || "—") + (v.city ? " · " + v.city : "")) + '</td><td class="ltr">' + esc(v.fp) + '</td><td class="ltr">' + esc(v.path || "/") + '</td><td style="white-space:nowrap"><button class="btn small danger" data-block="ip" data-v="' + esc(v.ip) + '">حظر IP</button> <button class="btn small danger" data-block="fp" data-v="' + esc(v.fp) + '">حظر بصمة</button></td></tr>').join("")
     : '<tr><td colspan="8" class="muted">لا توجد سجلات. تأكد أن الموقع يحمّل site-live.js.</td></tr>';
+  drawBreakdown();
 }
 function exportVisitors() {
   const rows = [["time","ip","os","browser","device","country","city","fingerprint","path","lang","tz","screen"], ...visFiltered().map(v => [new Date(v.t).toISOString(), v.ip, v.os, v.br, v.dev, v.cc, v.city, v.fp, v.path, v.lang, v.tz, v.scr])];
@@ -1405,6 +1437,57 @@ function exportVisitors() {
 /* ============================================================
    11) Security: blocklist + admin login log
    ============================================================ */
+/* ---- Visitors breakdown ---- */
+function drawBreakdown() {
+  const all = state.vis.items, box = $("vBreak"); if (!box) return;
+  const tally = fn => { const m = {}; all.forEach(v => { const k = fn(v) || "—"; m[k] = (m[k] || 0) + 1; }); return Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, 6); };
+  const block = (t, rows) => {
+    const max = Math.max(1, ...rows.map(r => r[1]));
+    return "<div><h3>" + esc(t) + "</h3>" + (rows.map(r => '<div style="display:grid;grid-template-columns:90px 1fr 34px;gap:8px;align-items:center;font-size:12px;margin:5px 0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(r[0]) + '</span><span class="meter"><i style="width:' + (r[1] / max * 100) + '%"></i></span><span style="text-align:end">' + r[1] + "</span></div>").join("") || '<p class="muted">—</p>') + "</div>";
+  };
+  box.innerHTML = block("الأنظمة", tally(v => v.os)) + block("الدول", tally(v => v.cc)) + block("المتصفحات", tally(v => v.br)) + block("الأجهزة", tally(v => v.dev));
+}
+
+/* ---- Inbox ---- */
+const inbox = { items: [], cursor: null, done: false };
+function inboxBadge() {
+  const b = qs('#nav button[data-id="inbox"]'); if (!b) return;
+  let s = qs(".badge", b); const n = (state.overview && state.overview.counts && state.overview.counts.unread) || 0;
+  if (n && !s) { s = el("span", "badge warn"); b.appendChild(s); }
+  if (s) { if (n) s.textContent = n; else s.remove(); }
+}
+async function loadInbox(reset) {
+  if (reset) { inbox.items = []; inbox.cursor = null; inbox.done = false; }
+  try {
+    const d = await api("/api/admin/inbox?limit=50" + (inbox.cursor ? "&cursor=" + encodeURIComponent(inbox.cursor) : ""));
+    inbox.items = inbox.items.concat(d.items || []); inbox.cursor = d.cursor || null; inbox.done = !d.cursor;
+    drawInbox();
+  } catch (e) { $("inRows").innerHTML = '<tr><td colspan="5" class="muted">' + esc(e.message) + "</td></tr>"; }
+}
+function drawInbox() {
+  const unread = inbox.items.filter(m => !m.read).length;
+  $("inCount").textContent = unread ? unread + " غير مقروءة" : "كلها مقروءة";
+  $("inRows").innerHTML = inbox.items.map(m => '<tr style="' + (m.read ? "" : "font-weight:700") + '"><td>' + esc(fmtTime(m.t)) + "</td><td>" + esc(m.name) + '</td><td class="ltr">' + esc(m.contact) + "</td><td>" + esc(m.preview) + '</td><td style="white-space:nowrap"><button class="btn small" data-open="' + esc(m.key) + '">فتح</button> <button class="btn small danger" data-del="' + esc(m.key) + '">حذف</button></td></tr>').join("")
+    || '<tr><td colspan="5" class="muted">لا توجد رسائل بعد.</td></tr>';
+  $("inMore").disabled = inbox.done;
+}
+async function openMsg(key) {
+  try {
+    const d = await api("/api/admin/inbox/msg?key=" + encodeURIComponent(key));
+    const m = inbox.items.find(x => x.key === key);
+    if (m && !m.read) { await api("/api/admin/inbox/read", { method: "POST", body: JSON.stringify({ key }) }); m.read = true; drawInbox(); load(true); }
+    await modal({ title: "رسالة من " + d.name, html: '<div class="diff"><div><b>التواصل:</b> ' + esc(d.contact) + "</div><div><b>IP:</b> " + esc(d.ip) + " · <b>البصمة:</b> " + esc(d.fp) + '</div><div style="white-space:pre-wrap;color:var(--text)">' + esc(d.message) + "</div></div>", confirmText: "إغلاق", onlyOk: true });
+  } catch (e) { toast("❌ " + e.message, "err"); }
+}
+
+/* ---- Audit ---- */
+async function loadAudit() {
+  try {
+    const d = await api("/api/admin/audit?limit=100");
+    $("auRows").innerHTML = (d.items || []).map(a => "<tr><td>" + esc(fmtTime(a.t)) + '</td><td class="ltr">' + esc(a.action) + '</td><td class="ltr">' + esc(a.ip) + '</td><td class="ltr">' + esc(a.fp || "") + "</td></tr>").join("") || '<tr><td colspan="4" class="muted">لا توجد عمليات.</td></tr>';
+  } catch (e) { $("auRows").innerHTML = '<tr><td colspan="4" class="muted">' + esc(e.message) + "</td></tr>"; }
+}
+
 async function addBlock(type, value, note) {
   value = String(value || "").trim();
   if (!value || value === "unknown") return toast("قيمة غير صالحة للحظر.", "err");
@@ -1446,7 +1529,7 @@ function renderNavBadges() {
   const dk = dirtyKeys();
   const map = { services: ["maintenance","featureChat","featureStudio","featureFiles","featureCode"], ai: ["maxOutputTokens"], seo: ["siteTitle","description"], announce: ["announcement"] };
   qsa("#nav button[data-id]").forEach(b => {
-    const keys = map[b.dataset.id]; let slot = qs(".badge", b);
+    const keys = map[b.dataset.id]; if (!keys) return; let slot = qs(".badge", b);
     const n = keys ? keys.filter(k => dk.includes(k)).length : 0;
     if (n && !slot) { slot = el("span", "badge warn"); b.appendChild(slot); }
     if (slot) { if (n) slot.textContent = n; else slot.remove(); }
@@ -1472,6 +1555,8 @@ function route() {
   if (id === "backup") renderSnaps();
   if (id === "security") { renderSecurity(); loadBlocklist(); loadLogins(); }
   if (id === "visitors") loadVisitors(true);
+  if (id === "inbox") loadInbox(true);
+  if (id === "audit") loadAudit();
   if (v.col) { state.colQuery = ""; state.colFilter = "all"; renderCol(v.col); }
   scrollTo({ top: 0 });
 }
@@ -1587,6 +1672,17 @@ function wire() {
     if (n) newItem(n.dataset.new);
   });
   wireCol();
+  $("inReload").addEventListener("click", () => loadInbox(true));
+  $("inMore").addEventListener("click", () => loadInbox(false));
+  $("auReload").addEventListener("click", loadAudit);
+  $("inRows").addEventListener("click", async e => {
+    const o = e.target.closest("[data-open]"), d = e.target.closest("[data-del]");
+    if (o) return openMsg(o.dataset.open);
+    if (d && await modal({ title: "حذف الرسالة", body: "سيتم حذفها نهائيًا.", danger: true, confirmText: "حذف" })) {
+      try { await api("/api/admin/inbox", { method: "DELETE", body: JSON.stringify({ key: d.dataset.del }) }); toast("✓ تم الحذف", "ok"); loadInbox(true); load(true); }
+      catch (er) { toast("❌ " + er.message, "err"); }
+    }
+  });
   addEventListener("hashchange", route);
   addEventListener("online", () => { if (save.fails && dirtyKeys().length) manualRetry(); });
   addEventListener("beforeunload", e => { if (dirtyKeys().length || save.busy) { e.preventDefault(); e.returnValue = ""; } });
