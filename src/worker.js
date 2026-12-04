@@ -1,6 +1,10 @@
+import { postfetch, download } from "@postfetch/core";
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === "/api/download/resolve") return resolveSocialMedia(request, env, url, false);
+    if (url.pathname === "/api/download/file") return resolveSocialMedia(request, env, url, true);
 
     if (url.pathname === "/api/chat/stream") return streamChat(request, env, url);
     if (url.pathname === "/api/image/edit") return editImage(request, env, url);
@@ -574,4 +578,142 @@ async function featureGate(path, env) {
   const settings = await readSettings(env);
   if (settings[feature] === false) return new Response("This service is temporarily disabled by the site administrator.", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
   return null;
+}
+
+
+const DOWNLOAD_QUALITIES = new Set([360, 720, 1080]);
+const DOWNLOAD_HOSTS = [
+  "tiktok.com", "youtube.com", "youtu.be", "instagram.com",
+  "facebook.com", "fb.watch", "x.com", "twitter.com"
+];
+
+function isAllowedSocialPost(value) {
+  try {
+    const parsed = new URL(value);
+    if (parsed.protocol !== "https:" || parsed.username || parsed.password) return false;
+    const host = parsed.hostname.toLowerCase();
+    return DOWNLOAD_HOSTS.some(domain => host === domain || host.endsWith("." + domain));
+  } catch {
+    return false;
+  }
+}
+
+async function parseDownloadBody(request) {
+  const length = Number(request.headers.get("content-length") || 0);
+  if (length > 4096) throw new Error("الطلب أكبر من الحجم المسموح.");
+  const type = request.headers.get("content-type") || "";
+  if (type.includes("application/json")) return await request.json();
+  const form = await request.formData();
+  return Object.fromEntries(form.entries());
+}
+
+async function downloadRateGate(request, env) {
+  if (!env.DOWNLOAD_LIMIT || typeof env.DOWNLOAD_LIMIT.limit !== "function") {
+    return json({ error: "خدمة التحميل غير مهيأة بالكامل على Cloudflare." }, 503);
+  }
+  const visitor = request.headers.get("cf-connecting-ip") || "unknown";
+  const result = await env.DOWNLOAD_LIMIT.limit({ key: "social-download:" + visitor });
+  return result.success ? null : json({ error: "وصلت للحد المؤقت. انتظر دقيقة ثم حاول مرة أخرى." }, 429);
+}
+
+function safeDownloadFilename(value, fallback) {
+  const name = String(value || fallback || "NEXUS-LIDO-media")
+    .replace(/[\\/\\r\\n"]/g, "_")
+    .replace(/[^a-zA-Z0-9._ -]/g, "_")
+    .replace(/\s+/g, "_")
+    .replace(/^\.+/, "")
+    .slice(0, 120);
+  return name || "NEXUS-LIDO-media";
+}
+
+function downloadFailure(error) {
+  const reason = String(error?.reason || error?.cause?.reason || "");
+  const messages = {
+    private: "هذا المنشور خاص ولا يمكن الوصول إليه.",
+    loginRequired: "المنصة تطلب تسجيل الدخول لهذا المنشور. لا نحاول تجاوز ذلك.",
+    ageRestricted: "المنصة تقيّد الوصول إلى هذا المحتوى.",
+    deleted: "المنشور لم يعد متاحًا.",
+    notFound: "لم يتم العثور على المنشور.",
+    rateLimited: "المنصة أوقفت الطلب مؤقتًا. حاول لاحقًا.",
+    unavailable: "المحتوى غير متاح للتنزيل حاليًا."
+  };
+  const status = Number(error?.status);
+  return json({
+    error: messages[reason] || "تعذّر استخراج الوسائط من هذا الرابط. تأكد أنه منشور عام ومتاح."
+  }, status >= 400 && status <= 599 ? status : 502);
+}
+
+async function resolveSocialMedia(request, env, url, shouldDownload) {
+  if (request.method !== "POST") return json({ error: "Method not allowed." }, 405);
+  const origin = request.headers.get("Origin");
+  if (origin && origin !== url.origin) return json({ error: "Origin not allowed." }, 403);
+
+  let body;
+  try {
+    body = await parseDownloadBody(request);
+  } catch {
+    return json({ error: "أرسل رابطًا صحيحًا وبيانات طلب صالحة." }, 400);
+  }
+
+  const source = typeof body?.url === "string" ? body.url.trim() : "";
+  if (!source || source.length > 2048 || !isAllowedSocialPost(source)) {
+    return json({ error: "استخدم رابط منشور عام من TikTok أو YouTube أو Instagram أو Facebook أو X." }, 400);
+  }
+
+  const rateGate = await downloadRateGate(request, env);
+  if (rateGate) return rateGate;
+
+  try {
+    const preferredWidth = shouldDownload ? Number(body?.quality) : 720;
+    if (shouldDownload && !DOWNLOAD_QUALITIES.has(preferredWidth)) {
+      return json({ error: "اختيار الجودة غير صالح." }, 400);
+    }
+
+    const result = await postfetch(source, { preferredWidth });
+    if (!Array.isArray(result?.items) || !result.items.length) {
+      return json({ error: "لم يتم العثور على ملف وسائط متاح في هذا المنشور." }, 404);
+    }
+
+    if (!shouldDownload) {
+      return json({
+        platform: result.platform,
+        title: String(result.metadata?.title || result.metadata?.text || "").slice(0, 180),
+        items: result.items.slice(0, 20).map((item, index) => ({
+          index,
+          kind: item.kind,
+          mime: item.mime,
+          filename: safeDownloadFilename(item.filename, "NEXUS-LIDO-media")
+        })),
+        qualities: [360, 720, 1080]
+      }, 200);
+    }
+
+    const index = Number(body?.index);
+    if (!Number.isInteger(index) || index < 0 || index >= result.items.length || index >= 20) {
+      return json({ error: "عنصر الوسائط المطلوب غير موجود." }, 400);
+    }
+    const item = result.items[index];
+    if (!item || !["video", "audio", "image"].includes(item.kind)) {
+      return json({ error: "نوع الملف غير مدعوم." }, 415);
+    }
+
+    const media = await download(item);
+    if (!media.ok || !media.body) {
+      return json({ error: "تعذّر جلب الملف من مصدره. جرّب جودة أخرى أو أعد المحاولة لاحقًا." }, 502);
+    }
+
+    const filename = safeDownloadFilename(item.filename, "NEXUS-LIDO-media");
+    const headers = new Headers({
+      "Content-Type": media.headers.get("content-type") || item.mime || "application/octet-stream",
+      "Content-Disposition": 'attachment; filename="' + filename + '"',
+      "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff",
+      "Referrer-Policy": "no-referrer"
+    });
+    const contentLength = media.headers.get("content-length");
+    if (contentLength && /^\d+$/.test(contentLength)) headers.set("Content-Length", contentLength);
+    return new Response(media.body, { status: 200, headers });
+  } catch (error) {
+    return downloadFailure(error);
+  }
 }
