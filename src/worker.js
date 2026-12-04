@@ -1,7 +1,10 @@
 import { postfetch, download } from "@postfetch/core";
+import { handleApi } from "./admin-api.mjs";
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
+    const apiResponse = await handleApi(request, env, ctx);
+    if (apiResponse) return apiResponse;
     const url = new URL(request.url);
     if (url.pathname === "/api/download/resolve") return resolveSocialMedia(request, env, url, false);
     if (url.pathname === "/api/download/file") return resolveSocialMedia(request, env, url, true);
@@ -202,7 +205,7 @@ export default {
       // The admin editor itself is excluded so unsaved work is never lost.
       if (assetResponse.ok && url.pathname !== "/admin.html") {
         const revision = Number((await readSettings(env)).updatedAt) || 0;
-        const liveScript = '<script>(function(){var revision=' + revision + ';var busy=false;setInterval(async function(){if(busy||document.visibilityState==="hidden")return;busy=true;try{var r=await fetch("/api/site-config?live="+Date.now(),{cache:"no-store",credentials:"same-origin"});if(!r.ok)return;var s=await r.json();if((Number(s.revision)||0)!==revision){location.reload();}}catch(e){}finally{busy=false;}},2500);})();</script>';
+        const liveScript = '<script src="/site-live.js" defer></script><script>(function(){var revision=' + revision + ';var busy=false;setInterval(async function(){if(busy||document.visibilityState==="hidden")return;busy=true;try{var r=await fetch("/api/site-config?live="+Date.now(),{cache:"no-store",credentials:"same-origin"});if(!r.ok)return;var s=await r.json();if((Number(s.revision)||0)!==revision){location.reload();}}catch(e){}finally{busy=false;}},2500);})();</script>';
         const html = await assetResponse.text();
         responseBody = html.includes("</body>") ? html.replace("</body>", liveScript + "</body>") : html + liveScript;
       }
