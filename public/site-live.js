@@ -116,6 +116,23 @@
     refresh: poll
   };
 
+  /* نموذج التواصل: Lido.sendMessage({name, contact, message}) → يظهر في صندوق الرسائل */
+  window.Lido.sendMessage = async (data) => {
+    const r = await fetch("/api/contact", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...data, fp: window.__lidoFP || "unknown", lang: navigator.language })
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw Error(d.error || "تعذر إرسال الرسالة");
+    return true;
+  };
+  /* نبضة "متصل الآن" كل 45 ثانية */
+  setInterval(() => {
+    if (document.hidden || !window.__lidoFP) return;
+    fetch("/api/track", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ fp: window.__lidoFP, ping: true }) }).catch(() => {});
+  }, 45000);
+
   poll(); track();
   timer = setInterval(poll, POLL_MS);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) poll(); });
