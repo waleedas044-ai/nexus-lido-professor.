@@ -4,6 +4,13 @@
   "main": "src/worker.js",
   "compatibility_date": "2026-12-02",
   "workers_dev": true,
+  "ratelimits": [
+    {
+      "name": "DOWNLOAD_LIMIT",
+      "namespace_id": "92837461",
+      "simple": { "limit": 8, "period": 60 }
+    }
+  ],
   "ai": {
     "binding": "AI"
   },
