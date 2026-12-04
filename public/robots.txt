@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
+Allow: /api/site-config
 Disallow: /admin.html
 Disallow: /api/
 
