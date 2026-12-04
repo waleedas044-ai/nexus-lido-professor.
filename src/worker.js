@@ -1,5 +1,5 @@
 import { postfetch, download } from "@postfetch/core";
-import { handleApi as handleAdminApi } from "../public/admin-api.mjs";
+import { handleApi as handleAdminApi, recordSecurityEvent } from "../public/admin-api.mjs";
 
 export default {
   async fetch(request, env) {
@@ -233,6 +233,15 @@ export default {
   }
 };
 
+function detectAttachmentMime(bytes) {
+  if (bytes.length >= 8 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47 && bytes[4] === 0x0d && bytes[5] === 0x0a && bytes[6] === 0x1a && bytes[7] === 0x0a) return "image/png";
+  if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return "image/jpeg";
+  if (bytes.length >= 12 && String.fromCharCode(...bytes.slice(0, 4)) === "RIFF" && String.fromCharCode(...bytes.slice(8, 12)) === "WEBP") return "image/webp";
+  if (bytes.length >= 6 && ["GIF87a", "GIF89a"].includes(String.fromCharCode(...bytes.slice(0, 6)))) return "image/gif";
+  if (bytes.length >= 5 && String.fromCharCode(...bytes.slice(0, 5)) === "%PDF-") return "application/pdf";
+  return null;
+}
+
 function corsHeaders(origin) {
   return {
     "Access-Control-Allow-Origin": origin,
@@ -279,14 +288,33 @@ async function streamChat(request, env, url) {
   for (const file of attachments) {
     const mimeType = typeof file?.mimeType === "string" ? file.mimeType.toLowerCase() : "";
     const data = typeof file?.data === "string" ? file.data : "";
+    const filename = typeof file?.name === "string" ? file.name.slice(0, 100) : "chat-attachment";
     if (!["image/jpeg", "image/png", "image/webp", "image/gif", "application/pdf"].includes(mimeType)) {
+      await recordSecurityEvent(env, request, { filename, claimedType: mimeType || "unknown", reason: "نوع مرفق غير مسموح في الشات" });
       return json({ error: "Supported attachments are JPG, PNG, WEBP, GIF, and PDF." }, 415);
     }
-    if (!data || !/^[A-Za-z0-9+/]+={0,2}$/.test(data)) return json({ error: "Attachment data is invalid." }, 400);
+    if (!data || !/^[A-Za-z0-9+/]+={0,2}$/.test(data)) {
+      await recordSecurityEvent(env, request, { filename, claimedType: mimeType, reason: "بيانات مرفق Base64 غير صالحة" });
+      return json({ error: "Attachment data is invalid." }, 400);
+    }
     const bytes = Math.floor(data.length * 3 / 4) - (data.endsWith("==") ? 2 : data.endsWith("=") ? 1 : 0);
     totalBytes += bytes;
     if (bytes > 5 * 1024 * 1024 || totalBytes > 8 * 1024 * 1024) return json({ error: "Each file must be under 5 MB and all attachments together under 8 MB." }, 413);
-    imageParts.push({ inlineData: { mimeType, data } });
+    let decoded;
+    try {
+      const binary = atob(data);
+      decoded = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) decoded[i] = binary.charCodeAt(i);
+    } catch {
+      await recordSecurityEvent(env, request, { filename, claimedType: mimeType, reason: "تعذّر فك ترميز المرفق" });
+      return json({ error: "Attachment data is invalid." }, 400);
+    }
+    const realType = detectAttachmentMime(decoded);
+    if (!realType || realType !== mimeType) {
+      await recordSecurityEvent(env, request, { filename, claimedType: mimeType, realType: realType || "NOT_RECOGNIZED", size: bytes, reason: "نوع المرفق المعلن لا يطابق توقيع المحتوى الحقيقي" });
+      return json({ error: "Attachment content does not match its declared file type." }, 415);
+    }
+    imageParts.push({ inlineData: { mimeType: realType, data } });
   }
 
   await countChat(env);
