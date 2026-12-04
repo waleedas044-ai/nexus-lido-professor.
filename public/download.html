@@ -9,122 +9,435 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--red:#d20b18;--line:#e22b343b;--muted:#b6a5a5}
+:root{color-scheme:dark;--red:#d20b18;--red2:#e21b27;--line:#e22b343b;--muted:#b6a5a5;--bg:#080607;--card:#0d090a;--ok:#5fd68a;--warn:#ffc15e}
+:root[data-theme="light"]{color-scheme:light;--line:#b0141f40;--muted:#6b5a5a;--bg:#faf4f4;--card:#fff}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#41070b 0,transparent 45%),#080607;color:#fff;font-family:Cairo,Arial,sans-serif}
-.wrap{width:min(760px,calc(100% - 28px));margin:0 auto;padding:24px 0 55px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:55px}
-.brand{font:900 13px Montserrat,Cairo,sans-serif;letter-spacing:.04em;color:#fff;text-decoration:none}
-.back{color:#f5c6c6;text-decoration:none;font-size:12px;border:1px solid var(--line);border-radius:30px;padding:8px 13px}
-.hero{text-align:center;margin-bottom:25px}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#41070b 0,transparent 45%),var(--bg);color:#fff;font-family:Cairo,Arial,sans-serif}
+:root[data-theme="light"] body{color:#241416;background:radial-gradient(ellipse at 50% 0%,#f6cfd2 0,transparent 45%),var(--bg)}
+.wrap{width:min(820px,calc(100% - 28px));margin:0 auto;padding:24px 0 55px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:46px}
+.brand{font:900 13px Montserrat,Cairo,sans-serif;letter-spacing:.04em;color:inherit;text-decoration:none}
+.tools{display:flex;gap:8px;align-items:center}
+.pill{color:#f5c6c6;background:none;text-decoration:none;font:600 12px Cairo;border:1px solid var(--line);border-radius:30px;padding:8px 13px;cursor:pointer}
+:root[data-theme="light"] .pill{color:#8f0710}
+.pill:hover{border-color:var(--red2)}
+:focus-visible{outline:2px solid #ff7a82;outline-offset:2px}
+.hero{text-align:center;margin-bottom:26px}
 .kicker{font:800 10px Montserrat,Cairo,sans-serif;letter-spacing:.18em;color:#ff555e}
 h1{font-size:clamp(32px,7vw,54px);line-height:1.25;margin:12px 0}
 h1 span{color:#ef2632}
-.lead{max-width:570px;margin:auto;color:#cbbcbc;font-size:13px;line-height:2}
+.lead{max-width:600px;margin:auto;color:#cbbcbc;font-size:13px;line-height:2}
+:root[data-theme="light"] .lead{color:#5b4a4c}
 .panel{padding:22px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(145deg,#1b1012ed,#0d090aed);box-shadow:0 22px 70px #0008}
+:root[data-theme="light"] .panel{background:#fff;box-shadow:0 18px 50px #8f071022}
+.tabs{display:flex;gap:6px;margin-bottom:16px;padding:4px;border-radius:12px;background:#ffffff0d}
+.tab{flex:1;padding:9px;border:0;border-radius:9px;background:none;color:inherit;font:700 12px Cairo;cursor:pointer;opacity:.7}
+.tab[aria-selected="true"]{background:#8f0710;color:#fff;opacity:1}
 label{display:block;font-size:12px;font-weight:800;margin-bottom:8px}
-input[type=url]{width:100%;padding:15px;border-radius:12px;border:1px solid #ffffff24;background:#080607;color:#fff;font:13px Cairo,Arial;outline:none;direction:ltr;text-align:left}
-input:focus{border-color:#e33b45}
+.field{display:flex;gap:8px}
+input[type=url],textarea{width:100%;padding:15px;border-radius:12px;border:1px solid #ffffff24;background:var(--bg);color:inherit;font:13px Cairo,Arial;outline:none;direction:ltr;text-align:left}
+:root[data-theme="light"] input[type=url],:root[data-theme="light"] textarea{border-color:#00000026}
+textarea{min-height:120px;resize:vertical}
+input:focus,textarea:focus{border-color:#e33b45}
+.ghost{flex:none;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:none;color:inherit;font:700 12px Cairo;cursor:pointer}
 .primary{width:100%;margin-top:12px;padding:13px;border:0;border-radius:12px;background:linear-gradient(120deg,#8f0710,#e21b27);color:#fff;font:800 13px Cairo;cursor:pointer}
 .primary:disabled{opacity:.55;cursor:wait}
+.consent{display:flex;gap:9px;align-items:flex-start;margin-top:14px;font-size:12px;line-height:1.8;color:var(--muted);cursor:pointer}
+.consent input{margin-top:5px;accent-color:var(--red2)}
+.prefs{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center;font-size:12px;color:var(--muted)}
+.prefs select{padding:8px 10px}
 .status{min-height:24px;margin:12px 2px 0;color:#e6bcbc;font-size:12px;line-height:1.8}
+:root[data-theme="light"] .status{color:#8f0710}
+.status.err{color:#ff8b92}
+.status.ok{color:var(--ok)}
+.bar{height:3px;margin-top:10px;border-radius:3px;background:#ffffff14;overflow:hidden;display:none}
+.bar.on{display:block}
+.bar i{display:block;height:100%;width:35%;background:var(--red2);animation:slide 1s ease-in-out infinite alternate}
+@keyframes slide{from{margin-inline-start:0}to{margin-inline-start:65%}}
 .results{display:grid;gap:12px;margin-top:16px}
+.batchbar{display:none;justify-content:space-between;align-items:center;gap:8px;margin-top:16px;font-size:12px}
+.batchbar.on{display:flex}
 .item{padding:16px;border:1px solid #ffffff1b;border-radius:15px;background:#090607b8}
+:root[data-theme="light"] .item{background:#fbf6f6;border-color:#00000014}
 .itemhead{display:flex;align-items:center;gap:12px}
-.symbol{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:#4b090f;color:#ff6970;font-size:20px}
+.symbol{flex:none;width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:#4b090f;color:#ff6970;font-size:20px}
 .itemtitle{font-size:13px;font-weight:800;overflow-wrap:anywhere}
 .itemmeta{font-size:11px;color:var(--muted);margin-top:3px;direction:ltr;text-align:right}
+.pick{margin-inline-start:auto;accent-color:var(--red2);width:18px;height:18px}
 .downloadrow{display:flex;gap:9px;margin-top:14px}
+.downloadrow form{display:contents}
 select{min-width:0;flex:1;padding:10px;border:1px solid #ffffff25;border-radius:10px;background:#100b0c;color:#fff;font:12px Cairo}
+:root[data-theme="light"] select{background:#fff;color:#241416;border-color:#00000026}
 .download{padding:10px 16px;border:1px solid #e32b3655;border-radius:10px;background:#35080d;color:#fff;font:800 12px Cairo;cursor:pointer}
+.download:hover{background:#5a0c14}
+.hint{margin-top:8px;font-size:11px;color:var(--warn)}
+.history{margin-top:22px}
+.history h2{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin:0 0 10px}
+.hlist{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.hrow{display:flex;gap:8px;align-items:center;padding:9px 12px;border:1px solid #ffffff14;border-radius:10px;font-size:11px}
+.hrow button.url{flex:1;min-width:0;background:none;border:0;color:inherit;text-align:left;direction:ltr;font:11px Cairo;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hrow time{color:var(--muted);flex:none}
+.empty{color:var(--muted);font-size:12px}
+.faq{margin-top:22px}
+details{border:1px solid #ffffff17;border-radius:12px;padding:12px 15px;margin-bottom:8px;font-size:12px;line-height:1.9;color:var(--muted)}
+summary{cursor:pointer;font-weight:800;color:inherit}
 .note{margin-top:18px;padding:13px 15px;border:1px solid #ffffff17;border-radius:12px;color:#c5b5b5;font-size:11px;line-height:1.9}
+:root[data-theme="light"] .note{color:#5b4a4c}
 .note strong{color:#ff9a9f}
+.toast{position:fixed;inset-inline:0;bottom:22px;margin:auto;width:fit-content;max-width:90%;padding:11px 18px;border-radius:12px;background:#2a0a0e;border:1px solid var(--line);color:#fff;font-size:12px;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none}
+.toast.on{opacity:1;transform:none}
 .footer{text-align:center;margin-top:28px;color:#756b6c;font-size:10px}
-@media(max-width:480px){.top{margin-bottom:38px}.panel{padding:16px}.downloadrow{flex-direction:column}.download{width:100%}}
+.hbar{margin-bottom:10px}
+.hbar input{padding:9px 12px;direction:ltr;font-size:12px}
+.hstat{font-size:11px;color:var(--muted);margin-bottom:8px}
+.hrow{flex-wrap:wrap}
+.hrow .tag{flex:none;padding:2px 9px;border-radius:20px;background:#4b090f;color:#ff9a9f;font-size:10px}
+.hrow .mini{flex:none;background:none;border:1px solid var(--line);border-radius:8px;padding:3px 9px;color:inherit;font:11px Cairo;cursor:pointer}
+.prog{height:6px;border-radius:6px;background:#ffffff14;margin-top:12px;overflow:hidden;display:none}
+.prog.on{display:block}
+.prog i{display:block;height:100%;width:0;background:var(--red2);transition:width .15s}
+.progtxt{font-size:11px;color:var(--muted);margin-top:6px;direction:ltr;text-align:right;min-height:16px}
+details p{margin:6px 0}
+html[dir=ltr] .itemmeta,html[dir=ltr] .progtxt{text-align:left}
+@media(max-width:480px){.top{margin-bottom:34px}.panel{padding:16px}.downloadrow{flex-direction:column}.download{width:100%}.field{flex-direction:column}.ghost{padding:10px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <main class="wrap">
   <header class="top">
     <a class="brand" href="/">NEXUS LIDO PROFESSOR</a>
-    <a class="back" href="/">العودة للرئيسية</a>
+    <div class="tools">
+      <button class="pill" id="langBtn" type="button" aria-label="Language">EN</button>
+      <button class="pill" id="themeBtn" type="button" aria-label="تغيير المظهر">☾ / ☀</button>
+      <a class="pill" href="/">العودة للرئيسية</a>
+    </div>
   </header>
+
   <section class="hero">
     <div class="kicker">NEXUS MEDIA TOOL</div>
     <h1>تنزيل <span>الوسائط</span></h1>
     <p class="lead">ضع رابط منشور عام، وسنعرض الملفات المتاحة. اختر الملف والجودة المفضلة، وسيحاول النظام جلب أقرب جودة توفرها المنصة.</p>
   </section>
+
   <section class="panel">
-    <form id="resolveForm">
-      <label for="postUrl">رابط المنشور</label>
-      <input id="postUrl" type="url" inputmode="url" placeholder="https://..." autocomplete="url" maxlength="2048" required>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" id="tabOne" aria-selected="true" type="button">رابط واحد</button>
+      <button class="tab" role="tab" id="tabMany" aria-selected="false" type="button">عدة روابط</button>
+    </div>
+
+    <form id="resolveForm" novalidate>
+      <div id="oneBox">
+        <label for="postUrl">رابط المنشور</label>
+        <div class="field">
+          <input id="postUrl" type="url" inputmode="url" placeholder="https://..." autocomplete="url" maxlength="2048">
+          <button class="ghost" id="pasteBtn" type="button">لصق</button>
+        </div>
+      </div>
+      <div id="manyBox" hidden>
+        <label for="postUrls">الصق حتى 10 روابط، كل رابط في سطر</label>
+        <textarea id="postUrls" placeholder="https://...&#10;https://..." spellcheck="false"></textarea>
+      </div>
+
+      <div class="prefs">
+        <span>الجودة الافتراضية:</span>
+        <select id="defQuality" aria-label="الجودة الافتراضية">
+          <option value="360">توفير بيانات · 360</option>
+          <option value="720" selected>متوازن · 720</option>
+          <option value="1080">أفضل متاح · 1080</option>
+        </select>
+      </div>
+
+      <label class="consent"><input type="checkbox" id="consent"><span>أؤكد أن المحتوى من إنشائي أو لدي إذن بحفظه.</span></label>
       <button class="primary" id="resolveButton" type="submit">فحص الرابط وعرض الملفات</button>
     </form>
+
+    <div class="bar" id="bar"><i></i></div>
     <div class="status" id="status" role="status" aria-live="polite"></div>
+
+    <div class="batchbar" id="batchbar">
+      <label style="margin:0;display:flex;gap:8px;align-items:center"><input type="checkbox" id="pickAll" class="pick" style="margin:0"> <span id="pickAllTxt">تحديد الكل</span></label>
+      <button class="download" id="batchBtn" type="button">تنزيل المحدد</button>
+    </div>
     <div class="results" id="results"></div>
   </section>
-  <aside class="note"><strong>تنبيه مهم:</strong> استخدم الأداة فقط للمحتوى الذي أنشأته أو لديك إذن بحفظه. لا تدعم المنشورات الخاصة أو التي تتطلب تسجيل دخول أو تقييدًا عمريًا، ولا تتجاوز أنظمة الحماية أو حقوق أصحاب المحتوى. الجودة المختارة هي تفضيل للحجم، وقد تعيد المنصة جودة أقرب متاحة.</aside>
+
+  <section class="history" aria-labelledby="hTitle">
+    <h2 id="hTitle"><span>آخر الروابط</span><span><button class="ghost" id="exportHist" type="button" style="padding:6px 12px">تصدير</button> <button class="ghost" id="clearHist" type="button" style="padding:6px 12px">مسح السجل</button></span></h2>
+    <div class="hbar"><input type="search" id="hSearch" autocomplete="off"></div>
+    <div class="hstat" id="hstat"></div>
+    <ul class="hlist" id="hlist"></ul>
+  </section>
+
+  <section class="faq" id="faq" aria-label="Help"></section>
+
+  <aside class="note" id="note"><strong>تنبيه مهم:</strong> استخدم الأداة فقط للمحتوى الذي أنشأته أو لديك إذن بحفظه. لا تدعم المنشورات الخاصة أو التي تتطلب تسجيل دخول أو تقييدًا عمريًا، ولا تتجاوز أنظمة الحماية أو حقوق أصحاب المحتوى. الجودة المختارة هي تفضيل للحجم، وقد تعيد المنصة جودة أقرب متاحة.</aside>
   <footer class="footer">NEXUS LIDO PROFESSOR · Media tools</footer>
 </main>
+<div class="toast" id="toast" role="status"></div>
+
 <script>
-const form=document.getElementById("resolveForm");
-const urlInput=document.getElementById("postUrl");
-const button=document.getElementById("resolveButton");
-const statusBox=document.getElementById("status");
-const results=document.getElementById("results");
-const labels={360:"توفير بيانات · 360",720:"متوازن · 720",1080:"أفضل متاح · 1080"};
-function setStatus(message){statusBox.textContent=message;}
-function makeDownloadForm(source,item,quality){
-  const form=document.createElement("form");
-  form.method="POST";
-  form.action="/api/download/file";
-  form.className="download-form";
-  const fields={url:source,index:String(item.index),quality:String(quality)};
-  for(const [name,value] of Object.entries(fields)){
-    const input=document.createElement("input");
-    input.type="hidden";input.name=name;input.value=value;form.append(input);
-  }
-  const submit=document.createElement("button");
-  submit.type="submit";submit.className="download";submit.textContent="تنزيل الملف";
-  form.append(submit);
-  return form;
+"use strict";
+const $=id=>document.getElementById(id);
+const form=$("resolveForm"),urlInput=$("postUrl"),urlsInput=$("postUrls"),button=$("resolveButton");
+const statusBox=$("status"),results=$("results"),bar=$("bar"),consent=$("consent"),defQ=$("defQuality");
+const batchbar=$("batchbar"),pickAll=$("pickAll"),hlist=$("hlist");
+let lang=(()=>{try{return JSON.parse(localStorage.getItem("nx.lang"))||"ar"}catch{return "ar"}})();
+const L=(ar,en)=>lang==="en"?en:ar;
+const ql=q=>({360:L("توفير بيانات · 360","Data saver · 360"),720:L("متوازن · 720","Balanced · 720"),1080:L("أفضل متاح · 1080","Best available · 1080")}[q]||String(q));
+const EN_MSG={"الصق رابطًا أولًا.":"Paste a link first.","أكّد أولًا أن المحتوى من إنشائك أو لديك إذن بحفظه.":"First confirm the content is yours or you have permission to save it.","تم اللصق":"Pasted","الحافظة فارغة":"Clipboard is empty","تعذّر الوصول للحافظة، الصق يدويًا":"Can't access the clipboard, paste manually","تم مسح السجل":"History cleared","حدد ملفًا واحدًا على الأقل":"Select at least one file","تعذّر فحص الرابط.":"Couldn't check the link.","طلبات كثيرة، انتظر قليلًا ثم أعد المحاولة.":"Too many requests, wait a moment and retry.","انتهت مهلة الفحص. أعد المحاولة.":"The check timed out. Try again.","تعذّر الاتصال بالخادم. تحقق من الإنترنت.":"Can't reach the server. Check your connection.","لم يتم العثور على ملفات وسائط متاحة.":"No available media files found.","تم إرسال كل الطلبات. إن لم تبدأ التنزيلات فاسمح للموقع بالتنزيلات المتعددة.":"All requests sent. If downloads don't start, allow multiple downloads for this site.","خطأ غير متوقع":"Unexpected error","تعذّر تنزيل الملف.":"Download failed."};
+const tl=m=>lang==="en"?(EN_MSG[m]||m):m;
+const S=[["h1","Download <span>Media</span>"],[".lead","Paste a public post link and we'll list the available files. Pick a file and a preferred quality; the system will fetch the closest quality the platform offers."],[".tools a.pill","Back to home"],["#tabOne","One link"],["#tabMany","Several links"],["label[for=postUrl]","Post link"],["#pasteBtn","Paste"],["label[for=postUrls]","Paste up to 10 links, one per line"],[".prefs>span","Default quality:"],["#defQuality option:nth-child(1)","Data saver · 360"],["#defQuality option:nth-child(2)","Balanced · 720"],["#defQuality option:nth-child(3)","Best available · 1080"],[".consent span","I confirm this content is mine or I have permission to save it."],["#resolveButton","Check link and list files"],["#pickAllTxt","Select all"],["#batchBtn","Download selected"],["#hTitle>span:first-child","Recent links"],["#exportHist","Export"],["#clearHist","Clear history"],["#note","<strong>Important:</strong> use this tool only for content you created or have permission to save. Private posts and posts requiring login or age verification are not supported, and protection systems and creators' rights are not bypassed. The chosen quality is a preference; the platform may return the closest available."]];
+function applyLang(l){
+  lang=l;try{localStorage.setItem("nx.lang",JSON.stringify(l))}catch{}
+  const h=document.documentElement;h.lang=l;h.dir=l==="en"?"ltr":"rtl";
+  for(const [sel,en] of S)document.querySelectorAll(sel).forEach(el=>{if(!("ar" in el.dataset))el.dataset.ar=el.innerHTML;el.innerHTML=l==="en"?en:el.dataset.ar});
+  $("langBtn").textContent=l==="en"?"العربية":"EN";
+  document.title=L("تنزيل الوسائط | NEXUS LIDO PROFESSOR","Download Media | NEXUS LIDO PROFESSOR");
+  renderHistory();renderGuide();
 }
-function renderItems(data,source){
-  results.replaceChildren();
-  for(const item of data.items||[]){
+$("langBtn").onclick=()=>applyLang(lang==="en"?"ar":"en");
+const MAX_LINKS=10,MAX_HIST=50;
+let multi=false,current=[];
+
+/* تخزين آمن */
+const store={
+  get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
+};
+
+function setStatus(msg,kind){statusBox.textContent=tl(msg);statusBox.className="status"+(kind?" "+kind:"")}
+let tt;function toast(msg){const t=$("toast");t.textContent=tl(msg);t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),2400)}
+function busy(on){button.disabled=on;bar.classList.toggle("on",on);button.textContent=on?L("جارٍ فحص الرابط…","Checking link…"):L("فحص الرابط وعرض الملفات","Check link and list files")}
+
+/* المظهر */
+function applyTheme(t){document.documentElement.dataset.theme=t;document.querySelector('meta[name="theme-color"]').content=t==="light"?"#faf4f4":"#080000"}
+applyTheme(store.get("nx.theme",matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"));
+$("themeBtn").onclick=()=>{const t=document.documentElement.dataset.theme==="light"?"dark":"light";applyTheme(t);store.set("nx.theme",t)};
+
+/* الجودة الافتراضية */
+defQ.value=String(store.get("nx.quality",720));
+defQ.onchange=()=>{store.set("nx.quality",Number(defQ.value));document.querySelectorAll(".item select").forEach(s=>{s.value=defQ.value;s.dispatchEvent(new Event("change"))})};
+
+/* التبويبات */
+function setMode(m){
+  multi=m;
+  $("tabOne").setAttribute("aria-selected",String(!m));$("tabMany").setAttribute("aria-selected",String(m));
+  $("oneBox").hidden=m;$("manyBox").hidden=!m;
+}
+$("tabOne").onclick=()=>setMode(false);$("tabMany").onclick=()=>setMode(true);
+
+/* روابط */
+function validUrl(s){try{const u=new URL(s);return u.protocol==="https:"||u.protocol==="http:"}catch{return false}}
+function host(s){try{return new URL(s).hostname.replace(/^www\./,"")}catch{return s}}
+function collectUrls(){
+  const raw=multi?urlsInput.value.split(/\s+/):[urlInput.value];
+  return [...new Set(raw.map(s=>s.trim()).filter(Boolean))];
+}
+
+$("pasteBtn").onclick=async()=>{
+  try{const t=(await navigator.clipboard.readText()).trim();if(t){urlInput.value=t;urlInput.focus();toast("تم اللصق")}else toast("الحافظة فارغة")}
+  catch{toast("تعذّر الوصول للحافظة، الصق يدويًا")}
+};
+document.addEventListener("keydown",e=>{
+  if(e.key==="/"&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();(multi?urlsInput:urlInput).focus()}
+});
+
+/* السجل */
+const hs=()=>store.get("nx.hist",[]);
+const fmt=ts=>new Date(ts).toLocaleString(lang==="en"?"en-GB":"ar-EG",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"});
+function mk(tag,cls,text,fn){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;if(fn)e.onclick=fn;if(tag==="button")e.type="button";return e}
+function renderHistory(){
+  const all=hs(),q=$("hSearch").value.trim().toLowerCase(),list=all.filter(h=>!q||h.url.toLowerCase().includes(q));
+  $("hSearch").placeholder=L("ابحث في السجل…","Search history…");
+  const sites=new Set(all.map(h=>host(h.url))).size,files=all.reduce((a,h)=>a+(h.n||0),0);
+  $("hstat").textContent=all.length?L(all.length+" رابط · "+sites+" موقع · "+files+" ملف",all.length+" links · "+sites+" sites · "+files+" files"):"";
+  hlist.replaceChildren();
+  if(!list.length){hlist.append(mk("li","empty",L(all.length?"لا نتائج مطابقة.":"لا توجد روابط سابقة بعد. الصق رابطًا لتبدأ.",all.length?"No matches.":"No links yet. Paste a link to begin.")));return}
+  for(const h of list){
+    const li=mk("li","hrow");
+    const u=mk("button","url",h.url,()=>{setMode(false);urlInput.value=h.url;window.scrollTo({top:0,behavior:"smooth"});urlInput.focus()});u.title=h.url;
+    li.append(mk("span","tag",host(h.url)),u,mk("time",null,fmt(h.t)),mk("span","tag",(h.n||0)+L(" ملف"," files")),
+      mk("button","mini",L("فحص","Check"),()=>{setMode(false);urlInput.value=h.url;if(consent.checked)form.requestSubmit();else{window.scrollTo({top:0,behavior:"smooth"});toast(L("أكّد الإذن ثم افحص الرابط.","Confirm permission, then check the link."))}}),
+      mk("button","mini",L("نسخ","Copy"),()=>navigator.clipboard.writeText(h.url).then(()=>toast(L("تم النسخ","Copied")),()=>toast(L("تعذّر النسخ","Copy failed")))),
+      mk("button","mini",L("حذف","Delete"),()=>{store.set("nx.hist",hs().filter(x=>x.url!==h.url));renderHistory()}));
+    hlist.append(li);
+  }
+}
+function pushHistory(url,n){
+  const list=hs().filter(h=>h.url!==url);
+  list.unshift({url,t:Date.now(),n:n||0});store.set("nx.hist",list.slice(0,MAX_HIST));renderHistory();
+}
+$("hSearch").oninput=renderHistory;
+$("clearHist").onclick=()=>{store.set("nx.hist",[]);renderHistory();toast("تم مسح السجل")};
+$("exportHist").onclick=()=>{
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(hs(),null,2)],{type:"application/json"}));
+  a.download="nexus-history.json";document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+};
+
+/* الشرح */
+const GUIDE=[
+ ["Facebook / Instagram","اضغط ⋯ أو «مشاركة» ثم «نسخ الرابط».","Tap ⋯ or Share, then Copy link."],
+ ["TikTok","اضغط «مشاركة» ثم «نسخ الرابط».","Tap Share, then Copy link."],
+ ["YouTube","اضغط «مشاركة» ثم «نسخ الرابط»، أو انسخ العنوان من شريط المتصفح.","Tap Share, then Copy link, or copy the address from the browser bar."],
+ ["X (Twitter)","اضغط أيقونة المشاركة ثم «نسخ الرابط».","Tap the share icon, then Copy link."],
+ ["Telegram","اضغط على الرسالة ثم «نسخ رابط المنشور» إن توفّر.","Tap the message, then Copy post link if available."]];
+const FAQ=[
+ ["ما المنشورات المدعومة؟","المنشورات العامة التي لا تتطلب تسجيل دخول ولا تقييدًا عمريًا. وإن لم يجد النظام ملفات فغالبًا المنشور خاص أو محذوف.","Which posts are supported?","Public posts that need no login or age check. If nothing is found, the post is probably private or deleted."],
+ ["لماذا الجودة مختلفة عن اختياري؟","الجودة المختارة تفضيل فقط، وتعيد المنصة أقرب جودة متاحة فعليًا.","Why is the quality different from my choice?","The chosen quality is only a preference; the platform returns the closest one actually available."],
+ ["هل تُحفظ روابطي؟","يُحفظ آخر 50 رابطًا في متصفحك فقط، ويمكنك حذفها أو تصديرها أو مسحها في أي وقت.","Are my links saved?","The last 50 links are kept in your browser only. You can delete, export or clear them anytime."],
+ ["كيف يعمل شريط التقدّم؟","عند الضغط على «تنزيل الملف» يظهر حجم ما وصل وسرعته. إن لم يرسل الخادم الحجم الكامل فيظهر شريط تقريبي.","How does the progress bar work?","When you press Download, you see how much has arrived and the speed. If the server doesn't send the total size, the bar is approximate."],
+ ["اختصارات لوحة المفاتيح","اضغط / للانتقال إلى خانة الرابط، و Enter لفحصه.","Keyboard shortcuts","Press / to jump to the link box and Enter to check it."]];
+function renderGuide(){
+  const root=$("faq");root.replaceChildren();
+  const det=(t,...kids)=>{const d=document.createElement("details"),s=document.createElement("summary");s.textContent=t;d.append(s,...kids);root.append(d)};
+  det(L("كيف أنسخ رابط المنشور؟","How do I copy a post link?"),...GUIDE.map(g=>{const p=document.createElement("p"),b=document.createElement("strong");b.textContent=g[0]+": ";p.append(b,L(g[1],g[2]));return p}),mk("p",null,L("دعم كل منصة يعتمد على الخادم، والمنشورات الخاصة غير مدعومة.","Support per platform depends on the server; private posts are not supported.")));
+  for(const f of FAQ)det(L(f[0],f[2]),mk("p",null,L(f[1],f[3])));
+}
+
+/* نماذج التنزيل — نفس واجهة الخادم السابقة */
+function makeDownloadForm(source,item,quality){
+  const f=document.createElement("form");
+  f.method="POST";f.action="/api/download/file";f.className="download-form";
+  for(const [name,value] of Object.entries({url:source,index:String(item.index),quality:String(quality)})){
+    const i=document.createElement("input");i.type="hidden";i.name=name;i.value=value;f.append(i);
+  }
+  const s=document.createElement("button");
+  s.type="submit";s.className="download";s.textContent="تنزيل الملف";
+  f.append(s);
+  return f;
+}
+
+function sizeText(n){
+  if(!Number.isFinite(n)||n<=0)return "";
+  const u=["B","KB","MB","GB"];let i=0;while(n>=1024&&i<3){n/=1024;i++}
+  return n.toFixed(i?1:0)+" "+u[i];
+}
+
+function renderItems(data,source,group){
+  const items=data.items||[];
+  for(const item of items){
     const card=document.createElement("article");card.className="item";
     const head=document.createElement("div");head.className="itemhead";
-    const symbol=document.createElement("div");symbol.className="symbol";symbol.textContent=item.kind==="video"?"▶":item.kind==="audio"?"♫":"▧";
+    const symbol=document.createElement("div");symbol.className="symbol";
+    symbol.textContent=item.kind==="video"?"▶":item.kind==="audio"?"♫":"▧";
     const info=document.createElement("div");
-    const title=document.createElement("div");title.className="itemtitle";title.textContent=item.filename||("ملف "+(item.index+1));
-    const meta=document.createElement("div");meta.className="itemmeta";meta.textContent=(item.kind||"media")+" · "+(item.mime||"");
-    info.append(title,meta);head.append(symbol,info);card.append(head);
+    const title=document.createElement("div");title.className="itemtitle";
+    title.textContent=item.filename||(L("ملف ","File ")+(item.index+1));
+    const meta=document.createElement("div");meta.className="itemmeta";
+    meta.textContent=[item.kind||"media",item.mime||"",sizeText(item.size),group?host(source):""].filter(Boolean).join(" · ");
+    info.append(title,meta);
+    const pick=document.createElement("input");pick.type="checkbox";pick.className="pick";pick.setAttribute("aria-label","تحديد الملف");
+    head.append(symbol,info,pick);card.append(head);
+
     const row=document.createElement("div");row.className="downloadrow";
     const select=document.createElement("select");select.setAttribute("aria-label","الجودة المفضلة");
-    for(const quality of data.qualities||[360,720,1080]){
-      const option=document.createElement("option");option.value=String(quality);option.textContent=labels[quality]||String(quality);select.append(option);
-    }
-    select.value="720";
-    const downloadForm=makeDownloadForm(source,item,Number(select.value));
-    select.addEventListener("change",()=>{downloadForm.querySelector('[name="quality"]').value=select.value;});
-    row.append(select,downloadForm);card.append(row);results.append(card);
+    const qs=(data.qualities&&data.qualities.length)?data.qualities:[360,720,1080];
+    for(const q of qs){const o=document.createElement("option");o.value=String(q);o.textContent=ql(q);select.append(o)}
+    select.value=qs.map(String).includes(defQ.value)?defQ.value:String(qs[0]);
+    const df=makeDownloadForm(source,item,Number(select.value));
+    select.addEventListener("change",()=>{df.querySelector('[name="quality"]').value=select.value});
+    row.append(select,df);card.append(row);
+    const pg=document.createElement("div");pg.className="prog";pg.append(document.createElement("i"));
+    const pt=document.createElement("div");pt.className="progtxt";card.append(pg,pt);results.append(card);
+    df.addEventListener("submit",e=>{e.preventDefault();dlProgress(df,item,pg,pt)});
+    current.push({source,item,select,pick,df});
   }
-  if(!data.items?.length)setStatus("لم يتم العثور على ملفات وسائط متاحة.");
-  else setStatus("تم العثور على "+data.items.length+" ملف/ملفات. اختر الجودة ثم اضغط تنزيل.");
+  return items.length;
 }
+
+async function dlProgress(df,item,pg,pt){
+  const fill=pg.firstElementChild,btn=df.querySelector(".download");
+  btn.disabled=true;pg.classList.add("on");fill.style.width="0";pt.textContent="…";
+  try{
+    const r=await fetch(df.action,{method:"POST",body:new URLSearchParams(new FormData(df))});
+    if(!r.ok){let m="";try{m=(await r.json()).error}catch{}throw new Error(m||"تعذّر تنزيل الملف.")}
+    const total=Number(r.headers.get("Content-Length"))||0,rd=r.body.getReader(),parts=[],t0=performance.now();let got=0;
+    for(;;){
+      const {done,value}=await rd.read();if(done)break;
+      parts.push(value);got+=value.length;
+      fill.style.width=total?Math.round(got/total*100)+"%":"60%";
+      pt.textContent=sizeText(got)+(total?" / "+sizeText(total):"")+" · "+sizeText(got/((performance.now()-t0)/1000||1))+"/s";
+    }
+    fill.style.width="100%";
+    const cd=r.headers.get("Content-Disposition")||"";
+    const m=/filename\*=UTF-8''([^;]+)/i.exec(cd)||/filename="?([^";]+)"?/i.exec(cd);
+    let name=item.filename||"download";if(m){try{name=decodeURIComponent(m[1])}catch{name=m[1]}}
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(new Blob(parts,{type:r.headers.get("Content-Type")||""}));a.download=name;
+    document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
+    pt.textContent=L("اكتمل التنزيل · ","Done · ")+sizeText(got);
+  }catch(e){fill.style.width="0";pt.textContent=tl(e.message||"تعذّر تنزيل الملف.")}
+  finally{btn.disabled=false}
+}
+
+/* تنزيل عدة ملفات: نرسل كل نموذج في إطار مخفي بفاصل زمني حتى لا يحظر المتصفح التنزيلات */
+function submitHidden(df){
+  const name="dl"+Math.random().toString(36).slice(2);
+  const fr=document.createElement("iframe");fr.name=name;fr.hidden=true;document.body.append(fr);
+  const f=document.createElement("form");f.method="POST";f.action=df.action;f.target=name;f.hidden=true;
+  df.querySelectorAll("input").forEach(i=>{const c=document.createElement("input");c.type="hidden";c.name=i.name;c.value=i.value;f.append(c)});
+  document.body.append(f);f.submit();
+  setTimeout(()=>{f.remove();fr.remove()},60000);
+}
+$("batchBtn").onclick=async()=>{
+  const sel=current.filter(c=>c.pick.checked);
+  if(!sel.length){toast("حدد ملفًا واحدًا على الأقل");return}
+  toast(L("بدء تنزيل "+sel.length+" ملف/ملفات…","Starting "+sel.length+" download(s)…"));
+  for(const c of sel){
+    c.df.querySelector('[name="quality"]').value=c.select.value;
+    submitHidden(c.df);
+    await new Promise(r=>setTimeout(r,900));
+  }
+  toast("تم إرسال كل الطلبات. إن لم تبدأ التنزيلات فاسمح للموقع بالتنزيلات المتعددة.");
+};
+pickAll.onchange=()=>current.forEach(c=>c.pick.checked=pickAll.checked);
+
+/* الفحص */
+async function resolveOne(source){
+  const ctrl=new AbortController();const to=setTimeout(()=>ctrl.abort(),45000);
+  try{
+    const r=await fetch("/api/download/resolve",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url:source}),signal:ctrl.signal});
+    const data=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(data.error||(r.status===429?"طلبات كثيرة، انتظر قليلًا ثم أعد المحاولة.":"تعذّر فحص الرابط."));
+    return data;
+  }catch(e){
+    if(e.name==="AbortError")throw new Error("انتهت مهلة الفحص. أعد المحاولة.");
+    if(e instanceof TypeError)throw new Error("تعذّر الاتصال بالخادم. تحقق من الإنترنت.");
+    throw e;
+  }finally{clearTimeout(to)}
+}
+
 form.addEventListener("submit",async event=>{
   event.preventDefault();
-  const source=urlInput.value.trim();
-  if(!source)return;
-  button.disabled=true;button.textContent="جارٍ فحص الرابط…";results.replaceChildren();setStatus("يتم التحقق من المنشور العام…");
-  try{
-    const response=await fetch("/api/download/resolve",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url:source})});
-    const data=await response.json().catch(()=>({}));
-    if(!response.ok)throw new Error(data.error||"تعذّر فحص الرابط.");
-    renderItems(data,source);
-  }catch(error){setStatus(error.message||"حدث خطأ غير متوقع.");}
-  finally{button.disabled=false;button.textContent="فحص الرابط وعرض الملفات";}
+  const urls=collectUrls();
+  if(!urls.length){setStatus("الصق رابطًا أولًا.","err");return}
+  if(urls.length>MAX_LINKS){setStatus(L("الحد الأقصى "+MAX_LINKS+" روابط في المرة.","Maximum "+MAX_LINKS+" links at a time."),"err");return}
+  const bad=urls.find(u=>!validUrl(u));
+  if(bad){setStatus(L("هذا ليس رابطًا صحيحًا: ","Not a valid link: ")+bad,"err");return}
+  if(!consent.checked){setStatus("أكّد أولًا أن المحتوى من إنشائك أو لديك إذن بحفظه.","err");consent.focus();return}
+
+  busy(true);results.replaceChildren();current=[];batchbar.classList.remove("on");pickAll.checked=false;
+  let total=0,failed=[];
+  for(let i=0;i<urls.length;i++){
+    setStatus(L("يتم التحقق من المنشور العام… ","Checking the public post… ")+"("+(i+1)+"/"+urls.length+")");
+    try{
+      const data=await resolveOne(urls[i]);
+      const n=renderItems(data,urls[i],urls.length>1);
+      total+=n;if(n)pushHistory(urls[i],n);else failed.push(host(urls[i])+": "+L("لا توجد ملفات متاحة","no files available"));
+    }catch(e){failed.push(host(urls[i])+": "+tl(e.message||"خطأ غير متوقع"))}
+  }
+  busy(false);
+  batchbar.classList.toggle("on",total>1);
+  if(total){
+    setStatus(L("تم العثور على "+total+" ملف/ملفات. اختر الجودة ثم اضغط تنزيل."+(failed.length?" تعذّر "+failed.length+" رابط/روابط.":""),"Found "+total+" file(s). Pick a quality, then Download."+(failed.length?" "+failed.length+" link(s) failed.":"")),"ok");
+    results.scrollIntoView({behavior:"smooth",block:"nearest"});
+  }else setStatus(failed.length?failed.join(" — "):"لم يتم العثور على ملفات وسائط متاحة.","err");
+  if(total&&failed.length){const p=document.createElement("p");p.className="hint";p.textContent=failed.join(" — ");results.append(p)}
 });
+
+applyLang(lang);
 </script>
 </body>
 </html>
