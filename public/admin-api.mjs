@@ -277,7 +277,7 @@ async function notifySecurity(env, event) {
   }
 }
 
-async function recordSecurityEvent(env, req, details = {}) {
+export async function recordSecurityEvent(env, req, details = {}) {
   const event = {
     t: Date.now(), kind: clip(details.kind || "suspicious_upload", 50),
     action: "blocked", ip: clientIp(req),
