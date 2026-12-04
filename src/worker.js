@@ -1,8 +1,11 @@
 import { postfetch, download } from "@postfetch/core";
 import { handleApi } from "./admin-api.mjs";
+import { handleAuthApi, enforceMessageQuota } from "./auth-api.mjs";
 
 export default {
   async fetch(request, env, ctx) {
+    const authResponse = await handleAuthApi(request, env);
+    if (authResponse) return authResponse;
     const apiResponse = await handleApi(request, env, ctx);
     if (apiResponse) return apiResponse;
     const url = new URL(request.url);
@@ -57,6 +60,8 @@ export default {
         return json({ error: "Your message is too long. Keep it under 8000 characters." }, 413);
       }
 
+      const quotaResponse = await enforceMessageQuota(request, env);
+      if (quotaResponse) return quotaResponse;
       await countChat(env);
       const settings = await readSettings(env);
       const prompt = [
@@ -274,6 +279,8 @@ async function streamChat(request, env, url) {
     imageParts.push({ inlineData: { mimeType, data } });
   }
 
+  const quotaResponse = await enforceMessageQuota(request, env);
+  if (quotaResponse) return quotaResponse;
   await countChat(env);
   const settings = await readSettings(env);
   const language = body.language === "en" ? "English" : "Arabic (Egyptian Arabic)";

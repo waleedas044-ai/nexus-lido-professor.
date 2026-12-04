@@ -322,6 +322,35 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px}
       </div>
     </section>
 
+    <!-- NEXUS ID accounts -->
+    <section data-view="accounts" class="hidden">
+      <div class="grid g4">
+        <div class="panel stat"><span class="label">إجمالي الحسابات</span><strong id="accTotal">—</strong></div>
+        <div class="panel stat"><span class="label">رسائل الزائر يوميًا</span><strong id="accGuestLimit">—</strong></div>
+        <div class="panel stat"><span class="label">رسائل العضو يوميًا</span><strong id="accMemberLimit">—</strong></div>
+        <div class="panel stat"><span class="label">حالة NEXUS ID</span><strong style="font-size:20px">D1 AUTH</strong></div>
+      </div>
+      <div class="panel mt">
+        <div class="panel-head"><div><h2>حدود الاستخدام اليومية</h2><p class="muted">تُطبّق مباشرة على رسائل المحادثة الجديدة.</p></div></div>
+        <div class="grid g4" style="align-items:end">
+          <label class="field">الزائرون — رسالة/يوم<input id="accGuestInput" type="number" min="0" max="50" value="5"></label>
+          <label class="field">الأعضاء — رسالة/يوم<input id="accMemberInput" type="number" min="1" max="500" value="100"></label>
+          <div><button class="btn primary" id="accSaveLimits">حفظ الحدود</button></div>
+          <div><button class="btn" id="accReload">تحديث الحسابات</button></div>
+        </div>
+        <p class="muted" id="accStatus" aria-live="polite"></p>
+      </div>
+      <div class="panel mt">
+        <div class="panel-head"><div><h2>حسابات NEXUS ID</h2><p class="muted">البريد والاسم وحالة الحساب وتاريخ الإنشاء وآخر نشاط واستهلاك اليوم. كلمات المرور لا تظهر هنا.</p></div></div>
+        <div style="overflow:auto">
+          <table style="width:100%;border-collapse:collapse;min-width:720px;font-size:12px">
+            <thead><tr><th style="text-align:right;padding:12px">الحساب</th><th style="text-align:right;padding:12px">تاريخ الإنشاء</th><th style="text-align:right;padding:12px">آخر نشاط</th><th style="text-align:right;padding:12px">رسائل اليوم</th><th style="text-align:right;padding:12px">الحالة</th><th style="text-align:right;padding:12px">إجراء</th></tr></thead>
+            <tbody id="accountsRows"><tr><td colspan="6" class="muted" style="padding:16px">افتح القسم لتحميل الحسابات.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
     <!-- Analytics -->
     <section data-view="analytics" class="hidden">
       <div class="grid g4">
@@ -639,6 +668,7 @@ const VIEWS = [
   { id: "overview",  ico: "📊", name: "نظرة عامة",       sub: "ملخص الأداء وحالة النظام" },
   { id: "analytics", ico: "📈", name: "التحليلات",        sub: "تفاصيل الزيارات والشات" },
   { id: "visitors",  ico: "👥", name: "سجل الزوار",       sub: "IP والنظام والبصمة لكل زائر" },
+  { id: "accounts",  ico: "🪪", name: "حسابات NEXUS ID", sub: "إدارة الأعضاء وحدود الرسائل" },
   { id: "inbox",     ico: "✉️", name: "صندوق الرسائل",    sub: "رسائل نموذج التواصل من الموقع" },
   { sep: "المحتوى" },
   { id: "posts",     ico: "📝", name: "المنشورات",        sub: "إضافة وتعديل المنشورات", col: "posts" },
@@ -1540,6 +1570,40 @@ function buildNav() {
   $("nav").addEventListener("click", e => { const b = e.target.closest("button[data-id]"); if (!b) return; go(b.dataset.id); $("sidebar").classList.remove("open"); });
 }
 function go(id) { location.hash = "#/" + id; }
+async function loadAccounts() {
+  const status = $("accStatus");
+  if (status) status.textContent = "جارٍ تحميل الحسابات…";
+  try {
+    const [accounts, settings] = await Promise.all([api("/api/admin/accounts"), api("/api/admin/accounts/settings")]);
+    const limits = settings.limits || {};
+    $("accTotal").textContent = num(accounts.total || 0);
+    $("accGuestLimit").textContent = num(limits.guestDailyLimit ?? 5);
+    $("accMemberLimit").textContent = num(limits.memberDailyLimit ?? 100);
+    $("accGuestInput").value = limits.guestDailyLimit ?? 5;
+    $("accMemberInput").value = limits.memberDailyLimit ?? 100;
+    const rows = accounts.items || [];
+    $("accountsRows").innerHTML = rows.map(u => '<tr style="border-top:1px solid var(--line)">' +
+      '<td style="padding:12px"><b>' + esc(u.display_name) + '</b><div class="muted">' + esc(u.email) + '</div></td>' +
+      '<td style="padding:12px">' + esc(fmtTime(u.created_at)) + '</td>' +
+      '<td style="padding:12px">' + (u.last_active_at ? esc(fmtTime(u.last_active_at)) : "—") + '</td>' +
+      '<td style="padding:12px">' + num(u.today_messages || 0) + '</td>' +
+      '<td style="padding:12px">' + (u.status === "active" ? '<span style="color:#79d6a4">نشط</span>' : '<span style="color:#e7a1a1">معطّل</span>') + '</td>' +
+      '<td style="padding:12px"><button class="btn small ' + (u.status === "active" ? "danger" : "primary") + '" data-account-toggle="' + esc(u.id) + '" data-status="' + (u.status === "active" ? "disabled" : "active") + '">' + (u.status === "active" ? "تعطيل" : "تفعيل") + '</button></td></tr>'
+    ).join("") || '<tr><td colspan="6" class="muted" style="padding:18px">لا توجد حسابات مسجلة بعد.</td></tr>';
+    if (status) status.textContent = "تم تحديث البيانات.";
+  } catch (e) { if (status) status.textContent = "تعذر تحميل الحسابات: " + e.message; }
+}
+async function saveAccountLimits() {
+  const status = $("accStatus");
+  try {
+    const guestDailyLimit = Number($("accGuestInput").value), memberDailyLimit = Number($("accMemberInput").value);
+    const result = await api("/api/admin/accounts/settings", { method: "PUT", body: JSON.stringify({ guestDailyLimit, memberDailyLimit }) });
+    $("accGuestLimit").textContent = num(result.limits.guestDailyLimit);
+    $("accMemberLimit").textContent = num(result.limits.memberDailyLimit);
+    if (status) status.textContent = "✓ تم حفظ حدود الاستخدام وتطبيقها على الطلبات الجديدة.";
+  } catch (e) { if (status) status.textContent = "تعذر الحفظ: " + e.message; }
+}
+
 function route() {
   let id = (location.hash.match(/^#\/(\w+)/) || [])[1] || "overview";
   if (!VIEWS.some(v => v.id === id)) id = "overview";
@@ -1555,6 +1619,7 @@ function route() {
   if (id === "backup") renderSnaps();
   if (id === "security") { renderSecurity(); loadBlocklist(); loadLogins(); }
   if (id === "visitors") loadVisitors(true);
+  if (id === "accounts") loadAccounts();
   if (id === "inbox") loadInbox(true);
   if (id === "audit") loadAudit();
   if (v.col) { state.colQuery = ""; state.colFilter = "all"; renderCol(v.col); }
@@ -1675,6 +1740,15 @@ function wire() {
   $("inReload").addEventListener("click", () => loadInbox(true));
   $("inMore").addEventListener("click", () => loadInbox(false));
   $("auReload").addEventListener("click", loadAudit);
+  $("accReload").addEventListener("click", loadAccounts);
+  $("accSaveLimits").addEventListener("click", saveAccountLimits);
+  $("accountsRows").addEventListener("click", async e => {
+    const b = e.target.closest("[data-account-toggle]"); if (!b) return;
+    const next = b.dataset.status;
+    if (next === "disabled" && !await modal({ title: "تعطيل الحساب؟", body: "سيتم إنهاء جلسات هذا الحساب ومنعه من استخدامه.", danger: true, confirmText: "تعطيل الحساب" })) return;
+    try { await api("/api/admin/accounts", { method: "PATCH", body: JSON.stringify({ id: b.dataset.accountToggle, status: next }) }); toast("✓ تم تحديث حالة الحساب", "ok"); loadAccounts(); }
+    catch (er) { toast("تعذر تحديث الحساب: " + er.message, "err"); }
+  });
   $("inRows").addEventListener("click", async e => {
     const o = e.target.closest("[data-open]"), d = e.target.closest("[data-del]");
     if (o) return openMsg(o.dataset.open);
