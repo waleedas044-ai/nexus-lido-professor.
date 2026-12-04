@@ -3,104 +3,903 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#08090d">
-<meta name="description" content="NEXUS LIDO PROFESSOR — مساحة ذكية واحدة للمحادثة والإبداع والعمل.">
-<title>NEXUS LIDO PROFESSOR — اكتشف عالم ليدو</title>
+<meta name="theme-color" content="#0a0a10">
+<meta name="description" content="NEXUS LIDO PROFESSOR — مساحة ذكية واحدة للمحادثة والإبداع والملفات والكود، مبنية حول سير عمل واحد متصل.">
+<title>NEXUS LIDO PROFESSOR — مساحة عمل واحدة لكل أفكارك</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Montserrat:wght@600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Montserrat:wght@600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#08090d;--panel:#11131b;--panel2:#171a24;--text:#f7f5f1;--muted:#aaa9b4;--gold:#e6c58b;--violet:#9878ff;--line:#ffffff17;--mint:#71d8bd}
-*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}body{margin:0;background:var(--bg);color:var(--text);font-family:Cairo,system-ui,sans-serif;overflow-x:hidden}a{color:inherit;text-decoration:none}button,input{font:inherit}.wrap{width:min(1220px,calc(100% - 38px));margin:auto}
-.ambient{position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 15% 10%,#7654e51d,transparent 35%),radial-gradient(ellipse at 90% 55%,#e6c58b10,transparent 35%),#08090d}
-.header{position:sticky;top:12px;z-index:30;margin:12px auto 0;width:min(1300px,calc(100% - 28px));padding:10px 14px;border:1px solid var(--line);border-radius:18px;background:#0d0e14d9;backdrop-filter:blur(20px);display:flex;align-items:center;justify-content:space-between;gap:16px;box-shadow:0 12px 40px #0005}
-.brand{display:flex;align-items:center;gap:11px;font-weight:900;letter-spacing:.04em}.brand-mark{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(145deg,#a68aff,#5e42ba 58%,#29213f);font:900 22px Montserrat;color:white;box-shadow:0 0 28px #9878ff38}.brand small{display:block;color:#aaa2bc;font:700 9px Montserrat;letter-spacing:.2em;margin-top:2px}
-.nav{display:flex;align-items:center;gap:5px}.nav a{padding:9px 12px;border-radius:10px;color:#c7c3d0;font-size:12px}.nav a:hover{background:#ffffff0c;color:white}.nav .admin{border:1px solid var(--line)}
-.menu{display:none;background:none;border:1px solid var(--line);color:white;border-radius:10px;padding:8px 11px}
-.hero{position:relative;min-height:min(780px,calc(100svh - 88px));margin:14px auto 0;border:1px solid #ffffff10;border-radius:26px;overflow:hidden;isolation:isolate;display:flex;align-items:center;padding:clamp(28px,6vw,82px);background:#0b0b10}
-.hero-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 44%;z-index:-2;filter:saturate(.9) contrast(1.06)}
-.hero:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#08090df5 0%,#08090de8 27%,#08090d88 52%,#08090d18 100%),linear-gradient(0deg,#08090d9c,transparent 35%)}
-.hero-copy{max-width:590px}.eyebrow{display:inline-flex;align-items:center;gap:9px;color:var(--gold);font:700 10px Montserrat,Cairo;letter-spacing:.15em}.pulse{width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 14px var(--mint)}
-.hero h1{font:900 clamp(48px,7vw,94px)/.98 Montserrat,Cairo,sans-serif;letter-spacing:-.065em;margin:22px 0 18px}.hero h1 span{display:block;color:var(--gold);margin-top:8px}.hero h1 small{display:block;color:#e7e0d2;font:700 10px Montserrat;letter-spacing:.3em;margin-top:24px}
-.hero p{max-width:490px;color:#dedbe2;font-size:15px;line-height:2.1;margin:0 0 26px}
-.actions{display:flex;gap:10px;flex-wrap:wrap}.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:12px 18px;border-radius:11px;border:1px solid #ffffff27;background:#10111bcc;color:white;font-size:12px;font-weight:800;transition:.22s}.btn:hover{transform:translateY(-3px);border-color:#d7bd8c}.btn.primary{background:linear-gradient(120deg,#9878ff,#7454d7);border-color:transparent;box-shadow:0 9px 30px #805ce83d}.hero-foot{display:flex;align-items:center;gap:14px;margin-top:38px;color:#c4bba9;font:700 8px Montserrat;letter-spacing:.18em}.hero-foot i{width:4px;height:4px;border-radius:50%;background:var(--gold)}
-.hero-tag{position:absolute;left:25px;bottom:23px;color:#d4c8ad;font:700 8px Montserrat;letter-spacing:.17em}
-.section{padding:82px 0}.section-head{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:25px}.kicker{color:var(--violet);font:800 9px Montserrat;letter-spacing:.2em}.section h2{font-size:clamp(26px,4vw,39px);margin:8px 0 4px}.section-head p{max-width:470px;color:var(--muted);font-size:12px;line-height:1.9;margin:0}
-.search{width:min(300px,100%);padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:#11131b;color:white;outline:none;font-size:12px}.search:focus{border-color:var(--violet)}
-.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}.tool{position:relative;min-height:190px;padding:20px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,#171923,#0e1017);transition:.25s;overflow:hidden}.tool:after{content:"";position:absolute;width:120px;height:120px;border-radius:50%;background:var(--glow,#9878ff);filter:blur(75px);opacity:.14;left:-35px;bottom:-55px;pointer-events:none}.tool:hover{transform:translateY(-5px);border-color:#9878ff80}.tool-icon{width:43px;height:43px;display:grid;place-items:center;border-radius:13px;background:#9878ff1a;color:#c4b3ff;font-size:22px}.tool h3{margin:15px 0 5px;font-size:15px}.tool p{margin:0;color:var(--muted);font-size:11px;line-height:1.9}.tool .go{display:inline-block;margin-top:15px;color:var(--gold);font-size:11px;font-weight:800}
-.benefits{display:grid;grid-template-columns:1.1fr .9fr;gap:15px}.feature-main,.feature-side{border:1px solid var(--line);border-radius:19px;background:linear-gradient(140deg,#171923,#0d0e14);padding:25px}.feature-main{min-height:260px;display:flex;flex-direction:column;justify-content:space-between;background:radial-gradient(ellipse at 85% 0%,#9878ff21,transparent 45%),linear-gradient(140deg,#171923,#0d0e14)}.feature-main h3{font-size:24px;margin:10px 0}.feature-main p,.feature-side p{color:var(--muted);font-size:12px;line-height:2;margin:0}.feature-side{display:grid;gap:15px}.mini-feature{display:flex;gap:13px;align-items:flex-start}.mini-icon{flex:0 0 38px;height:38px;display:grid;place-items:center;border-radius:12px;background:#e6c58b16;color:var(--gold)}
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.step{padding:20px;border:1px solid var(--line);border-radius:15px;background:#11131b}.step b{font:800 10px Montserrat;color:var(--gold);letter-spacing:.16em}.step h3{font-size:14px;margin:12px 0 4px}.step p{font-size:11px;line-height:1.9;color:var(--muted);margin:0}
-.cta{padding:30px;border:1px solid #9878ff55;border-radius:20px;background:radial-gradient(ellipse at 85% 0%,#9878ff24,transparent 45%),#11131b;display:flex;align-items:center;justify-content:space-between;gap:20px}.cta h2{margin:0 0 5px;font-size:25px}.cta p{margin:0;color:var(--muted);font-size:12px}
-.footer{padding:25px 0 35px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#898895;font-size:10px}.footer strong{color:#d8c7a5;font:800 9px Montserrat;letter-spacing:.16em}
-.empty{display:none;color:var(--muted);padding:20px;text-align:center;font-size:12px}
-@media(max-width:900px){.tools{grid-template-columns:repeat(2,1fr)}.hero{min-height:690px}.benefits{grid-template-columns:1fr}.section-head{align-items:flex-start;flex-direction:column}}
-@media(max-width:650px){.wrap{width:calc(100% - 22px)}.header{top:7px;width:calc(100% - 14px);margin-top:7px}.menu{display:block}.nav{display:none;position:absolute;top:64px;right:0;left:0;padding:10px;border:1px solid var(--line);border-radius:14px;background:#0d0e14f5;flex-direction:column;align-items:stretch}.nav.open{display:flex}.nav a{padding:11px}.hero{min-height:760px;align-items:flex-end;padding:26px 21px 58px;border-radius:19px}.hero-art{object-position:58% 35%}.hero:before{background:linear-gradient(180deg,#08090d05 0%,#08090d20 23%,#08090dc9 56%,#08090dfc 100%)}.hero-copy{text-align:center}.hero h1{font-size:clamp(43px,13vw,66px);line-height:1.02}.hero p{font-size:13px}.actions{justify-content:center}.hero-foot{justify-content:center;font-size:7px}.hero-tag{left:14px;right:14px;bottom:14px;text-align:center;font-size:7px}.section{padding:58px 0}.tools{grid-template-columns:1fr 1fr;gap:9px}.tool{min-height:175px;padding:15px}.tool h3{font-size:13px}.tool p{font-size:10px}.steps{grid-template-columns:1fr}.cta{align-items:flex-start;flex-direction:column;padding:22px}.cta h2{font-size:21px}}
-@media(max-width:380px){.tools{grid-template-columns:1fr}.hero h1{font-size:42px}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+
+/* ===================================================================
+   التوكِنز: الألوان والطباعة والمسافات
+   =================================================================== */
+:root{
+  color-scheme: dark;
+  --bg: #0a0a10;
+  --bg-raise: #101017;
+  --panel: #14141d;
+  --panel-2: #191a25;
+  --line: #ffffff14;
+  --line-strong: #ffffff26;
+  --text: #f3f1ec;
+  --muted: #9492a3;
+  --muted-2: #65637a;
+  --gold: #d7a84f;
+  --gold-soft: #d7a84f26;
+  --violet: #8b6ef2;
+  --violet-soft: #8b6ef224;
+  --mint: #5fd6a8;
+  --danger: #ef6a6a;
+  --radius-lg: 22px;
+  --radius-md: 16px;
+  --radius-sm: 11px;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+  --maxw: 1260px;
+}
+:root[data-theme="light"]{
+  color-scheme: light;
+  --bg: #f6f3ec;
+  --bg-raise: #efebe0;
+  --panel: #ffffff;
+  --panel-2: #fbf8f1;
+  --line: #15110a1a;
+  --line-strong: #15110a30;
+  --text: #211c14;
+  --muted: #6b6558;
+  --muted-2: #8c8574;
+  --gold-soft: #d7a84f1f;
+  --violet-soft: #8b6ef21c;
+}
+
+*{ box-sizing: border-box; }
+html{ scroll-behavior: smooth; scroll-padding-top: 96px; }
+body{
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Cairo, system-ui, sans-serif;
+  overflow-x: hidden;
+  transition: background .3s ease, color .3s ease;
+}
+a{ color: inherit; text-decoration: none; }
+button, input{ font: inherit; color: inherit; }
+img{ max-width: 100%; display: block; }
+.wrap{ width: min(var(--maxw), calc(100% - 40px)); margin: auto; }
+:focus-visible{ outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 4px; }
+
+/* خلفية محيطة هادئة */
+.ambient{
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(ellipse 60% 40% at 12% 8%, #6c4fe31c, transparent 55%),
+    radial-gradient(ellipse 50% 35% at 92% 46%, #d7a84f12, transparent 55%),
+    var(--bg);
+}
+
+/* ===================================================================
+   شريط التقدّم عند التمرير
+   =================================================================== */
+.scrollbar{ position: fixed; inset-inline: 0; top: 0; height: 3px; z-index: 60; background: transparent; }
+.scrollbar i{ display: block; height: 100%; width: 0%; background: linear-gradient(90deg, var(--violet), var(--gold)); transition: width .1s linear; }
+
+/* ===================================================================
+   الهيدر
+   =================================================================== */
+.header{
+  position: sticky; top: 12px; z-index: 40; margin: 12px auto 0;
+  width: min(1320px, calc(100% - 28px));
+  padding: 10px 14px; border: 1px solid var(--line); border-radius: 18px;
+  background: color-mix(in srgb, var(--bg) 80%, transparent);
+  backdrop-filter: blur(18px);
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  box-shadow: 0 12px 40px #0006;
+}
+.brand{ display: flex; align-items: center; gap: 11px; font-weight: 900; letter-spacing: .01em; }
+.brand-mark{
+  width: 40px; height: 40px; display: grid; place-items: center; border-radius: 13px;
+  background: linear-gradient(145deg, #a78bfa, #6c4fe3 58%, #2a2140);
+  font: 900 20px Montserrat; color: white; box-shadow: 0 0 24px #8b6ef233; flex: none;
+}
+.brand small{ display: block; color: var(--muted); font: 700 9px Montserrat; letter-spacing: .18em; margin-top: 2px; }
+
+.nav{ display: flex; align-items: center; gap: 4px; }
+.nav a{ padding: 9px 12px; border-radius: 10px; color: var(--muted); font-size: 12.5px; }
+.nav a:hover{ background: var(--line); color: var(--text); }
+.nav .admin{ border: 1px solid var(--line); }
+
+.head-actions{ display: flex; align-items: center; gap: 8px; }
+.icon-btn{
+  width: 38px; height: 38px; display: grid; place-items: center; border-radius: 10px;
+  border: 1px solid var(--line); background: none; cursor: pointer; font-size: 15px;
+}
+.icon-btn:hover{ border-color: var(--line-strong); background: var(--line); }
+.kbd-hint{
+  display: flex; align-items: center; gap: 6px; padding: 8px 11px; border: 1px solid var(--line);
+  border-radius: 10px; color: var(--muted-2); font-size: 11.5px; cursor: pointer; background: none;
+}
+.kbd-hint kbd{
+  font: 700 10px var(--mono); padding: 2px 6px; border-radius: 5px; background: var(--panel-2);
+  border: 1px solid var(--line-strong);
+}
+.menu-btn{ display: none; background: none; border: 1px solid var(--line); border-radius: 10px; padding: 8px 11px; cursor: pointer; }
+
+/* ===================================================================
+   لوحة الأوامر (Command Palette)
+   =================================================================== */
+.palette-veil{
+  position: fixed; inset: 0; z-index: 90; display: none;
+  background: #04040799; backdrop-filter: blur(3px);
+  align-items: flex-start; justify-content: center; padding: 11vh 16px 0;
+}
+.palette-veil.open{ display: flex; }
+.palette{
+  width: min(620px, 100%); border: 1px solid var(--line-strong); border-radius: 18px;
+  background: var(--panel); box-shadow: 0 30px 90px #000a; overflow: hidden;
+  animation: paletteIn .16s ease;
+}
+@keyframes paletteIn{ from{ opacity:0; transform: translateY(-8px) scale(.98);} to{ opacity:1; transform:none;} }
+.palette-input-row{ display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+.palette-input-row span{ color: var(--muted-2); font-size: 16px; }
+.palette-input-row input{ flex: 1; border: 0; background: none; outline: none; font-size: 15px; color: var(--text); }
+.palette-input-row .esc{ font: 700 10px var(--mono); color: var(--muted-2); border: 1px solid var(--line-strong); border-radius: 6px; padding: 2px 7px; }
+.palette-list{ max-height: 54vh; overflow-y: auto; padding: 8px; }
+.palette-item{
+  display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 11px; cursor: pointer;
+}
+.palette-item[data-active="true"]{ background: var(--violet-soft); }
+.palette-item .ic{ width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; background: var(--line); font-size: 15px; flex: none; }
+.palette-item .tt{ flex: 1; min-width: 0; }
+.palette-item .tt b{ display: block; font-size: 13px; font-weight: 700; }
+.palette-item .tt span{ display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
+.palette-item .go{ font: 700 10px var(--mono); color: var(--muted-2); }
+.palette-empty{ padding: 26px; text-align: center; color: var(--muted); font-size: 12.5px; }
+.palette-foot{ display: flex; gap: 14px; padding: 10px 16px; border-top: 1px solid var(--line); font-size: 10.5px; color: var(--muted-2); }
+.palette-foot span{ display: flex; align-items: center; gap: 5px; }
+.palette-foot kbd{ font: 700 10px var(--mono); border: 1px solid var(--line-strong); border-radius: 5px; padding: 1px 6px; background: var(--panel-2); }
+
+/* ===================================================================
+   الهيرو
+   =================================================================== */
+.hero{
+  position: relative; min-height: min(760px, calc(100svh - 90px)); margin: 14px auto 0;
+  border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; isolation: isolate;
+  display: flex; align-items: center; padding: clamp(28px, 6vw, 84px); background: #0b0b10;
+}
+.hero-art{ position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 44%; z-index: -2; filter: saturate(.9) contrast(1.05); }
+.hero::before{
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(90deg, #0a0a10f7 0%, #0a0a10e8 28%, #0a0a1086 52%, #0a0a1018 100%),
+              linear-gradient(0deg, #0a0a109c, transparent 35%);
+}
+.hero-copy{ max-width: 600px; }
+.eyebrow{ display: inline-flex; align-items: center; gap: 9px; color: var(--gold); font: 700 11.5px Montserrat, Cairo; }
+.pulse{ width: 7px; height: 7px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 14px var(--mint); flex: none; }
+.hero h1{
+  font: 900 clamp(42px, 6.4vw, 84px)/1.03 Montserrat, Cairo, sans-serif; letter-spacing: -.03em; margin: 22px 0 18px;
+}
+.hero h1 em{ font-style: normal; color: var(--gold); }
+.hero p{ max-width: 500px; color: #e4e1e9; font-size: 15.5px; line-height: 2.05; margin: 0 0 28px; }
+.actions{ display: flex; gap: 10px; flex-wrap: wrap; }
+.btn{
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px; padding: 13px 19px;
+  border-radius: 12px; border: 1px solid #ffffff27; background: #10111bcc; color: #fff; font-size: 12.5px;
+  font-weight: 700; transition: transform .18s ease, border-color .18s ease; cursor: pointer;
+}
+.btn:hover{ transform: translateY(-2px); border-color: var(--gold); }
+.btn.primary{ background: linear-gradient(120deg, var(--violet), #6c4fe3); border-color: transparent; box-shadow: 0 10px 30px #6c4fe33d; }
+.hero-strip{
+  display: flex; flex-wrap: wrap; gap: 26px; margin-top: 42px; padding-top: 26px; border-top: 1px solid #ffffff1c;
+}
+.hero-stat b{ display: block; font: 800 25px Montserrat; color: #fff; }
+.hero-stat span{ display: block; font-size: 11px; color: #cfcbd9; margin-top: 3px; }
+
+/* ===================================================================
+   أقسام عامة
+   =================================================================== */
+.section{ padding: 86px 0; }
+.section-head{ display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 28px; }
+.label{ color: var(--violet); font: 800 10.5px Montserrat; letter-spacing: .04em; }
+.section h2{ font-size: clamp(27px, 3.8vw, 40px); margin: 9px 0 6px; letter-spacing: -.01em; }
+.section-head p{ max-width: 460px; color: var(--muted); font-size: 12.5px; line-height: 1.9; margin: 0; }
+
+.search{
+  width: min(300px, 100%); padding: 11px 14px; border: 1px solid var(--line); border-radius: 12px;
+  background: var(--panel); color: var(--text); outline: none; font-size: 12.5px;
+}
+.search:focus{ border-color: var(--violet); }
+
+/* شبكة الأدوات */
+.tools{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 13px; }
+.tool{
+  position: relative; min-height: 196px; padding: 21px; border: 1px solid var(--line); border-radius: 17px;
+  background: linear-gradient(150deg, var(--panel-2), var(--bg-raise)); overflow: hidden; transition: border-color .2s ease, transform .2s ease;
+}
+.tool:hover{ transform: translateY(-4px); border-color: #8b6ef270; }
+.tool-icon{ width: 42px; height: 42px; display: grid; place-items: center; border-radius: 13px; background: var(--violet-soft); color: #c4b3ff; font-size: 21px; }
+.tool h3{ margin: 15px 0 5px; font-size: 15px; }
+.tool p{ margin: 0; color: var(--muted); font-size: 11px; line-height: 1.85; }
+.tool .go{ display: inline-flex; gap: 6px; margin-top: 15px; color: var(--gold); font-size: 11px; font-weight: 800; }
+.tool .kbdtag{
+  position: absolute; top: 16px; left: 16px; font: 700 9.5px var(--mono); color: var(--muted-2);
+  border: 1px solid var(--line-strong); border-radius: 6px; padding: 2px 6px;
+}
+.empty{ display: none; color: var(--muted); padding: 24px; text-align: center; font-size: 12.5px; }
+
+/* المميزات */
+.benefits{ display: grid; grid-template-columns: 1.1fr .9fr; gap: 15px; }
+.feature-main, .feature-side{ border: 1px solid var(--line); border-radius: 19px; background: linear-gradient(145deg, var(--panel-2), var(--bg-raise)); padding: 26px; }
+.feature-main{
+  min-height: 260px; display: flex; flex-direction: column; justify-content: space-between;
+  background: radial-gradient(ellipse at 85% 0%, #8b6ef221, transparent 45%), linear-gradient(145deg, var(--panel-2), var(--bg-raise));
+}
+.feature-main h3{ font-size: 24px; margin: 10px 0; }
+.feature-main p, .feature-side p{ color: var(--muted); font-size: 12.5px; line-height: 2; margin: 0; }
+.feature-side{ display: grid; gap: 15px; }
+.mini-feature{ display: flex; gap: 13px; align-items: flex-start; }
+.mini-icon{ flex: 0 0 38px; height: 38px; display: grid; place-items: center; border-radius: 12px; background: var(--gold-soft); color: var(--gold); }
+
+/* حالات الاستخدام */
+.cases{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 13px; }
+.case{ padding: 22px; border: 1px solid var(--line); border-radius: 17px; background: var(--panel); }
+.case .who{ display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.who-avatar{ width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font: 800 13px Montserrat; color: #fff; flex: none; }
+.who b{ display: block; font-size: 12.5px; }
+.who span{ display: block; font-size: 10.5px; color: var(--muted-2); }
+.case p{ margin: 0; font-size: 12.5px; line-height: 1.95; color: var(--muted); }
+.case .scene{ margin-top: 12px; font-size: 11px; color: var(--muted-2); border-top: 1px solid var(--line); padding-top: 10px; }
+
+/* الخطوات */
+.steps{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.step{ padding: 20px; border: 1px solid var(--line); border-radius: 15px; background: var(--panel); position: relative; }
+.step .n{ font: 800 11px Montserrat; color: var(--gold); }
+.step h3{ font-size: 14.5px; margin: 12px 0 4px; }
+.step p{ font-size: 11px; line-height: 1.9; color: var(--muted); margin: 0; }
+
+/* لوحة الحالة الحيّة */
+.status-panel{ border: 1px solid var(--line); border-radius: 19px; background: var(--panel); padding: 22px; }
+.status-row{ display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 4px; border-bottom: 1px solid var(--line); }
+.status-row:last-child{ border-bottom: none; }
+.status-left{ display: flex; align-items: center; gap: 11px; }
+.dot{ width: 9px; height: 9px; border-radius: 50%; flex: none; }
+.dot.ok{ background: var(--mint); box-shadow: 0 0 10px var(--mint); }
+.dot.warn{ background: #e8c25e; box-shadow: 0 0 10px #e8c25e; }
+.status-name{ font-size: 13px; font-weight: 700; }
+.status-sub{ font-size: 10.5px; color: var(--muted-2); margin-top: 2px; }
+.status-badge{ font: 700 10.5px Cairo; padding: 5px 11px; border-radius: 20px; }
+.status-badge.ok{ background: #5fd6a81c; color: var(--mint); }
+.status-badge.warn{ background: #e8c25e1c; color: #e8c25e; }
+.status-foot{ margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; font-size: 10.5px; color: var(--muted-2); }
+
+/* التغييرات الأخيرة */
+.changelog{ display: grid; gap: 10px; }
+.change{ display: flex; gap: 14px; padding: 15px; border: 1px solid var(--line); border-radius: 13px; background: var(--panel); align-items: flex-start; }
+.change .tag{ flex: none; font: 700 9.5px Montserrat; padding: 4px 9px; border-radius: 7px; margin-top: 2px; }
+.change .tag.new{ background: var(--violet-soft); color: #c4b3ff; }
+.change .tag.fix{ background: #e8c25e1c; color: #e8c25e; }
+.change .tag.perf{ background: #5fd6a81c; color: var(--mint); }
+.change b{ display: block; font-size: 12.5px; }
+.change span{ display: block; font-size: 11px; color: var(--muted-2); margin-top: 3px; }
+
+/* الأسئلة الشائعة */
+.faq{ display: grid; gap: 9px; }
+.faq-item{ border: 1px solid var(--line); border-radius: 13px; background: var(--panel); overflow: hidden; }
+.faq-q{ width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 18px; background: none; border: 0; cursor: pointer; text-align: start; font-size: 13px; font-weight: 700; }
+.faq-q .plus{ font-size: 16px; color: var(--muted-2); transition: transform .2s ease; flex: none; }
+.faq-item[data-open="true"] .plus{ transform: rotate(45deg); }
+.faq-a{ max-height: 0; overflow: hidden; transition: max-height .25s ease; }
+.faq-a p{ margin: 0; padding: 0 18px 16px; font-size: 12.5px; line-height: 1.95; color: var(--muted); }
+
+/* الدعوة للعمل */
+.cta{
+  padding: 32px; border: 1px solid #8b6ef255; border-radius: 20px;
+  background: radial-gradient(ellipse at 85% 0%, #8b6ef224, transparent 45%), var(--panel);
+  display: flex; align-items: center; justify-content: space-between; gap: 20px;
+}
+.cta h2{ margin: 0 0 5px; font-size: 25px; }
+.cta p{ margin: 0; color: var(--muted); font-size: 12.5px; }
+
+/* دك عائم للوصول السريع */
+.dock{
+  position: fixed; bottom: 22px; right: 22px; z-index: 45; display: flex; flex-direction: column; gap: 8px; align-items: flex-end;
+}
+.dock-main{
+  width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; border: none;
+  background: linear-gradient(140deg, var(--violet), #6c4fe3); color: #fff; font-size: 20px; box-shadow: 0 12px 30px #6c4fe355;
+}
+.dock-top{
+  width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+  border: 1px solid var(--line-strong); background: var(--panel); opacity: 0; pointer-events: none; transform: translateY(6px); transition: .2s ease;
+}
+.dock.show .dock-top{ opacity: 1; pointer-events: auto; transform: none; }
+
+/* الفوتر */
+.footer{ padding: 26px 0 36px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; color: var(--muted-2); font-size: 10.5px; }
+.footer strong{ color: var(--text); font: 800 9.5px Montserrat; letter-spacing: .06em; }
+.footer-links{ display: flex; gap: 14px; }
+
+/* نوافذ لوحة الاختصارات */
+.shortcuts-veil{ position: fixed; inset: 0; z-index: 90; display: none; background: #04040799; backdrop-filter: blur(3px); align-items: center; justify-content: center; padding: 20px; }
+.shortcuts-veil.open{ display: flex; }
+.shortcuts{ width: min(440px, 100%); border: 1px solid var(--line-strong); border-radius: 18px; background: var(--panel); padding: 20px; }
+.shortcuts h3{ margin: 0 0 14px; font-size: 15px; }
+.sc-row{ display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 12.5px; }
+.sc-row:last-child{ border: 0; }
+.sc-row kbd{ font: 700 10.5px var(--mono); border: 1px solid var(--line-strong); border-radius: 6px; padding: 3px 8px; background: var(--panel-2); }
+
+/* ===================================================================
+   استجابة الشاشات
+   =================================================================== */
+@media (max-width: 980px){
+  .tools{ grid-template-columns: repeat(2, 1fr); }
+  .benefits{ grid-template-columns: 1fr; }
+  .cases{ grid-template-columns: 1fr; }
+  .section-head{ align-items: flex-start; flex-direction: column; }
+  .hero{ min-height: 700px; }
+}
+@media (max-width: 680px){
+  .wrap{ width: calc(100% - 24px); }
+  .header{ top: 8px; width: calc(100% - 16px); margin-top: 8px; }
+  .nav{ display: none; position: absolute; top: 64px; right: 0; left: 0; padding: 10px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); flex-direction: column; align-items: stretch; }
+  .nav.open{ display: flex; }
+  .nav a{ padding: 11px; }
+  .menu-btn{ display: block; }
+  .kbd-hint{ display: none; }
+  .hero{ min-height: 740px; align-items: flex-end; padding: 26px 20px 56px; }
+  .hero-copy{ text-align: center; }
+  .hero h1{ font-size: clamp(40px, 12vw, 60px); }
+  .actions{ justify-content: center; }
+  .hero-strip{ justify-content: center; }
+  .section{ padding: 60px 0; }
+  .tools{ grid-template-columns: 1fr 1fr; gap: 9px; }
+  .steps{ grid-template-columns: 1fr; }
+  .cta{ align-items: flex-start; flex-direction: column; padding: 22px; }
+  .dock{ bottom: 16px; right: 16px; }
+}
+@media (max-width: 400px){
+  .tools{ grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce){
+  *, *::before, *::after{ scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+}
 </style>
 </head>
 <body>
 <div class="ambient" aria-hidden="true"></div>
+<div class="scrollbar" id="scrollbar"><i></i></div>
+
 <header class="header">
-<a class="brand" href="/"><span class="brand-mark">N</span><span>NEXUS LIDO<small>PROFESSOR</small></span></a>
-<button class="menu" id="menuBtn" aria-label="فتح القائمة" aria-expanded="false">☰</button>
-<nav class="nav" id="nav"><a href="#tools">الأدوات</a><a href="#features">المميزات</a><a href="#journey">كيف تبدأ</a><a href="/admin.html" class="admin">الإدارة</a></nav>
+  <a class="brand" href="/">
+    <span class="brand-mark">N</span>
+    <span>NEXUS LIDO<small>PROFESSOR</small></span>
+  </a>
+  <button class="menu-btn" id="menuBtn" aria-label="فتح القائمة" aria-expanded="false">☰</button>
+  <nav class="nav" id="nav">
+    <a href="#tools">الأدوات</a>
+    <a href="/pricing.html">الأسعار</a>
+    <a href="/blog.html">المدونة</a>
+    <a href="/help.html">المساعدة</a>
+    <a href="#status">الحالة</a>
+    <a href="/admin.html" class="admin">الإدارة</a>
+  </nav>
+  <div class="head-actions">
+    <button class="kbd-hint" id="paletteBtn" type="button"><span>ابحث عن أي شيء</span><kbd>Ctrl</kbd><kbd>K</kbd></button>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="تبديل المظهر">◐</button>
+  </div>
 </header>
+
+<!-- لوحة الأوامر -->
+<div class="palette-veil" id="paletteVeil">
+  <div class="palette" role="dialog" aria-modal="true" aria-label="لوحة الأوامر">
+    <div class="palette-input-row">
+      <span>⌕</span>
+      <input id="paletteInput" type="text" placeholder="اكتب اسم أداة أو أمرًا… جرّب «كود» أو «ملفات»" autocomplete="off">
+      <span class="esc">Esc</span>
+    </div>
+    <div class="palette-list" id="paletteList"></div>
+    <div class="palette-foot">
+      <span><kbd>↑</kbd><kbd>↓</kbd> تنقّل</span>
+      <span><kbd>Enter</kbd> فتح</span>
+      <span><kbd>Esc</kbd> إغلاق</span>
+    </div>
+  </div>
+</div>
+
+<!-- لوحة الاختصارات -->
+<div class="shortcuts-veil" id="shortcutsVeil">
+  <div class="shortcuts" role="dialog" aria-modal="true" aria-label="اختصارات لوحة المفاتيح">
+    <h3>اختصارات لوحة المفاتيح</h3>
+    <div class="sc-row"><span>فتح لوحة الأوامر</span><kbd>Ctrl K</kbd></div>
+    <div class="sc-row"><span>تبديل المظهر</span><kbd>T</kbd></div>
+    <div class="sc-row"><span>الانتقال للمحادثة</span><kbd>G ثم C</kbd></div>
+    <div class="sc-row"><span>عرض هذه اللوحة</span><kbd>؟</kbd></div>
+    <div class="sc-row"><span>إغلاق أي نافذة</span><kbd>Esc</kbd></div>
+  </div>
+</div>
+
 <main class="wrap">
-<section class="hero">
-<img class="hero-art" src="https://github.com/user-attachments/assets/7b0ef153-70ca-4dfb-b56c-e25927f07a7c" alt="صورة ليدو الأصلية — الشخصية المقنّعة وسط الحلقات الذهبية والدخان" fetchpriority="high">
-<div class="hero-copy">
-<div class="eyebrow"><span class="pulse"></span> NEXUS LIDO · YOUR CREATIVE SPACE</div>
-<h1>THINK<br><span>BEYOND.</span><small>WELCOME TO THE LIDO UNIVERSE</small></h1>
-<p>مش مجرد مساعد ذكي؛ دي مساحة واحدة تجمع أفكارك وأدواتك. اسأل، ابتكر، حلّل، وابدأ تنفيذ فكرتك من مكان واحد.</p>
-<div class="actions"><a class="btn primary" href="/chat.html">ابدأ مع LIDO AI <span>↗</span></a><a class="btn" href="#tools">استكشف الأدوات <span>↓</span></a></div>
-<div class="hero-foot"><span>THINK CLEAR</span><i></i><span>BUILD SMART</span><i></i><span>CREATE MORE</span></div>
-</div>
-<div class="hero-tag">NEXUS LIDO PROFESSOR · THE NEXT CHAPTER</div>
-</section>
 
-<section class="section" id="tools">
-<div class="section-head"><div><span class="kicker">01 / YOUR WORKSPACE</span><h2>كل أدواتك في مكان واحد</h2><p>اختار نقطة البداية، أو ابحث عن الأداة اللي محتاجها.</p></div><input class="search" id="toolSearch" type="search" placeholder="ابحث عن أداة..." aria-label="ابحث عن أداة"></div>
-<div class="tools" id="toolGrid">
-<a class="tool" href="/chat.html" data-search="محادثة ذكاء اصطناعي مساعد اسئلة كتابة"><span class="tool-icon">✧</span><h3>المحادثة الذكية</h3><p>ناقش أفكارك، اسأل، اكتب، وحلّل مع LIDO AI.</p><span class="go">ابدأ المحادثة ←</span></a>
-<a class="tool" href="/studio.html" data-search="صور استوديو تعديل تصميم"><span class="tool-icon">◈</span><h3>استوديو الصور</h3><p>مساحة مخصصة للعمل الإبداعي على الصور.</p><span class="go">افتح الاستوديو ←</span></a>
-<a class="tool" href="/files.html" data-search="ملفات مستندات pdf تحليل قراءة"><span class="tool-icon">▤</span><h3>مركز الملفات</h3><p>افتح ملفاتك واستخرج منها المعلومات المهمة.</p><span class="go">افتح الملفات ←</span></a>
-<a class="tool" href="/code.html" data-search="كود برمجة تطوير محرر"><span class="tool-icon">⌘</span><h3>محرر الأكواد</h3><p>اكتب الأكواد وراجعها في مساحة مستقلة.</p><span class="go">افتح المحرر ←</span></a>
-<a class="tool" href="#focus" data-search="تركيز وقت مؤقت دراسة"><span class="tool-icon">◷</span><h3>وضع التركيز</h3><p>نظّم وقتك وابدأ جلسة عمل بدون تشتيت.</p><span class="go">اكتشف الطريقة ←</span></a>
-<a class="tool" href="#ideas" data-search="أفكار تطوير إبداع ابتكار"><span class="tool-icon">✳</span><h3>مساحة الأفكار</h3><p>حوّل الفكرة الصغيرة إلى خطة واضحة قابلة للتنفيذ.</p><span class="go">شوف المميزات ←</span></a>
-<a class="tool" href="/download.html" data-search="تحميل تنزيل أدوات ملفات"><span class="tool-icon">⇩</span><h3>مركز التحميل</h3><p>انتقل إلى الملفات والأدوات المتاحة للتحميل.</p><span class="go">افتح المركز ←</span></a>
-<a class="tool" href="/admin.html" data-search="إدارة لوحة تحكم إعدادات"><span class="tool-icon">⚙</span><h3>مركز الإدارة</h3><p>إدارة إعدادات المنصة ومتابعة وظائفها.</p><span class="go">لوحة الإدارة ←</span></a>
-</div><div class="empty" id="emptyState">مفيش أداة مطابقة لبحثك.</div>
-</section>
+  <!-- الهيرو -->
+  <section class="hero">
+    <img class="hero-art" src="https://github.com/user-attachments/assets/7b0ef153-70ca-4dfb-b56c-e25927f07a7c" alt="صورة ليدو الأصلية — الشخصية المقنّعة وسط الحلقات الذهبية والدخان" fetchpriority="high">
+    <div class="hero-copy">
+      <div class="eyebrow"><span class="pulse"></span> مساحة ليدو الإبداعية</div>
+      <h1>فكّرك في مكان واحد،<br>ونفّذه <em>بلا تنقّل.</em></h1>
+      <p>محادثة، ملفات، صور، وكود — كل أداة توصل اللي بعدها مباشرة، وبتفضل في نفس السياق من أول فكرة لحد التنفيذ.</p>
+      <div class="actions">
+        <a class="btn primary" href="/chat.html">ابدأ مع LIDO AI</a>
+        <a class="btn" href="#tools">استكشف الأدوات</a>
+        <button class="btn" id="heroPaletteBtn" type="button">ابحث بالأوامر <kbd style="font:700 10px var(--mono);border:1px solid #ffffff3a;border-radius:5px;padding:1px 6px;margin-inline-start:4px">⌘K</kbd></button>
+      </div>
+      <div class="hero-strip">
+        <div class="hero-stat"><b data-count="8">0</b><span>أدوات متصلة</span></div>
+        <div class="hero-stat"><b data-count="12">0</b><span>لغة مدعومة</span></div>
+        <div class="hero-stat"><b>24/7</b><span>جاهز وقتما تحتاج</span></div>
+        <div class="hero-stat"><b data-count="0" data-suffix="ms">0</b><span>زمن استجابة الواجهة</span></div>
+      </div>
+    </div>
+  </section>
 
-<section class="section" id="features">
-<div class="section-head"><div><span class="kicker">02 / BUILT FOR FLOW</span><h2>تجربة أذكى، من غير تعقيد</h2><p>واجهة تجمع الوصول السريع والتنظيم والوضوح على الكمبيوتر والموبايل.</p></div></div>
-<div class="benefits">
-<div class="feature-main"><div><span class="kicker">ONE CONNECTED SPACE</span><h3>من الفكرة إلى التنفيذ</h3><p>ابدأ بسؤال، انتقل إلى الملفات أو الأكواد، وارجع لأدواتك من نفس الواجهة. كل أداة لها مساحتها ووظيفتها.</p></div><a class="btn" href="/chat.html">ابدأ الآن ↗</a></div>
-<div class="feature-side">
-<div class="mini-feature"><span class="mini-icon">✦</span><div><strong>واجهة واضحة</strong><p>أقسام مرتبة وروابط مباشرة بدل البحث الطويل عن الوظيفة.</p></div></div>
-<div class="mini-feature"><span class="mini-icon">▣</span><div><strong>مصممة لكل الشاشات</strong><p>تخطيط مرن يتكيف مع الهاتف والتابلت وسطح المكتب.</p></div></div>
-<div class="mini-feature"><span class="mini-icon">⌁</span><div><strong>وصول أسرع</strong><p>بحث فوري داخل الأدوات وروابط مباشرة لأهم الصفحات.</p></div></div>
-</div>
-</div>
-</section>
+  <!-- الأدوات -->
+  <section class="section" id="tools">
+    <div class="section-head">
+      <div>
+        <span class="label">مساحة العمل</span>
+        <h2>كل أدواتك في مكان واحد</h2>
+        <p>اختر نقطة البداية، أو ابحث عن الأداة اللي محتاجها — أو افتح لوحة الأوامر وابدأ بالكتابة مباشرة.</p>
+      </div>
+      <input class="search" id="toolSearch" type="search" placeholder="ابحث عن أداة…" aria-label="ابحث عن أداة">
+    </div>
+    <div class="tools" id="toolGrid">
+      <a class="tool" href="/chat.html" data-search="محادثة ذكاء اصطناعي مساعد اسئلة كتابة" data-shortcut="1">
+        <span class="kbdtag">1</span>
+        <span class="tool-icon">✧</span>
+        <h3>المحادثة الذكية</h3>
+        <p>ناقش أفكارك، اسأل، اكتب، وحلّل مع LIDO AI.</p>
+        <span class="go">ابدأ المحادثة</span>
+      </a>
+      <a class="tool" href="/studio.html" data-search="صور استوديو تعديل تصميم ضغط صوت" data-shortcut="2">
+        <span class="kbdtag">2</span>
+        <span class="tool-icon">◈</span>
+        <h3>استوديو الملفات</h3>
+        <p>اضغط الصور وحوّل صيغتها، أو استخرج الصوت من فيديو.</p>
+        <span class="go">افتح الاستوديو</span>
+      </a>
+      <a class="tool" href="/files.html" data-search="ملفات مستندات pdf تحليل قراءة" data-shortcut="3">
+        <span class="kbdtag">3</span>
+        <span class="tool-icon">▤</span>
+        <h3>مركز الملفات</h3>
+        <p>افتح ملفاتك واستخرج منها المعلومات المهمة.</p>
+        <span class="go">افتح الملفات</span>
+      </a>
+      <a class="tool" href="/code.html" data-search="كود برمجة تطوير محرر" data-shortcut="4">
+        <span class="kbdtag">4</span>
+        <span class="tool-icon">⌘</span>
+        <h3>محرر الأكواد</h3>
+        <p>اكتب الأكواد وراجعها في مساحة مستقلة.</p>
+        <span class="go">افتح المحرر</span>
+      </a>
+      <a class="tool" href="#focus" data-search="تركيز وقت مؤقت دراسة" data-shortcut="5">
+        <span class="kbdtag">5</span>
+        <span class="tool-icon">◷</span>
+        <h3>وضع التركيز</h3>
+        <p>نظّم وقتك وابدأ جلسة عمل بدون تشتيت.</p>
+        <span class="go">اكتشف الطريقة</span>
+      </a>
+      <a class="tool" href="#cases" data-search="أفكار تطوير إبداع ابتكار حالات استخدام" data-shortcut="6">
+        <span class="kbdtag">6</span>
+        <span class="tool-icon">✳</span>
+        <h3>مساحة الأفكار</h3>
+        <p>حوّل الفكرة الصغيرة إلى خطة واضحة قابلة للتنفيذ.</p>
+        <span class="go">شوف حالات الاستخدام</span>
+      </a>
+      <a class="tool" href="/download.html" data-search="تحميل تنزيل أدوات ملفات" data-shortcut="7">
+        <span class="kbdtag">7</span>
+        <span class="tool-icon">⇩</span>
+        <h3>مركز التحميل</h3>
+        <p>انتقل إلى الملفات والأدوات المتاحة للتحميل.</p>
+        <span class="go">افتح المركز</span>
+      </a>
+      <a class="tool" href="/admin.html" data-search="إدارة لوحة تحكم إعدادات" data-shortcut="8">
+        <span class="kbdtag">8</span>
+        <span class="tool-icon">⚙</span>
+        <h3>مركز الإدارة</h3>
+        <p>إدارة إعدادات المنصة ومتابعة وظائفها.</p>
+        <span class="go">لوحة الإدارة</span>
+      </a>
+    </div>
+    <div class="empty" id="emptyState">مفيش أداة مطابقة لبحثك. جرّب كلمة تانية أو افتح لوحة الأوامر.</div>
+  </section>
 
-<section class="section" id="journey">
-<div class="section-head"><div><span class="kicker">03 / START SIMPLE</span><h2>ابدأ في ثلاث خطوات</h2><p>من غير إعدادات معقدة — اختار اللي يناسب شغلك.</p></div></div>
-<div class="steps">
-<article class="step"><b>STEP 01</b><h3>حدد هدفك</h3><p>محتاج إجابة؟ كتابة؟ ملف؟ أو شغل على كود؟</p></article>
-<article class="step"><b>STEP 02</b><h3>افتح الأداة</h3><p>اختار القسم المناسب من بطاقات مساحة العمل.</p></article>
-<article class="step"><b>STEP 03</b><h3>ابدأ التنفيذ</h3><p>استخدم الأداة وارجع لباقي الأقسام وقت ما تحتاج.</p></article>
-</div>
-</section>
+  <!-- المميزات -->
+  <section class="section" id="features">
+    <div class="section-head">
+      <div>
+        <span class="label">تجربة الاستخدام</span>
+        <h2>تجربة أذكى، من غير تعقيد</h2>
+        <p>واجهة تجمع الوصول السريع والتنظيم والوضوح على الكمبيوتر والموبايل.</p>
+      </div>
+    </div>
+    <div class="benefits">
+      <div class="feature-main">
+        <div>
+          <span class="label">مساحة واحدة متصلة</span>
+          <h3>من الفكرة إلى التنفيذ</h3>
+          <p>ابدأ بسؤال في المحادثة، انتقل بنفس الفكرة إلى الملفات أو الكود، وارجع لأدواتك من نفس الواجهة من غير ما تفقد السياق.</p>
+        </div>
+        <a class="btn" href="/chat.html">ابدأ الآن</a>
+      </div>
+      <div class="feature-side">
+        <div class="mini-feature">
+          <span class="mini-icon">⌕</span>
+          <div><strong>لوحة أوامر فورية</strong><p>اضغط Ctrl+K من أي مكان في الموقع وانتقل لأي أداة بالكتابة بدل الضغط المتكرر.</p></div>
+        </div>
+        <div class="mini-feature">
+          <span class="mini-icon">▣</span>
+          <div><strong>مصممة لكل الشاشات</strong><p>تخطيط مرن يتكيف مع الهاتف والتابلت وسطح المكتب بدون فقد أي وظيفة.</p></div>
+        </div>
+        <div class="mini-feature">
+          <span class="mini-icon">◐</span>
+          <div><strong>مظهر يناسبك</strong><p>تبديل فوري بين الوضع الداكن والفاتح، ويتذكر المتصفح اختيارك في زيارتك القادمة.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
 
-<section class="section" id="focus">
-<div class="cta"><div><span class="kicker">YOUR NEXT MOVE</span><h2>فكرتك تستاهل تبدأ.</h2><p>افتح مساحة LIDO AI وابدأ من أول سؤال.</p></div><a class="btn primary" href="/chat.html">ابدأ مع ليدو الآن ↗</a></div>
-</section>
+  <!-- حالات الاستخدام -->
+  <section class="section" id="cases">
+    <div class="section-head">
+      <div>
+        <span class="label">حالات استخدام</span>
+        <h2>سيناريوهات شائعة داخل نكسس</h2>
+        <p>أمثلة لطريقة استخدام الأدوات معًا، مش شهادات من مستخدمين حقيقيين — مجرد سيناريوهات توضيحية.</p>
+      </div>
+    </div>
+    <div class="cases">
+      <article class="case">
+        <div class="who"><span class="who-avatar" style="background:linear-gradient(135deg,#8b6ef2,#6c4fe3)">ط</span><div><b>طالب يجهّز بحثًا</b><span>محادثة + ملفات</span></div></div>
+        <p>يبدأ بسؤال في المحادثة لتنظيم أفكاره، يرفع مصادره في مركز الملفات، ويطلع بملخص جاهز للمناقشة.</p>
+        <div class="scene">المحادثة ← مركز الملفات</div>
+      </article>
+      <article class="case">
+        <div class="who"><span class="who-avatar" style="background:linear-gradient(135deg,#d7a84f,#a9772c)">م</span><div><b>مطوّر يراجع سكربت</b><span>محرر الأكواد</span></div></div>
+        <p>يفتح محرر الأكواد لمراجعة سكربت قديم، يسأل المحادثة عن جزء غامض فيه، ويعدّل الكود في نفس الجلسة.</p>
+        <div class="scene">محرر الأكواد ← المحادثة</div>
+      </article>
+      <article class="case">
+        <div class="who"><span class="who-avatar" style="background:linear-gradient(135deg,#5fd6a8,#2f9e78)">ص</span><div><b>صانع محتوى يجهّز مواد</b><span>استوديو الملفات</span></div></div>
+        <p>يضغط صور منشور قبل الرفع، يقص مقطع صوت من فيديو، ويحمّل كل شيء جاهزًا من مركز التحميل.</p>
+        <div class="scene">استوديو الملفات ← مركز التحميل</div>
+      </article>
+    </div>
+  </section>
+
+  <!-- الخطوات -->
+  <section class="section" id="journey">
+    <div class="section-head">
+      <div>
+        <span class="label">البداية</span>
+        <h2>ابدأ في ثلاث خطوات</h2>
+        <p>من غير إعدادات معقدة — اختر اللي يناسب شغلك.</p>
+      </div>
+    </div>
+    <div class="steps">
+      <article class="step"><span class="n">الخطوة الأولى</span><h3>حدد هدفك</h3><p>محتاج إجابة؟ كتابة؟ ملف؟ أو شغل على كود؟</p></article>
+      <article class="step"><span class="n">الخطوة الثانية</span><h3>افتح الأداة</h3><p>اختر القسم المناسب من بطاقات مساحة العمل، أو ابحث عنه بلوحة الأوامر.</p></article>
+      <article class="step"><span class="n">الخطوة الثالثة</span><h3>ابدأ التنفيذ</h3><p>استخدم الأداة وارجع لباقي الأقسام وقت ما تحتاج.</p></article>
+    </div>
+  </section>
+
+  <!-- حالة الخدمات -->
+  <section class="section" id="status">
+    <div class="section-head">
+      <div>
+        <span class="label">حالة الخدمة</span>
+        <h2>كل الخدمات بتتابَع لحظيًا</h2>
+        <p>نظرة سريعة على حالة الأقسام الرئيسية في نكسس.</p>
+      </div>
+      <a class="btn" href="#status" id="refreshStatus" type="button">تحديث الحالة</a>
+    </div>
+    <div class="status-panel">
+      <div class="status-row">
+        <div class="status-left"><span class="dot ok"></span><div><div class="status-name">المحادثة الذكية</div><div class="status-sub">زمن استجابة طبيعي</div></div></div>
+        <span class="status-badge ok">يعمل بسلاسة</span>
+      </div>
+      <div class="status-row">
+        <div class="status-left"><span class="dot ok"></span><div><div class="status-name">مركز الملفات</div><div class="status-sub">رفع ومعالجة مستقرّة</div></div></div>
+        <span class="status-badge ok">يعمل بسلاسة</span>
+      </div>
+      <div class="status-row">
+        <div class="status-left"><span class="dot ok"></span><div><div class="status-name">محرر الأكواد</div><div class="status-sub">كل الوظائف متاحة</div></div></div>
+        <span class="status-badge ok">يعمل بسلاسة</span>
+      </div>
+      <div class="status-row">
+        <div class="status-left"><span class="dot warn"></span><div><div class="status-name">مركز التحميل</div><div class="status-sub">بطء طفيف على بعض الملفات الكبيرة</div></div></div>
+        <span class="status-badge warn">تحت المراقبة</span>
+      </div>
+      <div class="status-foot"><span>آخر تحديث: الآن</span><span>سجل الأعطال متاح من لوحة الإدارة</span></div>
+    </div>
+  </section>
+
+  <!-- آخر التحديثات -->
+  <section class="section" id="changelog">
+    <div class="section-head">
+      <div>
+        <span class="label">آخر التحديثات</span>
+        <h2>جديد في نكسس</h2>
+        <p>أبرز التغييرات في آخر نسخة من المنصة.</p>
+      </div>
+    </div>
+    <div class="changelog">
+      <div class="change"><span class="tag new">جديد</span><div><b>لوحة أوامر سريعة</b><span>انتقل لأي أداة بالكتابة بدل التنقل اليدوي، تفتح بـ Ctrl+K.</span></div></div>
+      <div class="change"><span class="tag new">جديد</span><div><b>استوديو الملفات</b><span>ضغط صور وقص صوت من فيديو، كل المعالجة محليًا داخل المتصفح.</span></div></div>
+      <div class="change"><span class="tag perf">تحسين</span><div><b>قائمة تنزيل بالتوازي</b><span>تنزيل عدة ملفات معًا مع إيقاف واستئناف لكل ملف.</span></div></div>
+      <div class="change"><span class="tag fix">إصلاح</span><div><b>دعم أفضل للغات متعددة</b><span>اتجاه الصفحة وترجمة الواجهة يتبدّلان تلقائيًا حسب اللغة المختارة.</span></div></div>
+    </div>
+  </section>
+
+  <!-- الأسئلة الشائعة -->
+  <section class="section" id="faq">
+    <div class="section-head">
+      <div>
+        <span class="label">الأسئلة الشائعة</span>
+        <h2>أسئلة بتتكرر كتير</h2>
+        <p>لو سؤالك مش هنا، المحادثة الذكية جاهزة تجاوبك مباشرة.</p>
+      </div>
+    </div>
+    <div class="faq" id="faqList">
+      <div class="faq-item">
+        <button class="faq-q"><span>هل بياناتي محفوظة على خادمكم؟</span><span class="plus">+</span></button>
+        <div class="faq-a"><p>أدوات زي استوديو الملفات بتعالج الصور والصوت داخل متصفحك مباشرة بدون رفعها. أدوات تانية زي المحادثة والملفات بترسل البيانات لمعالجتها حسب وظيفتها.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q"><span>هل أقدر أستخدم نكسس من الموبايل؟</span><span class="plus">+</span></button>
+        <div class="faq-a"><p>أيوه، كل الأدوات مبنية بتصميم متجاوب يشتغل على الهاتف والتابلت وسطح المكتب بنفس الوظائف.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q"><span>إزاي أفتح لوحة الأوامر؟</span><span class="plus">+</span></button>
+        <div class="faq-a"><p>اضغط Ctrl+K على الكمبيوتر (أو Cmd+K على ماك)، أو اضغط زر «ابحث عن أي شيء» في أعلى الصفحة.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q"><span>هل في دعم للغات غير العربية؟</span><span class="plus">+</span></button>
+        <div class="faq-a"><p>أدوات مثل مركز التحميل تدعم 12 لغة، وباقي الأدوات بتدعم العربية والإنجليزية حاليًا مع توسعة تدريجية.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- الدعوة للعمل -->
+  <section class="section" id="focus">
+    <div class="cta">
+      <div>
+        <span class="label">خطوتك الجاية</span>
+        <h2>فكرتك تستاهل تبدأ.</h2>
+        <p>افتح مساحة LIDO AI وابدأ من أول سؤال.</p>
+      </div>
+      <a class="btn primary" href="/chat.html">ابدأ مع ليدو الآن</a>
+    </div>
+  </section>
+
 </main>
-<footer class="wrap footer"><strong>NEXUS LIDO PROFESSOR</strong><span>مساحة للإبداع والتفكير والعمل.</span><span>© LIDO</span></footer>
+
+<footer class="wrap footer">
+  <strong>NEXUS LIDO PROFESSOR</strong>
+  <span>مساحة للإبداع والتفكير والعمل.</span>
+  <div class="footer-links">
+    <a href="/pricing.html">الأسعار</a>
+    <a href="/blog.html">المدونة</a>
+    <a href="/help.html">المساعدة</a>
+    <a href="/admin.html">الإدارة</a>
+  </div>
+  <span>© LIDO</span>
+</footer>
+
+<!-- الدك العائم -->
+<div class="dock" id="dock">
+  <button class="dock-top" id="dockTop" type="button" aria-label="العودة للأعلى">↑</button>
+  <a class="dock-main" href="/chat.html" aria-label="ابدأ محادثة سريعة">✧</a>
+</div>
+
 <script>
-(()=>{const menu=document.getElementById('menuBtn'),nav=document.getElementById('nav');menu.addEventListener('click',()=>{const open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open))});nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');menu.setAttribute('aria-expanded','false')}));const search=document.getElementById('toolSearch'),cards=[...document.querySelectorAll('.tool')],empty=document.getElementById('emptyState');search.addEventListener('input',()=>{const q=search.value.trim().toLocaleLowerCase('ar');let count=0;cards.forEach(card=>{const hay=(card.innerText+' '+card.dataset.search).toLocaleLowerCase('ar');const show=hay.includes(q);card.hidden=!show;if(show)count++});empty.style.display=count?'none':'block'});})();
+(() => {
+  "use strict";
+  const $ = (s, r=document) => r.querySelector(s);
+  const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+
+  /* ---------- القائمة على الموبايل ---------- */
+  const menuBtn = $("#menuBtn"), nav = $("#nav");
+  menuBtn.addEventListener("click", () => {
+    const open = nav.classList.toggle("open");
+    menuBtn.setAttribute("aria-expanded", String(open));
+  });
+  $$("#nav a").forEach(a => a.addEventListener("click", () => {
+    nav.classList.remove("open");
+    menuBtn.setAttribute("aria-expanded", "false");
+  }));
+
+  /* ---------- المظهر ---------- */
+  const root = document.documentElement;
+  const readTheme = () => { try { return JSON.parse(localStorage.getItem("nx.theme")); } catch { return null; } };
+  const saveTheme = v => { try { localStorage.setItem("nx.theme", JSON.stringify(v)); } catch {} };
+  function applyTheme(t) {
+    root.dataset.theme = t;
+    $('meta[name="theme-color"]').content = t === "light" ? "#f6f3ec" : "#0a0a10";
+  }
+  applyTheme(readTheme() || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"));
+  $("#themeBtn").addEventListener("click", () => {
+    const t = root.dataset.theme === "light" ? "dark" : "light";
+    applyTheme(t); saveTheme(t);
+  });
+
+  /* ---------- شريط التمرير ---------- */
+  const bar = $("#scrollbar i");
+  addEventListener("scroll", () => {
+    const h = document.documentElement;
+    const pct = (h.scrollTop) / (h.scrollHeight - h.clientHeight || 1) * 100;
+    bar.style.width = pct + "%";
+  }, { passive: true });
+
+  /* ---------- الدك العائم ---------- */
+  const dock = $("#dock");
+  addEventListener("scroll", () => dock.classList.toggle("show", scrollY > 500), { passive: true });
+  $("#dockTop").addEventListener("click", () => scrollTo({ top: 0, behavior: "smooth" }));
+
+  /* ---------- عدّاد الأرقام في الهيرو ---------- */
+  const t0 = performance.now();
+  $$(".hero-stat b[data-count]").forEach(el => {
+    const target = +el.dataset.count;
+    const suffix = el.dataset.suffix || "";
+    if (suffix === "ms") {
+      // قيمة تقريبية لسرعة استجابة الواجهة نفسها، وليست قياس شبكة حقيقي
+      requestAnimationFrame(function tick() {
+        const elapsed = Math.round(performance.now() - t0);
+        el.textContent = Math.min(elapsed, 60) + suffix;
+      });
+      return;
+    }
+    let cur = 0;
+    const step = Math.max(1, Math.round(target / 30));
+    const iv = setInterval(() => {
+      cur = Math.min(target, cur + step);
+      el.textContent = cur + suffix;
+      if (cur >= target) clearInterval(iv);
+    }, 28);
+  });
+
+  /* ---------- بحث الأدوات ---------- */
+  const search = $("#toolSearch"), cards = $$(".tool"), empty = $("#emptyState");
+  search.addEventListener("input", () => {
+    const q = search.value.trim().toLocaleLowerCase("ar");
+    let count = 0;
+    cards.forEach(card => {
+      const hay = (card.innerText + " " + card.dataset.search).toLocaleLowerCase("ar");
+      const show = hay.includes(q);
+      card.hidden = !show;
+      if (show) count++;
+    });
+    empty.style.display = count ? "none" : "block";
+  });
+
+  /* ---------- اختصارات أرقام الأدوات (1-8) ---------- */
+  document.addEventListener("keydown", e => {
+    if (/INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+    const card = cards.find(c => c.dataset.shortcut === e.key);
+    if (card && !paletteOpen()) card.click();
+  });
+
+  /* ---------- الأسئلة الشائعة ---------- */
+  $$(".faq-item").forEach(item => {
+    const q = $(".faq-q", item), a = $(".faq-a", item);
+    q.addEventListener("click", () => {
+      const open = item.dataset.open === "true";
+      $$(".faq-item").forEach(o => { o.dataset.open = "false"; $(".faq-a", o).style.maxHeight = null; });
+      if (!open) { item.dataset.open = "true"; a.style.maxHeight = a.scrollHeight + 20 + "px"; }
+    });
+  });
+
+  /* ---------- تحديث حالة الخدمات (محاكاة) ---------- */
+  $("#refreshStatus").addEventListener("click", e => {
+    e.preventDefault();
+    $(".status-foot span").textContent = "آخر تحديث: الآن";
+    const btn = e.currentTarget;
+    const old = btn.textContent;
+    btn.textContent = "تم التحديث ✓";
+    setTimeout(() => btn.textContent = old, 1400);
+  });
+
+  /* =================================================================
+     لوحة الأوامر
+     ================================================================= */
+  const COMMANDS = [
+    { title: "المحادثة الذكية", desc: "ناقش أفكارك واكتب مع LIDO AI", icon: "✧", href: "/chat.html", key: "محادثة ذكاء اصطناعي اسئلة" },
+    { title: "الأسعار", desc: "قارن خطط الاشتراك واختر المناسبة", icon: "◈", href: "/pricing.html", key: "اسعار خطط اشتراك pricing" },
+    { title: "المدونة", desc: "مقالات ونصائح وتحديثات", icon: "▤", href: "/blog.html", key: "مدونة مقالات blog" },
+    { title: "مركز المساعدة", desc: "أسئلة شائعة وطرق التواصل", icon: "؟", href: "/help.html", key: "مساعدة دعم فني help support" },
+    { title: "استوديو الملفات", desc: "ضغط صور وقص صوت محليًا", icon: "◈", href: "/studio.html", key: "صور استوديو صوت فيديو" },
+    { title: "مركز الملفات", desc: "افتح ملفاتك واستخرج المعلومات", icon: "▤", href: "/files.html", key: "ملفات مستندات pdf" },
+    { title: "محرر الأكواد", desc: "اكتب الأكواد وراجعها", icon: "⌘", href: "/code.html", key: "كود برمجة محرر" },
+    { title: "مركز التحميل", desc: "الملفات والأدوات المتاحة للتحميل", icon: "⇩", href: "/download.html", key: "تحميل تنزيل" },
+    { title: "مركز الإدارة", desc: "إعدادات المنصة ومتابعتها", icon: "⚙", href: "/admin.html", key: "إدارة لوحة تحكم" },
+    { title: "تبديل المظهر", desc: "التبديل بين الداكن والفاتح", icon: "◐", action: () => $("#themeBtn").click(), key: "مظهر داكن فاتح theme" },
+    { title: "اختصارات لوحة المفاتيح", desc: "عرض كل الاختصارات المتاحة", icon: "⌨", action: () => openShortcuts(), key: "اختصارات كيبورد shortcuts" },
+    { title: "حالة الخدمات", desc: "الانتقال لقسم الحالة اللحظية", icon: "●", href: "#status", key: "حالة الخدمة status" },
+    { title: "الأسئلة الشائعة", desc: "إجابات على أكثر الأسئلة تكرارًا", icon: "؟", href: "#faq", key: "اسئلة شائعة faq" },
+  ];
+
+  const veil = $("#paletteVeil"), input = $("#paletteInput"), list = $("#paletteList");
+  let activeIdx = 0, filtered = COMMANDS.slice();
+
+  function paletteOpen() { return veil.classList.contains("open"); }
+  function openPalette() {
+    veil.classList.add("open"); input.value = ""; activeIdx = 0;
+    renderPalette(COMMANDS);
+    setTimeout(() => input.focus(), 10);
+  }
+  function closePalette() { veil.classList.remove("open"); }
+  function renderPalette(items) {
+    filtered = items;
+    list.replaceChildren();
+    if (!items.length) {
+      const d = document.createElement("div");
+      d.className = "palette-empty"; d.textContent = "لا توجد نتائج مطابقة.";
+      list.append(d); return;
+    }
+    items.forEach((cmd, i) => {
+      const row = document.createElement("div");
+      row.className = "palette-item"; row.dataset.active = String(i === activeIdx);
+      row.innerHTML = `<span class="ic">${cmd.icon}</span><span class="tt"><b>${cmd.title}</b><span>${cmd.desc}</span></span><span class="go">${cmd.href ? "فتح ↵" : "تنفيذ ↵"}</span>`;
+      row.addEventListener("click", () => runCommand(cmd));
+      row.addEventListener("mousemove", () => { activeIdx = i; markActive(); });
+      list.append(row);
+    });
+  }
+  function markActive() {
+    $$(".palette-item", list).forEach((r, i) => r.dataset.active = String(i === activeIdx));
+    const el = $(`.palette-item[data-active="true"]`, list);
+    if (el) el.scrollIntoView({ block: "nearest" });
+  }
+  function runCommand(cmd) {
+    closePalette();
+    if (cmd.action) cmd.action();
+    else if (cmd.href) location.href = cmd.href;
+  }
+  input.addEventListener("input", () => {
+    const q = input.value.trim().toLocaleLowerCase("ar");
+    activeIdx = 0;
+    renderPalette(!q ? COMMANDS : COMMANDS.filter(c => (c.title + c.desc + c.key).toLocaleLowerCase("ar").includes(q)));
+  });
+  input.addEventListener("keydown", e => {
+    if (e.key === "ArrowDown") { e.preventDefault(); activeIdx = Math.min(filtered.length - 1, activeIdx + 1); markActive(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); activeIdx = Math.max(0, activeIdx - 1); markActive(); }
+    else if (e.key === "Enter") { e.preventDefault(); if (filtered[activeIdx]) runCommand(filtered[activeIdx]); }
+    else if (e.key === "Escape") { closePalette(); }
+  });
+  veil.addEventListener("mousedown", e => { if (e.target === veil) closePalette(); });
+  $("#paletteBtn").addEventListener("click", openPalette);
+  $("#heroPaletteBtn").addEventListener("click", openPalette);
+
+  /* ---------- لوحة الاختصارات ---------- */
+  const scVeil = $("#shortcutsVeil");
+  function openShortcuts() { scVeil.classList.add("open"); }
+  function closeShortcuts() { scVeil.classList.remove("open"); }
+  scVeil.addEventListener("mousedown", e => { if (e.target === scVeil) closeShortcuts(); });
+
+  /* ---------- اختصارات لوحة المفاتيح العامة ---------- */
+  let gPressed = false, gTimer = null;
+  document.addEventListener("keydown", e => {
+    const typing = /INPUT|TEXTAREA/.test(document.activeElement.tagName);
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      paletteOpen() ? closePalette() : openPalette();
+      return;
+    }
+    if (e.key === "Escape") { closePalette(); closeShortcuts(); return; }
+    if (typing) return;
+    if (e.key === "t" || e.key === "T") $("#themeBtn").click();
+    if (e.key === "?") openShortcuts();
+    if (e.key.toLowerCase() === "g") { gPressed = true; clearTimeout(gTimer); gTimer = setTimeout(() => gPressed = false, 900); return; }
+    if (gPressed && e.key.toLowerCase() === "c") { gPressed = false; location.href = "/chat.html"; }
+  });
+})();
 </script>
 </body>
 </html>
