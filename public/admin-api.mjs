@@ -287,6 +287,7 @@ async function recordSecurityEvent(env, req, details = {}) {
     realType: clip(details.realType || "unknown", 60),
     size: Math.max(0, Number(details.size) || 0),
     field: clip(details.field || "file", 40),
+    sourceLoginT: Number(details.sourceLoginT) || 0,
     reason: clip(details.reason || "ملف غير صالح", 180)
   };
   try { await writeLog(env, "security:", event, LOGIN_TTL); }
@@ -346,7 +347,8 @@ async function securityLogs(env, url) {
     kv(env).list({ prefix: "login:", limit: 200 })
   ]);
   const events = security.keys.map(k => k.metadata).filter(Boolean);
-  for (const item of logins.keys.map(k => k.metadata).filter(v => v && v.ok === false)) {
+  const recordedLoginTimes = new Set(events.filter(v => v.kind === "admin_login_failed").map(v => v.sourceLoginT).filter(Boolean));
+  for (const item of logins.keys.map(k => k.metadata).filter(v => v && v.ok === false && !recordedLoginTimes.has(v.t))) {
     events.push({ ...item, kind: "admin_login_failed", action: "blocked", filename: "—", claimedType: "—", realType: "—", size: 0, reason: "محاولة دخول برمز إدارة غير صحيح" });
   }
   events.sort((a, b) => (b.t || 0) - (a.t || 0));
@@ -394,7 +396,7 @@ async function adminLogin(req, env) {
   const rec = { ...visitorRecord(req, body), ok: false };
   if (tries >= 8) {
     await writeLog(env, "login:", { ...rec, ok: false }, LOGIN_TTL);
-    await recordSecurityEvent(env, req, { kind: "admin_login_failed", field: "login", reason: "تجاوز الحد المسموح لمحاولات الدخول" });
+    await recordSecurityEvent(env, req, { kind: "admin_login_failed", field: "login", sourceLoginT: rec.t, reason: "تجاوز الحد المسموح لمحاولات الدخول" });
     return fail("محاولات كثيرة. حاول بعد 10 دقائق.", 429);
   }
   const ok = !!env.ADMIN_TOKEN && safeEqual(body.token, env.ADMIN_TOKEN);
@@ -402,7 +404,7 @@ async function adminLogin(req, env) {
   await writeLog(env, "login:", rec, LOGIN_TTL);
   if (!ok) {
     await kv(env).put(rlKey, String(tries + 1), { expirationTtl: 600 });
-    await recordSecurityEvent(env, req, { kind: "admin_login_failed", field: "login", reason: "رمز إدارة غير صحيح" });
+    await recordSecurityEvent(env, req, { kind: "admin_login_failed", field: "login", sourceLoginT: rec.t, reason: "رمز إدارة غير صحيح" });
     return fail("رمز الإدارة غير صحيح.", 401);
   }
   await kv(env).delete(rlKey);
