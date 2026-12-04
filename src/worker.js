@@ -1,4 +1,5 @@
 import { postfetch, download } from "@postfetch/core";
+import { handleApi as handleAdminApi } from "../public/admin-api.mjs";
 
 export default {
   async fetch(request, env) {
@@ -573,7 +574,7 @@ async function adminApi(request, env, path) {
     await env.ADMIN_KV.put("settings", JSON.stringify(next));
     return json({ ok: true, settings: next });
   }
-  return json({ error: "Not found." }, 404);
+  return await handleAdminApi(request, env);
 }
 function clean(v, max, fallback) { return typeof v === "string" ? v.trim().slice(0, max) : fallback; }
 function safeEqual(a, b) {
