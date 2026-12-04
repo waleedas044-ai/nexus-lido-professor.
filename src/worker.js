@@ -15,7 +15,7 @@ export default {
         const [source, contentType] = mediaSources[url.pathname];
         const upstream = await fetch(source, { redirect: "follow", headers: { "User-Agent": "Mozilla/5.0" } });
         if (!upstream.ok) return new Response("Media source unavailable", { status: 502 });
-        const headers = new Headers({ "Content-Type": contentType, "Cache-Control": "public, max-age=86400, s-maxage=604800", "X-Content-Type-Options": "nosniff" });
+        const headers = new Headers({ "Content-Type": upstream.headers.get("Content-Type") || contentType, "Cache-Control": "public, max-age=86400, s-maxage=604800", "X-Content-Type-Options": "nosniff" });
         return new Response(request.method === "HEAD" ? null : upstream.body, { status: 200, headers });
       } catch {
         return new Response("Media source unavailable", { status: 502 });
