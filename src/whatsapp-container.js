@@ -30,7 +30,13 @@ export class WhatsAppBackend extends DurableObject {
 
   async clearAuthRecords() {
     const records = await this.ctx.storage.list({ prefix: "auth:" });
-    for (const key of records.keys()) await this.ctx.storage.delete(key);
+    for (const key of records.keys()) {
+      // Logout clears WhatsApp credentials only; retain Studio photos,
+      // schedule settings, and encrypted reply templates.
+      if (!String(key).startsWith("auth:studio/")) {
+        await this.ctx.storage.delete(key);
+      }
+    }
   }
 
   async fetch(request) {
