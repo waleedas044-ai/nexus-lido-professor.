@@ -192,7 +192,15 @@ function isQuietNow(schedule, date = new Date()) {
   };
   const start = parse(schedule.quietHours.start);
   const end = parse(schedule.quietHours.end);
-  const now = date.getHours() * 60 + date.getMinutes();
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Africa/Cairo",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23"
+  }).formatToParts(date);
+  const hour = Number(parts.find(part => part.type === "hour")?.value || 0);
+  const minute = Number(parts.find(part => part.type === "minute")?.value || 0);
+  const now = hour * 60 + minute;
   if (start === end) return false;
   return start < end ? now >= start && now < end : now >= start || now < end;
 }
