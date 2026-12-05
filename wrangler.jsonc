@@ -52,7 +52,11 @@
     "GEMINI_MODEL": "gemini-3.5-flash-lite"
   },
   "secrets": {
-    "required": ["GEMINI_API_KEY"]
+    "required": [
+      "GEMINI_API_KEY",
+      "WHATSAPP_STORAGE_KEY",
+      "WHATSAPP_STORAGE_TOKEN"
+    ]
   },
   "assets": {
     "directory": "./public",
