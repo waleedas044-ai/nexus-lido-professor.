@@ -4,6 +4,23 @@ import { handleApi as handleAdminApi } from "../public/admin-api.mjs";
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    // Public readiness endpoint: report configuration presence only, never secrets.
+    if (url.pathname === "/api/health") {
+      if (request.method !== "GET") return json({ error: "Method not allowed." }, 405);
+      const checks = {
+        staticAssets: !!env.ASSETS && typeof env.ASSETS.fetch === "function",
+        adminStorage: !!env.ADMIN_KV && typeof env.ADMIN_KV.get === "function",
+        chatProviderConfigured: typeof env.GEMINI_API_KEY === "string" && env.GEMINI_API_KEY.length > 0,
+        imageAIConfigured: !!env.AI && typeof env.AI.run === "function"
+      };
+      const ready = checks.staticAssets && checks.adminStorage && checks.chatProviderConfigured;
+      return json({
+        status: ready ? "ok" : "degraded",
+        service: "NEXUS LIDO PROFESSOR",
+        checks,
+        checkedAt: new Date().toISOString()
+      }, ready ? 200 : 503);
+    }
     // Serve the original hero image and Cairo font through this origin so crawlers do not have to follow third-party redirects.
     const mediaSources = {
       "/media/hero.webp": ["https://github.com/user-attachments/assets/7b0ef153-70ca-4dfb-b56c-e25927f07a7c", "image/webp"],
