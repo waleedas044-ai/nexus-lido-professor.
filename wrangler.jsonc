@@ -11,31 +11,6 @@
       "preview_id": "0ecf0a32d78d46ddbe50cdedfad991f2"
     }
   ],
-  "containers": [
-    {
-      "class_name": "WhatsAppBackend",
-      "scheduling_policy": "durable_object",
-      "images": {
-        "base": {
-          "dockerfile": "./whatsapp-backend/Dockerfile"
-        }
-      }
-    }
-  ],
-  "durable_objects": {
-    "bindings": [
-      {
-        "name": "WHATSAPP_BACKEND",
-        "class_name": "WhatsAppBackend"
-      }
-    ]
-  },
-  "exports": {
-    "WhatsAppBackend": {
-      "type": "durable-object",
-      "storage": "sqlite"
-    }
-  },
   "ratelimits": [
     {
       "name": "DOWNLOAD_LIMIT",
@@ -56,8 +31,7 @@
   "secrets": {
     "required": [
       "GEMINI_API_KEY",
-      "WHATSAPP_STORAGE_KEY",
-      "WHATSAPP_STORAGE_TOKEN"
+      "WHATSAPP_BACKEND_TOKEN"
     ]
   },
   "triggers": { "crons": ["*/5 * * * *"] },
