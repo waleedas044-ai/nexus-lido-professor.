@@ -2,7 +2,8 @@ import { postfetch, download } from "@postfetch/core";
 import { handleApi as handleAdminApi } from "../public/admin-api.mjs";
 import { handleHealth } from "./health.js";
 import { WhatsAppBackend } from "./whatsapp-container.js";
-export { WhatsAppBackend };
+import { WhatsAppStorageGateway } from "./whatsapp-storage.js";
+export { WhatsAppBackend, WhatsAppStorageGateway };
 import { getLoginAttemptState, recordLoginFailure, clearLoginFailures, createAdminSession, isAdminSession, revokeAdminSession, adminSessionCookie, clearAdminSessionCookie } from "./admin-auth.js";
 
 export default {
