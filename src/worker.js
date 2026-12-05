@@ -1,12 +1,14 @@
 import { postfetch, download } from "@postfetch/core";
 import { handleApi as handleAdminApi } from "../public/admin-api.mjs";
 import { handleHealth } from "./health.js";
-import { getLoginAttemptState, recordLoginFailure, clearLoginFailures } from "./admin-auth.js";
+import { getLoginAttemptState, recordLoginFailure, clearLoginFailures, createAdminSession, isAdminSession, revokeAdminSession, adminSessionCookie, clearAdminSessionCookie } from "./admin-auth.js";
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === "/api/health") return handleHealth(request, env);
+    if (url.pathname === "/api/admin/session") return adminSession(request, env);
+    if (url.pathname === "/api/admin/logout") return adminLogout(request, env);
     // Serve the original hero image and Cairo font through this origin so crawlers do not have to follow third-party redirects.
     const mediaSources = {
       "/media/hero.webp": ["https://github.com/user-attachments/assets/7b0ef153-70ca-4dfb-b56c-e25927f07a7c", "image/webp"],
@@ -245,7 +247,7 @@ function corsHeaders(origin) {
   };
 }
 
-function json(payload, status) {
+function json(payload, status, extraHeaders = {}) {
   return new Response(JSON.stringify(payload), {
     status,
     headers: {
@@ -253,7 +255,8 @@ function json(payload, status) {
       "Cache-Control": "no-store",
       "X-Content-Type-Options": "nosniff",
       "X-Frame-Options": "DENY",
-      "Referrer-Policy": "strict-origin-when-cross-origin"
+      "Referrer-Policy": "strict-origin-when-cross-origin",
+      ...extraHeaders
     }
   });
 }
@@ -589,17 +592,30 @@ async function adminLogin(request, env) {
   }
 
   await clearLoginFailures(env.ADMIN_KV, attemptState.key);
+  const sessionToken = await createAdminSession(env.ADMIN_KV);
+  return json({ ok: true }, 200, { "Set-Cookie": adminSessionCookie(sessionToken) });
+}
+async function adminSession(request, env) {
+  if (request.method !== "GET") return json({ error: "Method not allowed." }, 405);
+  if (!env.ADMIN_KV) return json({ error: "Cloudflare KV binding ADMIN_KV is required." }, 503);
+  if (!(await isAdminSession(request, env.ADMIN_KV))) return json({ error: "Unauthorized." }, 401);
   return json({ ok: true });
+}
+async function adminLogout(request, env) {
+  const origin = request.headers.get("Origin");
+  if (request.method !== "POST") return json({ error: "Method not allowed." }, 405);
+  if (origin !== new URL(request.url).origin) return json({ error: "Origin not allowed." }, 403);
+  if (env.ADMIN_KV) await revokeAdminSession(request, env.ADMIN_KV);
+  return json({ ok: true }, 200, { "Set-Cookie": clearAdminSessionCookie() });
 }
 async function adminApi(request, env, path) {
   const origin = request.headers.get("Origin");
   if (origin && origin !== new URL(request.url).origin) return json({ error: "Origin not allowed." }, 403);
   if (request.method === "PUT" && Number(request.headers.get("Content-Length") || 0) > 8192) return json({ error: "Request too large." }, 413);
   if (request.method === "PUT" && !(request.headers.get("Content-Type") || "").toLowerCase().includes("application/json")) return json({ error: "Content-Type must be application/json." }, 415);
-  if (!env.ADMIN_TOKEN || String(env.ADMIN_TOKEN).length < 32) return json({ error: "ADMIN_TOKEN must be configured as a 32+ character Cloudflare secret." }, 503);
-  const token = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
-  if (!safeEqual(token, String(env.ADMIN_TOKEN))) return json({ error: "Unauthorized." }, 401);
+  if (request.method !== "GET" && origin !== new URL(request.url).origin) return json({ error: "Origin not allowed." }, 403);
   if (!env.ADMIN_KV) return json({ error: "Cloudflare KV binding ADMIN_KV is required." }, 503);
+  if (!(await isAdminSession(request, env.ADMIN_KV))) return json({ error: "Unauthorized." }, 401);
   if (path === "/api/admin/overview" && request.method === "GET") {
     const today = new Date().toISOString().slice(0, 10), s = await readSettings(env);
     const stats = { todayViews: Number(await env.ADMIN_KV.get("views:" + today) || 0), todayChats: Number(await env.ADMIN_KV.get("chats:" + today) || 0), totalChats: Number(await env.ADMIN_KV.get("chats:total") || 0), last7: [] };
