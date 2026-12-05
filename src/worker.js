@@ -79,7 +79,7 @@ export default {
       if (!await isAdminSession(request, env.ADMIN_KV)) {
         return json({ error: "Owner authorization required." }, 401);
       }
-      if (!env.WHATSAPP_BACKEND_URL || !env.WHATSAPP_BACKEND_TOKEN) {
+      if (!env.WHATSAPP_BACKEND_TOKEN) {
         return json({ error: "WhatsApp backend is not configured." }, 503);
       }
       let backendUrl;
