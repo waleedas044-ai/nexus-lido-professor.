@@ -5,12 +5,12 @@
   let active = null;
 
   async function api(path, options = {}) {
-    const response = await fetch("/api/whatsapp/" + path, {
-      ...options, credentials: "same-origin", cache: "no-store"
+    const response = await fetch(window.NEXUS_WHATSAPP_API.url(path), {
+      ...options, credentials: "include", cache: "no-store"
     });
     const data = await response.json().catch(() => ({}));
     if (response.status === 401) {
-      window.location.replace("/admin.html?next=%2Fwhatsapp-studio.html");
+      window.NEXUS_WHATSAPP_API.requireLogin();
       throw new Error("جارٍ تحويلك إلى دخول المالك ثم العودة إلى الاستوديو.");
     }
     if (!response.ok) throw new Error(data.error || "تعذّر تنفيذ الجدولة.");

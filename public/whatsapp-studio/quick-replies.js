@@ -6,14 +6,14 @@
   const $ = (selector) => document.querySelector(selector);
 
   async function api(path, options = {}) {
-    const response = await fetch("/api/whatsapp/" + path, {
+    const response = await fetch(window.NEXUS_WHATSAPP_API.url(path), {
       ...options,
-      credentials: "same-origin",
+      credentials: "include",
       cache: "no-store"
     });
     const data = await response.json().catch(() => ({}));
     if (response.status === 401) {
-      window.location.replace("/admin.html?next=%2Fwhatsapp-studio.html");
+      window.NEXUS_WHATSAPP_API.requireLogin();
       throw new Error("جارٍ تحويلك إلى دخول المالك ثم العودة إلى الاستوديو.");
     }
     if (!response.ok) throw new Error(data.error || "تعذّر حفظ قواعد الرد على السيرفر.");

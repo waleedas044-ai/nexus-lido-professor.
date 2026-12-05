@@ -9,14 +9,14 @@
   let busy = false;
 
   async function api(path, options = {}) {
-    const response = await fetch("/api/whatsapp/" + path, {
+    const response = await fetch(window.NEXUS_WHATSAPP_API.url(path), {
       ...options,
-      credentials: "same-origin",
+      credentials: "include",
       cache: "no-store"
     });
     const data = await response.json().catch(() => ({}));
     if (response.status === 401) {
-      window.location.replace("/admin.html?next=%2Fwhatsapp-studio.html");
+      window.NEXUS_WHATSAPP_API.requireLogin();
       throw new Error("جارٍ تحويلك إلى دخول المالك ثم العودة إلى الاستوديو.");
     }
     if (!response.ok) throw new Error(data.error || "تعذّر تنفيذ العملية.");
@@ -38,7 +38,8 @@
       card.className = "photo";
       card.style.outline = photo.id === selectedId ? "2px solid var(--gold)" : "none";
       const img = document.createElement("img");
-      img.src = "/api/whatsapp/photos/" + encodeURIComponent(photo.id);
+      img.crossOrigin = "use-credentials";
+      img.src = window.NEXUS_WHATSAPP_API.url("photos/" + encodeURIComponent(photo.id));
       img.alt = photo.name;
       img.loading = "lazy";
       const name = document.createElement("small");
@@ -66,7 +67,8 @@
     const current = photos.find(item => item.id === selectedId) || photos[0];
     if (current) {
       selectedId = current.id;
-      $("#currentPhoto").src = "/api/whatsapp/photos/" + encodeURIComponent(current.id);
+      $("#currentPhoto").crossOrigin = "use-credentials";
+      $("#currentPhoto").src = window.NEXUS_WHATSAPP_API.url("photos/" + encodeURIComponent(current.id));
       $("#photoName").textContent = current.name;
       $("#photoCount").textContent = "محفوظة على السيرفر · " + Math.round(current.size / 1024) + " KB";
       $("#index").textContent = (photos.findIndex(item => item.id === current.id) + 1) + " / " + photos.length;

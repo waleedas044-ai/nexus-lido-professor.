@@ -3,8 +3,13 @@
   "private": true,
   "version": "0.3.0",
   "type": "module",
-  "engines": { "node": ">=22 <23" },
-  "scripts": { "start": "node server.js" },
+  "engines": {
+    "node": ">=22 <23"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
   "dependencies": {
     "@whiskeysockets/baileys": "7.0.0-rc14",
     "express": "4.21.2",

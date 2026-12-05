@@ -36,6 +36,8 @@ These are first-layer protections, not a claim that the platform is fully penetr
 4. Add/update Worker secrets through Wrangler (never commit them):
    - `npx wrangler secret put GEMINI_API_KEY`
    - `npx wrangler secret put JWT_SECRET` (unique random value, at least 32 characters).
+   - `npx wrangler secret put WHATSAPP_BACKEND_TOKEN` (must match the private Wispbyte service token).
+   - `npx wrangler secret put WHATSAPP_IDENTITY_SECRET` (unique random value, at least 32 characters; use the same value on Wispbyte, and keep it separate from both other secrets).
 5. Set `WEB_ORIGIN` to the exact V3 frontend origin (scheme + hostname, no path). For local development, use the local origin in a local-only configuration; do not leave localhost in production.
 6. Run `npm run typecheck`, then test locally against a non-production D1 database.
 7. Only after review and explicit approval, deploy with `npm run deploy`.
@@ -63,3 +65,8 @@ New accounts are always created with role `user`. There is intentionally no publ
 ## Not implemented yet
 
 Email verification, password recovery, audit logs, automated security tests, upload validation/scanning and private R2 endpoints, image generation/editing, document extraction, and isolated code execution. Admin user listing is present, but full role-management UI is not. UI placeholders must not be treated as working features.
+
+
+### WhatsApp account isolation (development branch)
+
+The authenticated V3 account session is checked against D1 before the API issues a 45-second signed identity for the private Wispbyte backend. The backend verifies that identity and uses its signed subject as the tenant key. The user proxy deliberately blocks the internal `/api/whatsapp/schedule/tick` endpoint; the cron path is not a user operation.

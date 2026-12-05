@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feat/whatsapp-cloudflare-container
+      - feat/whatsapp-multitenant-isolation
   pull_request:
     branches:
       - main
@@ -14,6 +15,7 @@ on:
       - "whatsapp-backend/**"
       - "public/whatsapp-studio/quick-replies.js"
       - "test/**"
+      - "package.json"
       - ".github/workflows/whatsapp-ci.yml"
 
 jobs:
@@ -26,7 +28,16 @@ jobs:
           node-version: 22
       - name: Install Worker dependencies
         run: npm install --no-audit --no-fund
-      - name: Test encrypted storage primitives
+      - name: Test Worker
+        run: npm test
+      - name: Install WhatsApp backend dependencies
+        working-directory: whatsapp-backend
+        run: npm install --no-audit --no-fund --no-package-lock
+      - name: Test WhatsApp backend
+        working-directory: whatsapp-backend
+        env:
+          WHATSAPP_STORAGE_KEY: "ci-only-storage-key-not-for-production-123456"
+          WHATSAPP_IDENTITY_SECRET: "ci-only-identity-key-not-for-production-123456"
         run: npm test
       - name: Validate Worker and backend JavaScript syntax
         run: |
@@ -35,9 +46,7 @@ jobs:
           node --check src/whatsapp-storage.js
           node --check src/whatsapp-crypto.js
           cd whatsapp-backend
-          npm install --no-audit --no-fund
-          node --check server.js
-          node --check auth-store.js
+          find . -path "./node_modules" -prune -o -name "*.js" -type f -print0 | xargs -0 -n1 node --check
           node --check ../public/whatsapp-studio/quick-replies.js
       - name: Build WhatsApp container image
         run: docker build -t nexus-whatsapp-backend ./whatsapp-backend
