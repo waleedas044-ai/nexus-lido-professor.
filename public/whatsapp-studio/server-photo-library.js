@@ -121,7 +121,7 @@
     const title = document.querySelector("#photos .panel h2");
     const note = document.querySelector("#photos .panel .sub");
     if (title) title.textContent = "مكتبة صور الملف الشخصي على السيرفر";
-    if (note) note.textContent = "حتى 500 صورة. تُرفع إلى السيرفر، وتُقصّ وتُحوّل إلى WEBP ثم تُحفظ مشفّرة.";
+    if (note) note.textContent = "حتى 500 صورة. تُرفع إلى السيرفر، وتُقصّ وتُحوّل إلى JPEG ثم تُحفظ مشفّرة.";
     const uploadLabel = $(".upload span");
     if (uploadLabel) uploadLabel.textContent = "JPG / PNG / WEBP · حتى 15MB للصورة · معالجة وحفظ على السيرفر";
     input.addEventListener("change", () => upload(input.files));
