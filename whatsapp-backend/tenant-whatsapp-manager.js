@@ -3,12 +3,25 @@ import QRCode from "qrcode";
 import { createTenantPersistentAuthState, createTenantWhatsAppStore } from "./tenant-auth-store.js";
 
 const TENANT_PATTERN = /^[A-Za-z0-9_-]{1,128}$/;
+const MAX_RULES = 100;
+const DEDUPE_TTL_MS = 5 * 60 * 1000;
 
-/**
- * In-process per-tenant Baileys socket manager.
- * The tenant id MUST come from a verified Worker-signed identity, never request JSON.
- * Persistent auth and all Studio records are encrypted and tenant-scoped.
- */
+function normalizeMatchText(value) {
+  return String(value || "").toLocaleLowerCase("ar").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ـ/g, "").trim();
+}
+
+function extractIncomingText(message) {
+  let current = message;
+  for (let depth = 0; depth < 4 && current; depth += 1) {
+    if (typeof current.conversation === "string") return current.conversation;
+    if (typeof current.extendedTextMessage?.text === "string") return current.extendedTextMessage.text;
+    current = current.ephemeralMessage?.message || current.deviceSentMessage?.message ||
+      current.viewOnceMessage?.message || current.viewOnceMessageV2?.message || current.viewOnceMessageV2Extension?.message;
+  }
+  return "";
+}
+
+/** Each authenticated NEXUS account owns a separate socket, auth store, reply rules, and reconnect timer. */
 export class TenantWhatsAppManager {
   #sessions = new Map();
   #maxSessions;
@@ -17,148 +30,137 @@ export class TenantWhatsAppManager {
     this.#maxSessions = Math.max(1, Math.min(1000, Number(maxSessions) || 100));
   }
 
-  #tenant(id) {
+  #tenant(id, create = true) {
     const tenantId = String(id || "");
     if (!TENANT_PATTERN.test(tenantId)) throw new TypeError("Invalid authenticated tenant id.");
     let session = this.#sessions.get(tenantId);
-    if (!session) {
-      if (this.#sessions.size >= this.#maxSessions) {
-        throw new Error("WhatsApp session capacity reached.");
-      }
-      session = {
-        tenantId,
-        socket: null,
-        connecting: null,
-        generation: 0,
-        status: "disconnected",
-        qrDataUrl: null,
-        connectedAt: null,
-        lastError: null,
-        store: createTenantWhatsAppStore(tenantId)
-      };
+    if (!session && create) {
+      if (this.#sessions.size >= this.#maxSessions) throw new Error("WhatsApp session capacity reached.");
+      session = { tenantId, socket: null, connecting: null, generation: 0, status: "disconnected",
+        qrDataUrl: null, connectedAt: null, lastError: null, reconnectTimer: null,
+        recentMessageIds: new Map(), store: createTenantWhatsAppStore(tenantId) };
       this.#sessions.set(tenantId, session);
     }
-    return session;
+    return session || null;
   }
 
   status(tenantId) {
-    const s = this.#tenant(tenantId);
-    return {
-      connection: s.status,
-      qrDataUrl: s.qrDataUrl,
-      connectedAt: s.connectedAt,
-      lastError: s.lastError,
-      whatsappConnected: s.status === "connected"
-    };
+    const s = this.#tenant(tenantId, false);
+    if (!s) return { connection: "disconnected", qrDataUrl: null, connectedAt: null, lastError: null, whatsappConnected: false };
+    return { connection: s.status, qrDataUrl: s.qrDataUrl, connectedAt: s.connectedAt, lastError: s.lastError, whatsappConnected: s.status === "connected" };
+  }
+
+  async #handleIncomingMessage(s, socket, message, generation) {
+    try {
+      const key = message?.key;
+      if (!key || key.fromMe || !key.id) return;
+      const jid = typeof key.remoteJid === "string" ? key.remoteJid : "";
+      if (!jid || jid === "status@broadcast" || jid.endsWith("@g.us") || jid.endsWith("@broadcast") || jid.endsWith("@newsletter")) return;
+      if (!jid.endsWith("@s.whatsapp.net") && !jid.endsWith("@lid")) return;
+      const now = Date.now();
+      for (const [id, seenAt] of s.recentMessageIds) if (now - seenAt > DEDUPE_TTL_MS) s.recentMessageIds.delete(id);
+      if (s.recentMessageIds.has(key.id)) return;
+      s.recentMessageIds.set(key.id, now);
+      if (s.recentMessageIds.size > 2000) s.recentMessageIds.delete(s.recentMessageIds.keys().next().value);
+      const text = extractIncomingText(message.message);
+      if (!text || text.length > 5000 || generation !== s.generation || s.socket !== socket) return;
+      const stored = await s.store.read("studio/replies/rules");
+      if (!stored) return;
+      const rules = JSON.parse(stored.toString("utf8"));
+      if (!Array.isArray(rules) || rules.length > MAX_RULES) return;
+      const normalized = normalizeMatchText(text);
+      const match = rules.find(rule => {
+        const trigger = normalizeMatchText(rule?.trigger);
+        return trigger && typeof rule.reply === "string" && trigger.length <= 120 && normalized.includes(trigger);
+      });
+      if (match && generation === s.generation && s.socket === socket && s.status === "connected") {
+        await socket.sendMessage(jid, { text: match.reply.slice(0, 1000) });
+      }
+    } catch {
+      // Do not log message bodies, sender identifiers, or decrypted tenant data.
+    }
   }
 
   async connect(tenantId) {
     const s = this.#tenant(tenantId);
     if (s.connecting) return s.connecting;
     if (s.socket && s.status !== "disconnected") return this.status(tenantId);
+    if (s.reconnectTimer) { clearTimeout(s.reconnectTimer); s.reconnectTimer = null; }
     const generation = ++s.generation;
     s.connecting = (async () => {
-      s.status = "connecting";
-      s.qrDataUrl = null;
-      s.lastError = null;
+      s.status = "connecting"; s.qrDataUrl = null; s.lastError = null;
+      await s.store.write("whatsapp/auto-connect", "1");
       const auth = await createTenantPersistentAuthState(s.tenantId);
       const logger = { level: "silent", child() { return this; }, trace() {}, debug() {}, info() {}, warn() {}, error() {}, fatal() {} };
-      const socket = makeWASocket({
-        auth: auth.state,
-        logger,
-        syncFullHistory: false,
-        markOnlineOnConnect: false,
-        shouldSyncHistoryMessage: () => false
-      });
-      if (generation !== s.generation) {
-        socket.end(new Error("Stale tenant socket generation."));
-        return this.status(tenantId);
-      }
+      const socket = makeWASocket({ auth: auth.state, logger, syncFullHistory: false, markOnlineOnConnect: false, shouldSyncHistoryMessage: () => false });
+      if (generation !== s.generation) { socket.end(new Error("Stale tenant socket generation.")); return this.status(tenantId); }
       s.socket = socket;
-      socket.ev.on("creds.update", () => {
-        auth.saveCreds().catch(() => { if (generation === s.generation) s.lastError = "Failed to persist encrypted WhatsApp credentials."; });
+      socket.ev.on("creds.update", () => { auth.saveCreds().catch(() => { if (generation === s.generation) s.lastError = "تعذّر حفظ بيانات الجلسة المشفّرة."; }); });
+      socket.ev.on("messages.upsert", update => {
+        if (update?.type !== "notify" || !Array.isArray(update.messages)) return;
+        for (const message of update.messages) void this.#handleIncomingMessage(s, socket, message, generation);
       });
       socket.ev.on("connection.update", async update => {
         if (generation !== s.generation) return;
         if (update.qr) {
-          try {
-            s.qrDataUrl = await QRCode.toDataURL(update.qr, { errorCorrectionLevel: "M", margin: 2, width: 280 });
-            s.status = "qr";
-          } catch {
-            s.lastError = "Could not prepare WhatsApp QR.";
-          }
+          try { s.qrDataUrl = await QRCode.toDataURL(update.qr, { errorCorrectionLevel: "M", margin: 2, width: 280 }); s.status = "qr"; }
+          catch { s.lastError = "تعذّر تجهيز رمز QR."; }
         }
-        if (update.connection === "open") {
-          s.status = "connected";
-          s.qrDataUrl = null;
-          s.connectedAt = new Date().toISOString();
-          s.lastError = null;
-        }
+        if (update.connection === "open") { s.status = "connected"; s.qrDataUrl = null; s.connectedAt = new Date().toISOString(); s.lastError = null; }
         if (update.connection === "close") {
           const code = update.lastDisconnect?.error?.output?.statusCode;
-          s.status = "disconnected";
-          s.qrDataUrl = null;
-          s.socket = null;
+          s.status = "disconnected"; s.qrDataUrl = null; s.socket = null;
           if (code === DisconnectReason.loggedOut) {
-            s.lastError = "WhatsApp device was unlinked. Connect again to create a new QR.";
+            await s.store.delete("whatsapp/auto-connect").catch(() => {});
+            s.lastError = "تم إلغاء ربط الجهاز من واتساب. ابدأ الربط من جديد.";
           } else {
-            s.lastError = "WhatsApp disconnected. Reconnect this account to continue.";
+            s.lastError = "انقطع الاتصال. ستتم محاولة استعادة جلسة هذا الحساب.";
+            this.#scheduleReconnect(s, generation);
           }
         }
       });
       return this.status(tenantId);
     })().catch(error => {
-      if (generation === s.generation) {
-        s.status = "disconnected";
-        s.lastError = "Could not start this WhatsApp session.";
-      }
+      if (generation === s.generation) { s.status = "disconnected"; s.lastError = "تعذّر بدء جلسة واتساب لهذا الحساب."; }
       throw error;
-    }).finally(() => {
-      if (generation === s.generation) s.connecting = null;
-    });
+    }).finally(() => { if (generation === s.generation) s.connecting = null; });
     return s.connecting;
+  }
+
+  #scheduleReconnect(s, generation) {
+    if (s.reconnectTimer || generation !== s.generation) return;
+    s.reconnectTimer = setTimeout(async () => {
+      s.reconnectTimer = null;
+      if (generation !== s.generation || s.socket || s.status === "connected") return;
+      const enabled = await s.store.read("whatsapp/auto-connect").catch(() => null);
+      if (enabled?.toString("utf8") === "1") { try { await this.connect(s.tenantId); } catch { /* next explicit connect can retry */ } }
+    }, 3000);
+    s.reconnectTimer.unref?.();
   }
 
   async disconnect(tenantId) {
     const s = this.#tenant(tenantId);
+    await s.store.delete("whatsapp/auto-connect");
     ++s.generation;
-    const socket = s.socket;
-    s.socket = null;
-    s.connecting = null;
-    s.status = "disconnected";
-    s.qrDataUrl = null;
-    s.lastError = null;
+    if (s.reconnectTimer) { clearTimeout(s.reconnectTimer); s.reconnectTimer = null; }
+    const socket = s.socket; s.socket = null; s.connecting = null; s.status = "disconnected"; s.qrDataUrl = null; s.lastError = null;
     if (socket) socket.end(new Error("This tenant requested disconnect."));
     return this.status(tenantId);
   }
 
   async logout(tenantId) {
     const s = this.#tenant(tenantId);
+    await s.store.delete("whatsapp/auto-connect");
     ++s.generation;
-    const socket = s.socket;
-    s.socket = null;
-    s.connecting = null;
-    s.status = "disconnected";
-    s.qrDataUrl = null;
-    s.connectedAt = null;
-    if (socket) {
-      try { await socket.logout(); } catch { socket.end(); }
-    }
-    // Auth data is namespaced under this tenant. Never touch another tenant's files.
+    if (s.reconnectTimer) { clearTimeout(s.reconnectTimer); s.reconnectTimer = null; }
+    const socket = s.socket; s.socket = null; s.connecting = null; s.status = "disconnected"; s.qrDataUrl = null; s.connectedAt = null;
+    if (socket) { try { await socket.logout(); } catch { socket.end(); } }
     const auth = await createTenantPersistentAuthState(s.tenantId);
     await auth.clear();
     return this.status(tenantId);
   }
 
-  socketFor(tenantId) {
-    return this.#tenant(tenantId).socket;
-  }
-
-  storeFor(tenantId) {
-    return this.#tenant(tenantId).store;
-  }
-
-  tenantIds() {
-    return [...this.#sessions.keys()];
-  }
+  socketFor(tenantId) { return this.#tenant(tenantId, false)?.socket || null; }
+  storeFor(tenantId) { return this.#tenant(tenantId).store; }
+  tenantIds() { return [...this.#sessions.keys()]; }
 }
