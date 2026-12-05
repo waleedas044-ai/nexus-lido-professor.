@@ -33,9 +33,7 @@ let suppressReconnect = false;
 
 const REPLY_RULES_KEY = "studio/replies/rules";
 const recentMessageIds = new Map();
-const recentSenderReplies = new Map();
 const MESSAGE_DEDUPE_TTL_MS = 5 * 60 * 1000;
-const SENDER_COOLDOWN_MS = 60 * 1000;
 
 async function readReplyRules() {
   const data = await readPersistentRecord(REPLY_RULES_KEY);
@@ -101,16 +99,12 @@ async function handleIncomingMessage(message) {
     for (const [id, seenAt] of recentMessageIds) {
       if (now - seenAt > MESSAGE_DEDUPE_TTL_MS) recentMessageIds.delete(id);
     }
-    for (const [jid, sentAt] of recentSenderReplies) {
-      if (now - sentAt > SENDER_COOLDOWN_MS) recentSenderReplies.delete(jid);
-    }
     if (recentMessageIds.has(key.id)) return;
     recentMessageIds.set(key.id, now);
     if (recentMessageIds.size > 2000) {
       const oldest = recentMessageIds.keys().next().value;
       if (oldest) recentMessageIds.delete(oldest);
     }
-    if (recentSenderReplies.has(remoteJid)) return;
 
     text = extractIncomingText(message.message);
     if (!text || text.length > 5000) return;
@@ -125,7 +119,6 @@ async function handleIncomingMessage(message) {
     // Only the current message text is inspected in memory. Neither message
     // text nor sender identifiers are written to logs, D1, or durable storage.
     await socket.sendMessage(remoteJid, { text: matched.reply });
-    recentSenderReplies.set(remoteJid, Date.now());
   } catch {
     // Deliberately avoid logging message payloads, sender identifiers, or text.
   } finally {
@@ -250,6 +243,12 @@ async function runScheduledProfileUpdate() {
 }
 
 
+const quietLogger = {
+  level: "silent",
+  child() { return quietLogger; },
+  trace() {}, debug() {}, info() {}, warn() {}, error() {}, fatal() {}
+};
+
 function publicStatus() {
   return {
     connection: status.connection,
@@ -272,6 +271,7 @@ async function startConnection() {
     const { state, saveCreds } = await createPersistentAuthState();
     const currentSocket = makeWASocket({
       auth: state,
+      logger: quietLogger,
       syncFullHistory: false,
       markOnlineOnConnect: false,
       shouldSyncHistoryMessage: () => false
