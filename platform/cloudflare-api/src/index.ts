@@ -228,10 +228,12 @@ async function handle(request: Request, env: Env): Promise<Response> {
     const body = await readJson<{ email?: string; password?: string; display_name?: string }>(request, 4096);
     const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
     const password = typeof body?.password === "string" ? body.password : "";
-    const displayName = typeof body?.display_name === "string" ? body.display_name.trim() : "";
+    const suppliedName = typeof body?.display_name === "string" ? body.display_name.trim() : "";
+    const emailName = (email.split("@")[0] || "NEXUS").replace(/[^\p{L}\p{N}._-]/gu, " ").trim();
+    const displayName = suppliedName || (emailName.length >= 2 ? emailName.slice(0, 80) : "NEXUS User");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254 ||
-        password.length < 12 || password.length > 128 || displayName.length < 2 || displayName.length > 80) {
-      return fail("أدخل بريدًا صحيحًا واسمًا من حرفين على الأقل وكلمة مرور من 12 إلى 128 حرفًا.", 400);
+        password.length < 12 || password.length > 128 || displayName.length > 80) {
+      return fail("أدخل بريدًا صحيحًا وكلمة مرور من 12 إلى 128 حرفًا.", 400);
     }
     const id = randomId();
     const hashed = await passwordHash(password);
