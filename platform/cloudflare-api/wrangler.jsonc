@@ -17,5 +17,11 @@
       "migrations_dir": "migrations",
       "database_id": "d3cbe4a3-8fd8-488f-9c38-fa04a1bb472a"
     }
-  ]
+  ],
+  "exports": {
+    "WhatsAppBackend": {
+      "type": "durable-object",
+      "state": "deleted"
+    }
+  }
 }

@@ -1,6 +1,6 @@
 import express from "express";
 import sharp from "sharp";
-import { randomUUID } from "node:crypto";
+import { randomUUID, timingSafeEqual } from "node:crypto";
 import makeWASocket, { DisconnectReason } from "@whiskeysockets/baileys";
 import QRCode from "qrcode";
 import {
@@ -17,6 +17,21 @@ import {
 const app = express();
 app.disable("x-powered-by");
 app.use(express.json({ limit: "160kb" }));
+
+// All backend endpoints except the liveness probe require the Cloudflare-to-Wispbyte
+// service token. The browser never receives this token.
+const backendToken = process.env.WHATSAPP_BACKEND_TOKEN || "";
+app.use((request, response, next) => {
+  if (request.method === "GET" && request.path === "/health") return next();
+  const supplied = request.headers.authorization || "";
+  const expected = "Bearer " + backendToken;
+  const a = Buffer.from(supplied);
+  const b = Buffer.from(expected);
+  if (backendToken.length < 32 || a.length !== b.length || !timingSafeEqual(a, b)) {
+    return response.status(401).json({ error: "Unauthorized backend request." });
+  }
+  next();
+});
 
 const status = {
   connection: "disconnected",
@@ -567,7 +582,7 @@ app.put("/schedule", async (request, response) => {
     return response.status(400).json({ error: "الفاصل يجب أن يكون من ساعة واحدة إلى 30 يومًا." });
   }
   const quiet = request.body?.quietHours || {};
-  const timePattern = /^([01]\\d|2[0-3]):[0-5]\\d$/;
+  const timePattern = /^([01]\d|2[0-3]):[0-5]\d$/;
   if (quiet.enabled && (!timePattern.test(quiet.start || "") || !timePattern.test(quiet.end || ""))) {
     return response.status(400).json({ error: "أوقات فترة الهدوء غير صالحة." });
   }

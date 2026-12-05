@@ -1,20 +1,17 @@
 import { postfetch, download } from "@postfetch/core";
 import { handleApi as handleAdminApi } from "../public/admin-api.mjs";
 import { handleHealth } from "./health.js";
-import { WhatsAppBackend } from "./whatsapp-container.js";
-import { WhatsAppStorageGateway } from "./whatsapp-storage.js";
-export { WhatsAppBackend, WhatsAppStorageGateway };
 import { getLoginAttemptState, recordLoginFailure, clearLoginFailures, createAdminSession, isAdminSession, revokeAdminSession, adminSessionCookie, clearAdminSessionCookie } from "./admin-auth.js";
 
 export default {
   async scheduled(_controller, env, ctx) {
-    if (!env.WHATSAPP_BACKEND) return;
-    const id = env.WHATSAPP_BACKEND.idFromName("nexus-whatsapp-studio");
-    const backend = env.WHATSAPP_BACKEND.get(id);
+    if (!env.WHATSAPP_BACKEND_URL || !env.WHATSAPP_BACKEND_TOKEN) return;
     ctx.waitUntil((async () => {
-      if (await backend.hasActiveSchedule()) {
-        await backend.fetch(new Request("https://whatsapp.internal/schedule/tick", { method: "POST" }));
-      }
+      const target = new URL("/schedule/tick", env.WHATSAPP_BACKEND_URL);
+      await fetch(target, {
+        method: "POST",
+        headers: { Authorization: "Bearer " + env.WHATSAPP_BACKEND_TOKEN }
+      });
     })().catch(error => console.error("WhatsApp schedule tick failed:", error?.name || "Error")));
   },
   async fetch(request, env) {
@@ -60,11 +57,28 @@ export default {
       if (!await isAdminSession(request, env.ADMIN_KV)) {
         return json({ error: "Owner authorization required." }, 401);
       }
-      if (!env.WHATSAPP_BACKEND) {
+      if (!env.WHATSAPP_BACKEND_URL || !env.WHATSAPP_BACKEND_TOKEN) {
         return json({ error: "WhatsApp backend is not configured." }, 503);
       }
-      const backendId = env.WHATSAPP_BACKEND.idFromName("nexus-whatsapp-studio");
-      return env.WHATSAPP_BACKEND.get(backendId).fetch(request);
+      let backendUrl;
+      try {
+        backendUrl = new URL(url.pathname.replace(/^\/api\/whatsapp/, "") || "/", env.WHATSAPP_BACKEND_URL);
+        backendUrl.search = url.search;
+        if (backendUrl.protocol !== "https:") return json({ error: "WhatsApp backend must use HTTPS." }, 503);
+      } catch {
+        return json({ error: "WhatsApp backend URL is invalid." }, 503);
+      }
+      const headers = new Headers(request.headers);
+      headers.delete("cookie");
+      headers.delete("host");
+      headers.set("Authorization", "Bearer " + env.WHATSAPP_BACKEND_TOKEN);
+      const init = { method: request.method, headers, redirect: "manual" };
+      if (request.method !== "GET" && request.method !== "HEAD") init.body = request.body;
+      try {
+        return await fetch(new Request(backendUrl, init));
+      } catch {
+        return json({ error: "تعذّر الاتصال بخدمة واتساب الخارجية." }, 502);
+      }
     }
     if (url.pathname.startsWith("/api/admin/")) return adminApi(request, env, url.pathname);
 
