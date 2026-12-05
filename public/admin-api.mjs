@@ -11,6 +11,8 @@
    وفي مسار الشات استدعِ:  if (await isBlocked(request, env)) return 403;  ثم  await bumpChat(env);
    ============================================================ */
 
+import { isAdminSession, createAdminSession, adminSessionCookie } from "../src/admin-auth.js";
+
 const kv = env => env.ADMIN_KV || env.LIDO_KV || env.KV || env.SETTINGS_KV;
 
 const DEFAULTS = {
@@ -286,11 +288,12 @@ async function adminLogin(req, env) {
   await writeLog(env, "login:", rec, LOGIN_TTL);
   if (!ok) { await kv(env).put(rlKey, String(tries + 1), { expirationTtl: 600 }); return fail("رمز الإدارة غير صحيح.", 401); }
   await kv(env).delete(rlKey);
-  return json({ ok: true });
+  const sessionToken = await createAdminSession(kv(env));
+  return json({ ok: true }, 200, { "Set-Cookie": adminSessionCookie(sessionToken) });
 }
-function authed(req, env) {
-  const h = req.headers.get("Authorization") || "";
-  return !!env.ADMIN_TOKEN && h.startsWith("Bearer ") && safeEqual(h.slice(7), env.ADMIN_TOKEN);
+async function authed(req, env) {
+  const store = kv(env);
+  return !!store && isAdminSession(req, store);
 }
 
 /* ---------------- public endpoints ---------------- */
@@ -420,7 +423,7 @@ async function handleApiInner(req, env, ctx) {
     if (p === "/api/admin/login" && req.method === "POST") return await adminLogin(req, env);
 
     // everything below needs auth
-    if (!authed(req, env)) return fail("غير مصرح", 401);
+    if (!(await authed(req, env))) return fail("غير مصرح", 401);
     const route = parts[2];
 
     if (route === "overview" && req.method === "GET") {
