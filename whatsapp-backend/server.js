@@ -430,6 +430,12 @@ app.put("/schedule", async (request, response) => {
     return response.status(400).json({ error: "أوقات فترة الهدوء غير صالحة." });
   }
   try {
+    if (enabled && (!socket || status.connection !== "connected")) {
+      return response.status(409).json({ error: "اربط حساب واتساب قبل تشغيل الجدولة." });
+    }
+    if (enabled && !(await readPhotoIndex()).length) {
+      return response.status(409).json({ error: "ارفع صورة واحدة على الأقل قبل تشغيل الجدولة." });
+    }
     const current = await readSchedule();
     const schedule = {
       enabled,
