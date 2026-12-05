@@ -15,7 +15,10 @@
       cache: "no-store"
     });
     const data = await response.json().catch(() => ({}));
-    if (response.status === 401) throw new Error("سجّل دخول المالك إلى NEXUS أولًا.");
+    if (response.status === 401) {
+      window.location.replace("/admin.html?next=%2Fwhatsapp-studio%2F");
+      throw new Error("جارٍ تحويلك إلى دخول المالك ثم العودة إلى الاستوديو.");
+    }
     if (!response.ok) throw new Error(data.error || "تعذّر تنفيذ العملية.");
     return data;
   }
