@@ -573,7 +573,6 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px}
 const $ = id => document.getElementById(id);
 const qs = (s, r = document) => r.querySelector(s);
 const qsa = (s, r = document) => [...r.querySelectorAll(s)];
-const KEY = "lido.admin.token";
 const LS = { theme: "lido.admin.theme", log: "lido.admin.log", snaps: "lido.admin.snaps", idle: "lido.admin.idle", auto: "lido.admin.auto" };
 
 const FIELDS = ["siteTitle","description","announcement","maxOutputTokens","maintenance","featureChat","featureStudio","featureFiles","featureCode"];
@@ -658,7 +657,7 @@ const VIEWS = [
 ];
 
 const state = {
-  token: sessionStorage.getItem(KEY) || "",
+  authenticated: false,
   server: {}, draft: {}, overview: null,
   view: "overview", chartMode: "views",
   loginAt: null, lastActivity: Date.now(),
@@ -765,7 +764,7 @@ async function api(path, opt = {}) {
   const t0 = performance.now();
   let r;
   try {
-    r = await fetch(path, { ...opt, headers: { "Content-Type": "application/json", "Authorization": "Bearer " + state.token, "X-Lido-FP": state.fp, ...opt.headers } });
+    r = await fetch(path, { ...opt, credentials: "same-origin", headers: { "Content-Type": "application/json", "X-Lido-FP": state.fp, ...opt.headers } });
   } catch { throw Error("تعذر الاتصال بالخادم. تحقق من الإنترنت."); }
   state.latency = Math.round(performance.now() - t0);
   const d = await r.json().catch(() => ({}));
@@ -785,12 +784,11 @@ async function login(value) {
   if (Date.now() < state.lockUntil) { st.textContent = "محاولات كثيرة. انتظر " + Math.ceil((state.lockUntil - Date.now()) / 1000) + " ثانية."; return; }
   st.textContent = "جاري التحقق…"; $("loginBtn").disabled = true;
   try {
-    const r = await fetch("/api/admin/login", { method: "POST", headers: { "Content-Type": "application/json" },
+    const r = await fetch("/api/admin/login", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ token: value, fp: state.fp, screen: screen.width + "x" + screen.height, tz: Intl.DateTimeFormat().resolvedOptions().timeZone, lang: navigator.language }) });
     const d = await r.json().catch(() => ({}));
     if (!r.ok) throw Error(d.error || "فشل الدخول");
-    state.token = value; state.failed = 0; state.loginAt = Date.now();
-    sessionStorage.setItem(KEY, value);
+    state.authenticated = true; state.failed = 0; state.loginAt = Date.now();
     st.textContent = ""; $("token").value = "";
     showApp(); log("ok", "تسجيل دخول ناجح");
     await load(); route();
@@ -802,7 +800,8 @@ async function login(value) {
   } finally { $("loginBtn").disabled = false; }
 }
 function logout(silent) {
-  sessionStorage.removeItem(KEY); state.token = ""; state.loginAt = null;
+  if (state.authenticated) fetch("/api/admin/logout", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" } }).catch(() => {});
+  state.authenticated = false; state.loginAt = null;
   if (!silent) log("", "تسجيل خروج");
   showLogin();
 }
@@ -1513,7 +1512,7 @@ function renderSecurity() {
   $("myFp").textContent = state.fp;
   const checks = [
     [location.protocol === "https:", "الاتصال عبر HTTPS"],
-    [!!state.token, "الجلسة محفوظة في هذا التبويب فقط"],
+    [state.authenticated, "جلسة خادم محمية بـ HttpOnly وSecure Cookie"],
     [+readLS(LS.idle, 30) > 0, "تسجيل الخروج التلقائي مفعّل"],
     [true, "تُسجَّل كل محاولات الدخول (IP + بصمة) على الخادم"],
     [true, "حدّ محاولات الدخول مطبَّق على الخادم لكل IP"],
@@ -1549,7 +1548,7 @@ function route() {
   qsa("#nav button[data-id]").forEach(b => b.classList.toggle("active", b.dataset.id === id));
   $("pageTitle").firstChild.nodeValue = v.name; $("pageSub").textContent = v.sub;
   document.title = v.name + " | Professor Lido";
-  if (!state.token) return;
+  if (!state.authenticated) return;
   if (id === "analytics") renderAnalytics();
   if (id === "activity") renderLog();
   if (id === "backup") renderSnaps();
@@ -1700,7 +1699,20 @@ async function boot() {
   applyTheme(readLS(LS.theme, "dark"));
   buildNav(); bindForm(); wire();
   state.fp = await fingerprint();
-  if (state.token) { showApp(); load().then(route); } else showLogin();
+  try {
+    const response = await fetch("/api/admin/session", { credentials: "same-origin", cache: "no-store" });
+    if (response.ok) {
+      state.authenticated = true;
+      showApp();
+      await load();
+    } else {
+      state.authenticated = false;
+      showLogin();
+    }
+  } catch {
+    state.authenticated = false;
+    showLogin();
+  }
   route();
 }
 boot();
