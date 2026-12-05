@@ -16,7 +16,7 @@ import {
 
 const app = express();
 app.disable("x-powered-by");
-app.use(express.json({ limit: "32kb" }));
+app.use(express.json({ limit: "160kb" }));
 
 const status = {
   connection: "disconnected",
@@ -360,7 +360,7 @@ app.get("/health", (_request, response) => {
   response.json({
     status: "ok",
     service: "nexus-whatsapp-backend",
-    stage: "encrypted-auth-and-connection",
+    stage: "encrypted-session-photos-schedule-and-ephemeral-replies",
     whatsappConnected: status.connection === "connected"
   });
 });
