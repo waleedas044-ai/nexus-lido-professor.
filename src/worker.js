@@ -7,6 +7,16 @@ export { WhatsAppBackend, WhatsAppStorageGateway };
 import { getLoginAttemptState, recordLoginFailure, clearLoginFailures, createAdminSession, isAdminSession, revokeAdminSession, adminSessionCookie, clearAdminSessionCookie } from "./admin-auth.js";
 
 export default {
+  async scheduled(_controller, env, ctx) {
+    if (!env.WHATSAPP_BACKEND) return;
+    const id = env.WHATSAPP_BACKEND.idFromName("nexus-whatsapp-studio");
+    const backend = env.WHATSAPP_BACKEND.get(id);
+    ctx.waitUntil((async () => {
+      if (await backend.hasActiveSchedule()) {
+        await backend.fetch(new Request("https://whatsapp.internal/schedule/tick", { method: "POST" }));
+      }
+    })().catch(error => console.error("WhatsApp schedule tick failed:", error?.name || "Error")));
+  },
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === "/api/health") return handleHealth(request, env);
