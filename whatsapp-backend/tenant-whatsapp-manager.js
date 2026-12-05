@@ -145,6 +145,7 @@ export class TenantWhatsAppManager {
     if (s.reconnectTimer) { clearTimeout(s.reconnectTimer); s.reconnectTimer = null; }
     const socket = s.socket; s.socket = null; s.connecting = null; s.status = "disconnected"; s.qrDataUrl = null; s.lastError = null;
     if (socket) socket.end(new Error("This tenant requested disconnect."));
+    this.#sessions.delete(s.tenantId);
     return this.status(tenantId);
   }
 
@@ -157,10 +158,15 @@ export class TenantWhatsAppManager {
     if (socket) { try { await socket.logout(); } catch { socket.end(); } }
     const auth = await createTenantPersistentAuthState(s.tenantId);
     await auth.clear();
+    this.#sessions.delete(s.tenantId);
     return this.status(tenantId);
   }
 
   socketFor(tenantId) { return this.#tenant(tenantId, false)?.socket || null; }
-  storeFor(tenantId) { return this.#tenant(tenantId).store; }
+  storeFor(tenantId) {
+    const id = String(tenantId || "");
+    if (!TENANT_PATTERN.test(id)) throw new TypeError("Invalid authenticated tenant id.");
+    return this.#tenant(id, false)?.store || createTenantWhatsAppStore(id);
+  }
   tenantIds() { return [...this.#sessions.keys()]; }
 }
