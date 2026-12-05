@@ -246,3 +246,135 @@ input,select,textarea { font-size:16px; }
 @media(prefers-reduced-motion:reduce) {
   *,*::before,*::after { scroll-behavior:auto!important; animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; }
 }
+
+
+/* NEXUS LIDO — constellation identity inspired by the supplied style reference */
+:root {
+  --color-void:#000000;
+  --color-bone-white:#ffffff;
+  --color-ash-gray:#9a9a9a;
+  --color-silver-mist:#bdbdbd;
+  --color-electric-iris:#8052ff;
+  --color-saffron-spark:#ffb829;
+  --color-deep-verdant:#15846e;
+  --font-ppneuemontreal:'Inter',ui-sans-serif,system-ui,sans-serif;
+}
+body {
+  background:#000 !important;
+  color:#fff;
+}
+.v3Sidebar {
+  background:rgba(0,0,0,.94) !important;
+  border-left-color:rgba(255,255,255,.08) !important;
+}
+.v3Brand .mark,.v3AnnouncementMark {
+  background:linear-gradient(145deg,#8052ff,#15846e) !important;
+  border-color:rgba(128,82,255,.55) !important;
+  box-shadow:0 0 28px rgba(128,82,255,.2) !important;
+}
+.v3Brand strong,.v3AnnouncementMark span { color:#fff !important; }
+.v3New,.v3PrimaryAction {
+  color:#fff !important;
+  background:#8052ff !important;
+  border-color:#8052ff !important;
+  box-shadow:0 8px 28px rgba(128,82,255,.2) !important;
+}
+.v3Pulse,.v3Welcome small span,.v3AnnouncementBadge span {
+  background:#ffb829 !important;
+  box-shadow:0 0 12px rgba(255,184,41,.65) !important;
+}
+.v3Hero {
+  min-height:390px;
+  border:0 !important;
+  border-radius:0 !important;
+  background:#000 !important;
+  box-shadow:none !important;
+  padding:48px 30px;
+}
+.v3Hero:before { display:none !important; }
+.v3HeroCopy { max-width:47%; }
+.v3Eyebrow,.v3AnnouncementKicker { color:#ffb829 !important; }
+.v3Hero h2 { font-family:var(--font-ppneuemontreal);font-weight:400;letter-spacing:-.045em;font-size:clamp(42px,5.5vw,78px);line-height:1.04; }
+.v3Hero h2 em,.v3Welcome h1 em,.v3AnnouncementBody h2 em {
+  color:#b69aff !important;
+  text-shadow:none !important;
+}
+.v3Hero p { color:#bdbdbd; font-size:clamp(13px,1.25vw,18px);font-weight:300;line-height:1.65; }
+.v3PrimaryAction,.v3SecondaryAction { border-radius:999px !important; }
+.v3SecondaryAction { background:transparent !important;border-color:rgba(255,255,255,.18) !important;color:#fff !important; }
+.v3CoreVisual {
+  left:0;
+  top:50%;
+  width:55%;
+  height:360px;
+  transform:translateY(-50%);
+  display:block;
+  opacity:1;
+}
+.v3ConstellationCanvas {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  display:block;
+}
+.v3ConstellationWordmark {
+  position:absolute;
+  inset:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  pointer-events:none;
+  text-align:center;
+  opacity:.92;
+  text-shadow:0 0 24px rgba(128,82,255,.28);
+}
+.v3ConstellationWordmark span {
+  width:44px;height:44px;display:grid;place-items:center;
+  border:1px solid rgba(128,82,255,.65);border-radius:14px;
+  color:#fff;font:400 24px Inter,sans-serif;
+  background:rgba(0,0,0,.5);
+}
+.v3ConstellationWordmark b { color:#fff;font:600 11px Inter,sans-serif;letter-spacing:.22em; }
+.v3ConstellationWordmark small { color:#b69aff;font:600 7px Inter,sans-serif;letter-spacing:.2em; }
+.v3Announcement {
+  background:#050505 !important;
+  border-color:rgba(128,82,255,.24) !important;
+  box-shadow:none !important;
+}
+.v3AnnouncementBadge {
+  color:#c6b4ff !important;
+  background:rgba(128,82,255,.1) !important;
+  border-color:rgba(128,82,255,.28) !important;
+}
+.v3AnnouncementEdition,.v3AnnouncementFooter strong { color:#ffb829 !important; }
+.v3AnnouncementFeatures span {
+  border-color:rgba(255,255,255,.09) !important;
+  background:transparent !important;
+}
+.v3ToolCard,.v3InfoPanel {
+  background:#050505 !important;
+  border-color:rgba(255,255,255,.1) !important;
+  box-shadow:none !important;
+}
+.v3ToolIcon,.v3QuickPanel a svg:first-child { color:#b69aff !important; }
+.v3ToolIcon { background:rgba(128,82,255,.1) !important;border-color:rgba(128,82,255,.22) !important; }
+.v3SectionHead small,.v3InfoPanel>small { color:#ffb829 !important; }
+.v3OldSiteLink,.topLogin { color:#c6b4ff !important;border-color:rgba(128,82,255,.35) !important;background:rgba(128,82,255,.08) !important; }
+@media(max-width:1050px) {
+  .v3CoreVisual { left:-3%;width:58%;opacity:.85; }
+  .v3HeroCopy { max-width:52%; }
+}
+@media(max-width:700px) {
+  .v3Hero { min-height:430px;padding:25px 19px 205px; }
+  .v3HeroCopy { max-width:100%; }
+  .v3Hero h2 { font-size:clamp(38px,10vw,54px); }
+  .v3CoreVisual { width:100%;height:235px;top:auto;bottom:-12px;left:0;transform:none;opacity:.95; }
+  .v3ConstellationWordmark span { width:34px;height:34px;font-size:19px; }
+  .v3ConstellationWordmark b { font-size:9px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .v3ConstellationCanvas { animation:none !important; }
+}
