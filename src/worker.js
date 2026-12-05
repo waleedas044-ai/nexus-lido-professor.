@@ -3,11 +3,33 @@ import { handleApi as handleAdminApi } from "../public/admin-api.mjs";
 import { handleHealth } from "./health.js";
 import { getLoginAttemptState, recordLoginFailure, clearLoginFailures, createAdminSession, isAdminSession, revokeAdminSession, adminSessionCookie, clearAdminSessionCookie } from "./admin-auth.js";
 
+const DEFAULT_WHATSAPP_BACKEND_URL = "https://nexus-lido.freesrv.com";
+
+// Resolve the single trusted Wispbyte origin. Dashboard values may accidentally
+// contain quotes, whitespace, or a copied health-path; normalize those safely.
+function whatsappBackendBase(env) {
+  const raw = String(env.WHATSAPP_BACKEND_URL || "").trim().replace(/^["']|["']$/g, "");
+  try {
+    const parsed = new URL(raw || DEFAULT_WHATSAPP_BACKEND_URL);
+    if (parsed.protocol !== "https:" ||
+        parsed.hostname.toLowerCase() !== "nexus-lido.freesrv.com" ||
+        parsed.username || parsed.password || parsed.search || parsed.hash ||
+        (parsed.port && parsed.port !== "443")) {
+      throw new Error("Invalid WhatsApp backend origin");
+    }
+    return parsed;
+  } catch {
+    // Never forward the service token to an arbitrary host because of a bad
+    // dashboard value. Fall back only to this project's known Wispbyte host.
+    return new URL(DEFAULT_WHATSAPP_BACKEND_URL);
+  }
+}
+
 export default {
   async scheduled(_controller, env, ctx) {
-    if (!env.WHATSAPP_BACKEND_URL || !env.WHATSAPP_BACKEND_TOKEN) return;
+    if (!env.WHATSAPP_BACKEND_TOKEN) return;
     ctx.waitUntil((async () => {
-      const target = new URL("/schedule/tick", env.WHATSAPP_BACKEND_URL);
+      const target = new URL("/schedule/tick", whatsappBackendBase(env));
       await fetch(target, {
         method: "POST",
         headers: { Authorization: "Bearer " + env.WHATSAPP_BACKEND_TOKEN }
@@ -62,7 +84,7 @@ export default {
       }
       let backendUrl;
       try {
-        backendUrl = new URL(url.pathname.replace(/^\/api\/whatsapp/, "") || "/", env.WHATSAPP_BACKEND_URL);
+        backendUrl = new URL(url.pathname.replace(/^\/api\/whatsapp/, "") || "/", whatsappBackendBase(env));
         backendUrl.search = url.search;
         if (backendUrl.protocol !== "https:") return json({ error: "WhatsApp backend must use HTTPS." }, 503);
       } catch {
