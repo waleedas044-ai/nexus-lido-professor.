@@ -93,7 +93,7 @@ export function createTenantRouter() {
   router.put("/schedule", async (req, res) => {
     const intervalMinutes = Number(req.body?.intervalMinutes); const mode = req.body?.mode === "random" ? "random" : "sequential"; const enabled = req.body?.enabled !== false;
     if (!Number.isInteger(intervalMinutes) || intervalMinutes < 60 || intervalMinutes > 43200) return res.status(400).json({ error: "الفاصل يجب أن يكون من ساعة إلى 30 يومًا." });
-    const quiet = req.body?.quietHours || {}; const pattern = /^([01]\\d|2[0-3]):[0-5]\\d$/;
+    const quiet = req.body?.quietHours || {}; const pattern = /^([01]\d|2[0-3]):[0-5]\d$/;
     if (quiet.enabled && (!pattern.test(quiet.start || "") || !pattern.test(quiet.end || ""))) return res.status(400).json({ error: "أوقات الهدوء غير صالحة." });
     try { const store = manager.storeFor(req.nexusTenant); const photos = await readJsonRecord(store, PHOTO_INDEX_KEY, []); if (enabled && !manager.status(req.nexusTenant).whatsappConnected) return res.status(409).json({ error: "اربط واتساب قبل تشغيل الجدولة." }); if (enabled && !photos.length) return res.status(409).json({ error: "ارفع صورة واحدة على الأقل." });
       const old = await readJsonRecord(store, SCHEDULE_KEY, null); const schedule = { enabled, intervalMinutes, mode, quietHours: { enabled: !!quiet.enabled, start: quiet.start || "23:00", end: quiet.end || "07:00" }, lastPhotoId: old?.lastPhotoId || null, lastRunAt: old?.lastRunAt || null, lastError: null, nextAt: Date.now() + intervalMinutes * 60000 };
