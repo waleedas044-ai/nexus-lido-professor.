@@ -29,6 +29,7 @@ const groups: { label: string; items: NavItem[] }[] = [
   { label: "الإبداع والإنتاج", items: [
     { label: "الملفات والمعرفة", href: "/files", icon: FileText },
     { label: "استوديو الصور", href: "/studio", icon: ImageIcon },
+    { label: "استوديو واتساب", href: "/whatsapp", icon: Sparkles },
     { label: "محرر البرمجة", href: "/code", icon: Code2 }
   ]},
   { label: "الذكاء الاصطناعي", items: [
