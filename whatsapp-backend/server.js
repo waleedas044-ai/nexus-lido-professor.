@@ -75,7 +75,7 @@ async function makeProfileImage(input) {
       output = await sharp(input, { limitInputPixels: 40000000 })
         .rotate()
         .resize(width, width, { fit: "cover", position: "attention", withoutEnlargement: true })
-        .webp({ quality, effort: 4 })
+        .jpeg({ quality, mozjpeg: true })
         .toBuffer();
       if (output.byteLength <= MAX_STORED_IMAGE_BYTES) return output;
     }
@@ -356,7 +356,7 @@ app.post("/photos", express.raw({ type: ["image/jpeg", "image/png", "image/webp"
     const id = randomUUID();
     const name = String(request.headers["x-file-name"] || "profile-image").slice(0, 160);
     await writePersistentRecord("studio/photos/" + id, image);
-    const item = { id, name, type: "image/webp", size: image.byteLength, createdAt: Date.now() };
+    const item = { id, name, type: "image/jpeg", size: image.byteLength, createdAt: Date.now() };
     photos.push(item);
     await savePhotoIndex(photos);
     response.status(201).set("Cache-Control", "no-store").json({ photo: item });
@@ -371,7 +371,7 @@ app.get("/photos/:id", async (request, response) => {
     const image = await readPersistentRecord("studio/photos/" + request.params.id);
     if (!image) return response.status(404).end();
     response.set({
-      "Content-Type": "image/webp",
+      "Content-Type": "image/jpeg",
       "Cache-Control": "private, max-age=60",
       "X-Content-Type-Options": "nosniff"
     }).send(image);
