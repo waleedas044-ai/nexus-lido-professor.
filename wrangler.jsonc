@@ -11,6 +11,32 @@
       "preview_id": "0ecf0a32d78d46ddbe50cdedfad991f2"
     }
   ],
+  "containers": [
+    {
+      "class_name": "WhatsAppBackend",
+      "scheduling_policy": "durable_object",
+      "images": {
+        "base": {
+          "dockerfile": "./whatsapp-backend/Dockerfile"
+        }
+      },
+      "max_instances": 1
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "WHATSAPP_BACKEND",
+        "class_name": "WhatsAppBackend"
+      }
+    ]
+  },
+  "exports": {
+    "WhatsAppBackend": {
+      "type": "durable-object",
+      "storage": "sqlite"
+    }
+  },
   "ratelimits": [
     {
       "name": "DOWNLOAD_LIMIT",
