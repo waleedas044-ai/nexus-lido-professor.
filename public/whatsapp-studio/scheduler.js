@@ -40,6 +40,7 @@
     } catch (_) {}
     $("#amount").addEventListener("change", persist);
     $("#unit").addEventListener("change", persist);
+    photoTotal = Number($("#count").textContent) || 0;
     document.addEventListener("nexus:photos-changed", (event) => {
       photoTotal = event.detail.count;
       if (!photoTotal && timer !== null) stop("أضف صورة واحدة على الأقل لتشغيل المعاينة.");
