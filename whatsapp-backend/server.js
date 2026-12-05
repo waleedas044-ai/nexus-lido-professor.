@@ -3,7 +3,7 @@ import sharp from "sharp";
 import { randomUUID, timingSafeEqual } from "node:crypto";
 import makeWASocket, { DisconnectReason } from "@whiskeysockets/baileys";
 import QRCode from "qrcode";
-import { createTenantRouter } from "./tenant-router.js";
+import { createTenantRouter, restoreTenantSessions } from "./tenant-router.js";
 import {
   createPersistentAuthState,
   hasSavedCredentials,
@@ -643,6 +643,12 @@ app.all("*", (_request, response) => {
 });
 
 const port = Number(process.env.PORT || 3000);
-app.listen(port, "0.0.0.0", () => {
+app.listen(port, "0.0.0.0", async () => {
   console.log(`NEXUS WhatsApp multi-tenant backend listening on ${port}`);
+  try {
+    const result = await restoreTenantSessions();
+    console.log(`Restored ${result.restored} tenant WhatsApp session(s).`);
+  } catch {
+    console.error("Tenant WhatsApp session restoration failed.");
+  }
 });
