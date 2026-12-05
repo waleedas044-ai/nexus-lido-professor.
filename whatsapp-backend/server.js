@@ -1,4 +1,6 @@
 import express from "express";
+import sharp from "sharp";
+import { randomUUID } from "node:crypto";
 import makeWASocket, { DisconnectReason } from "@whiskeysockets/baileys";
 import QRCode from "qrcode";
 import {
@@ -6,6 +8,9 @@ import {
   hasSavedCredentials,
   getAutoConnectPreference,
   setAutoConnectPreference,
+  readPersistentRecord,
+  writePersistentRecord,
+  deletePersistentRecord,
   clearPersistentAuthState
 } from "./auth-store.js";
 
@@ -24,6 +29,122 @@ let socket = null;
 let connecting = null;
 let reconnectTimer = null;
 let suppressReconnect = false;
+
+const MAX_STUDIO_PHOTOS = 500;
+const MAX_UPLOAD_BYTES = 15 * 1024 * 1024;
+const MAX_STORED_IMAGE_BYTES = 900 * 1024;
+const PHOTO_INDEX_KEY = "studio/photos/index";
+const SCHEDULE_KEY = "studio/schedule/config";
+const SCHEDULE_ENABLED_KEY = "studio/schedule/enabled";
+
+async function readPhotoIndex() {
+  const data = await readPersistentRecord(PHOTO_INDEX_KEY);
+  if (!data) return [];
+  try {
+    const parsed = JSON.parse(data.toString("utf8"));
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    throw new Error("Photo library index is corrupted.");
+  }
+}
+
+async function savePhotoIndex(items) {
+  await writePersistentRecord(PHOTO_INDEX_KEY, Buffer.from(JSON.stringify(items), "utf8"));
+}
+
+async function readSchedule() {
+  const data = await readPersistentRecord(SCHEDULE_KEY);
+  if (!data) return null;
+  try { return JSON.parse(data.toString("utf8")); }
+  catch { throw new Error("Schedule configuration is corrupted."); }
+}
+
+async function saveSchedule(schedule) {
+  await writePersistentRecord(SCHEDULE_KEY, Buffer.from(JSON.stringify(schedule), "utf8"));
+  if (schedule?.enabled) {
+    await writePersistentRecord(SCHEDULE_ENABLED_KEY, Buffer.from("1"));
+  } else {
+    await deletePersistentRecord(SCHEDULE_ENABLED_KEY);
+  }
+}
+
+async function makeProfileImage(input) {
+  let output;
+  for (const width of [640, 512, 384]) {
+    for (const quality of [82, 72, 60]) {
+      output = await sharp(input, { limitInputPixels: 40000000 })
+        .rotate()
+        .resize(width, width, { fit: "cover", position: "attention", withoutEnlargement: true })
+        .webp({ quality, effort: 4 })
+        .toBuffer();
+      if (output.byteLength <= MAX_STORED_IMAGE_BYTES) return output;
+    }
+  }
+  throw new Error("الصورة أكبر من الحد المسموح بعد المعالجة.");
+}
+
+function isValidPhotoId(value) {
+  return typeof value === "string" && /^[0-9a-f-]{36}$/i.test(value);
+}
+
+function isQuietNow(schedule, date = new Date()) {
+  if (!schedule?.quietHours?.enabled) return false;
+  const parse = value => {
+    const [h, m] = String(value || "00:00").split(":").map(Number);
+    return h * 60 + m;
+  };
+  const start = parse(schedule.quietHours.start);
+  const end = parse(schedule.quietHours.end);
+  const now = date.getHours() * 60 + date.getMinutes();
+  if (start === end) return false;
+  return start < end ? now >= start && now < end : now >= start || now < end;
+}
+
+async function runScheduledProfileUpdate() {
+  const schedule = await readSchedule();
+  if (!schedule?.enabled || Date.now() < Number(schedule.nextAt || 0)) return { skipped: true };
+  if (!socket || status.connection !== "connected" || !socket.user?.id) {
+    return { skipped: true, reason: "WhatsApp is not connected." };
+  }
+  if (isQuietNow(schedule)) return { skipped: true, reason: "Quiet hours are active." };
+
+  const photos = await readPhotoIndex();
+  if (!photos.length) {
+    await saveSchedule({ ...schedule, enabled: false, lastError: "مكتبة الصور فارغة." });
+    return { skipped: true, reason: "No photos are available." };
+  }
+
+  let next;
+  if (schedule.mode === "random" && photos.length > 1) {
+    const choices = photos.filter(photo => photo.id !== schedule.lastPhotoId);
+    next = choices[Math.floor(Math.random() * choices.length)] || photos[0];
+  } else {
+    const previous = photos.findIndex(photo => photo.id === schedule.lastPhotoId);
+    next = photos[(previous + 1 + photos.length) % photos.length];
+  }
+
+  try {
+    const image = await readPersistentRecord("studio/photos/" + next.id);
+    if (!image) throw new Error("الصورة المحددة غير موجودة في التخزين.");
+    await socket.updateProfilePicture(socket.user.id, image);
+    await saveSchedule({
+      ...schedule,
+      lastPhotoId: next.id,
+      lastRunAt: Date.now(),
+      lastError: null,
+      nextAt: Date.now() + Number(schedule.intervalMinutes) * 60000
+    });
+    return { ok: true, photoId: next.id, nextAt: Date.now() + Number(schedule.intervalMinutes) * 60000 };
+  } catch (error) {
+    await saveSchedule({
+      ...schedule,
+      lastError: "تعذّر تحديث صورة واتساب. ستتم إعادة المحاولة لاحقًا.",
+      nextAt: Date.now() + 10 * 60000
+    });
+    throw error;
+  }
+}
+
 
 function publicStatus() {
   return {
@@ -207,6 +328,143 @@ app.post("/logout", async (_request, response) => {
     response.status(503).json({ error: status.lastError, ...publicStatus() });
   } finally {
     setTimeout(() => { suppressReconnect = false; }, 3000);
+  }
+});
+
+
+app.get("/photos", async (_request, response) => {
+  try {
+    const photos = await readPhotoIndex();
+    response.set("Cache-Control", "no-store").json({ photos });
+  } catch {
+    response.status(503).json({ error: "تعذّر قراءة مكتبة الصور المحفوظة." });
+  }
+});
+
+app.post("/photos", express.raw({ type: ["image/jpeg", "image/png", "image/webp"], limit: MAX_UPLOAD_BYTES }), async (request, response) => {
+  if (!Buffer.isBuffer(request.body) || !request.body.length) {
+    response.status(400).json({ error: "أرسل ملف صورة JPG أو PNG أو WEBP." });
+    return;
+  }
+  try {
+    const photos = await readPhotoIndex();
+    if (photos.length >= MAX_STUDIO_PHOTOS) {
+      response.status(409).json({ error: "وصلت مكتبة الصور إلى الحد الأقصى وهو 500 صورة." });
+      return;
+    }
+    const image = await makeProfileImage(request.body);
+    const id = randomUUID();
+    const name = String(request.headers["x-file-name"] || "profile-image").slice(0, 160);
+    await writePersistentRecord("studio/photos/" + id, image);
+    const item = { id, name, type: "image/webp", size: image.byteLength, createdAt: Date.now() };
+    photos.push(item);
+    await savePhotoIndex(photos);
+    response.status(201).set("Cache-Control", "no-store").json({ photo: item });
+  } catch (error) {
+    response.status(400).json({ error: error?.message?.includes("Input") ? "ملف الصورة غير صالح." : "تعذّر رفع الصورة ومعالجتها على السيرفر." });
+  }
+});
+
+app.get("/photos/:id", async (request, response) => {
+  if (!isValidPhotoId(request.params.id)) return response.status(400).end();
+  try {
+    const image = await readPersistentRecord("studio/photos/" + request.params.id);
+    if (!image) return response.status(404).end();
+    response.set({
+      "Content-Type": "image/webp",
+      "Cache-Control": "private, max-age=60",
+      "X-Content-Type-Options": "nosniff"
+    }).send(image);
+  } catch {
+    response.status(503).end();
+  }
+});
+
+app.delete("/photos/:id", async (request, response) => {
+  if (!isValidPhotoId(request.params.id)) return response.status(400).json({ error: "معرّف الصورة غير صالح." });
+  try {
+    const photos = await readPhotoIndex();
+    const next = photos.filter(photo => photo.id !== request.params.id);
+    if (next.length === photos.length) return response.status(404).json({ error: "الصورة غير موجودة." });
+    await deletePersistentRecord("studio/photos/" + request.params.id);
+    await savePhotoIndex(next);
+    response.json({ ok: true, count: next.length });
+  } catch {
+    response.status(503).json({ error: "تعذّر حذف الصورة من التخزين." });
+  }
+});
+
+app.post("/profile-picture/:id", async (request, response) => {
+  if (!isValidPhotoId(request.params.id)) return response.status(400).json({ error: "معرّف الصورة غير صالح." });
+  if (!socket || status.connection !== "connected" || !socket.user?.id) {
+    return response.status(409).json({ error: "اربط حساب واتساب أولًا." });
+  }
+  try {
+    const image = await readPersistentRecord("studio/photos/" + request.params.id);
+    if (!image) return response.status(404).json({ error: "الصورة غير موجودة." });
+    await socket.updateProfilePicture(socket.user.id, image);
+    response.set("Cache-Control", "no-store").json({ ok: true, updatedAt: new Date().toISOString() });
+  } catch {
+    response.status(502).json({ error: "تعذّر تغيير صورة الحساب. قد يرفض واتساب العملية أو تكون الجلسة غير جاهزة." });
+  }
+});
+
+app.get("/schedule", async (_request, response) => {
+  try {
+    response.set("Cache-Control", "no-store").json({ schedule: await readSchedule() });
+  } catch {
+    response.status(503).json({ error: "تعذّرت قراءة الجدولة." });
+  }
+});
+
+app.put("/schedule", async (request, response) => {
+  const intervalMinutes = Number(request.body?.intervalMinutes);
+  const mode = request.body?.mode === "random" ? "random" : "sequential";
+  const enabled = request.body?.enabled !== false;
+  if (!Number.isInteger(intervalMinutes) || intervalMinutes < 60 || intervalMinutes > 43200) {
+    return response.status(400).json({ error: "الفاصل يجب أن يكون من ساعة واحدة إلى 30 يومًا." });
+  }
+  const quiet = request.body?.quietHours || {};
+  const timePattern = /^([01]\\d|2[0-3]):[0-5]\\d$/;
+  if (quiet.enabled && (!timePattern.test(quiet.start || "") || !timePattern.test(quiet.end || ""))) {
+    return response.status(400).json({ error: "أوقات فترة الهدوء غير صالحة." });
+  }
+  try {
+    const current = await readSchedule();
+    const schedule = {
+      enabled,
+      intervalMinutes,
+      mode,
+      quietHours: { enabled: !!quiet.enabled, start: quiet.start || "23:00", end: quiet.end || "07:00" },
+      lastPhotoId: current?.lastPhotoId || null,
+      lastRunAt: current?.lastRunAt || null,
+      lastError: null,
+      nextAt: Date.now() + intervalMinutes * 60000
+    };
+    await saveSchedule(schedule);
+    response.set("Cache-Control", "no-store").json({ ok: true, schedule });
+  } catch {
+    response.status(503).json({ error: "تعذّر حفظ الجدولة على السيرفر." });
+  }
+});
+
+app.delete("/schedule", async (_request, response) => {
+  try {
+    const current = await readSchedule();
+    if (current) await saveSchedule({ ...current, enabled: false });
+    else await saveSchedule({ enabled: false, intervalMinutes: 60, mode: "sequential", nextAt: 0 });
+    response.json({ ok: true });
+  } catch {
+    response.status(503).json({ error: "تعذّر إيقاف الجدولة." });
+  }
+});
+
+app.post("/schedule/tick", async (_request, response) => {
+  try {
+    const result = await runScheduledProfileUpdate();
+    response.set("Cache-Control", "no-store").json(result);
+  } catch {
+    response.status(502).json({ error: "فشل تنفيذ تغيير صورة واتساب المجدول." });
   }
 });
 
