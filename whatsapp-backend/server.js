@@ -3,6 +3,7 @@ import sharp from "sharp";
 import { randomUUID, timingSafeEqual } from "node:crypto";
 import makeWASocket, { DisconnectReason } from "@whiskeysockets/baileys";
 import QRCode from "qrcode";
+import { createTenantRouter } from "./tenant-router.js";
 import {
   createPersistentAuthState,
   hasSavedCredentials,
@@ -32,6 +33,10 @@ app.use((request, response, next) => {
   }
   next();
 });
+
+// All WhatsApp routes are now handled by the signed-identity tenant router.
+// Its terminal 404 prevents requests from falling through to legacy single-user handlers.
+app.use("/", createTenantRouter());
 
 const status = {
   connection: "disconnected",
@@ -638,13 +643,6 @@ app.all("*", (_request, response) => {
 });
 
 const port = Number(process.env.PORT || 3000);
-app.listen(port, "0.0.0.0", async () => {
-  console.log(`NEXUS WhatsApp backend listening on ${port}`);
-  try {
-    if (await getAutoConnectPreference() && await hasSavedCredentials()) {
-      await startConnection();
-    }
-  } catch {
-    status.lastError = "تعذّرت استعادة جلسة واتساب المحفوظة.";
-  }
+app.listen(port, "0.0.0.0", () => {
+  console.log(`NEXUS WhatsApp multi-tenant backend listening on ${port}`);
 });
