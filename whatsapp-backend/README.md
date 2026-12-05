@@ -73,3 +73,11 @@ Only the owner's configured reply templates are stored, encrypted. Group,
 status, broadcast, newsletter, and outgoing messages are ignored. No chat or
 contact event listeners are registered. The handler sends at most the first
 matching configured reply for a message.
+
+## Multi-account isolation (development branch)
+
+The multi-tenant implementation on `feat/whatsapp-multitenant-isolation` uses the V3 Cloudflare API account session, not the legacy owner-admin session. The API signs a short-lived identity containing the authenticated account and session IDs; this backend verifies the signature, audience, scope, and expiry before selecting a tenant store. Browser-supplied tenant IDs are ignored.
+
+Set `WHATSAPP_IDENTITY_SECRET` on both the V3 Cloudflare API Worker and this Wispbyte service to the same independent random secret (at least 32 characters). It must be different from `WHATSAPP_BACKEND_TOKEN` and `WHATSAPP_STORAGE_KEY`. Never commit or share its value. The Wispbyte API uses the verified account ID to isolate Baileys credentials, reply rules, photos, schedules, QR status, message handling, reconnect timers, and logout.
+
+The encrypted tenant registry restores accounts configured for automatic reconnect after a backend restart. The current manager is designed for one Wispbyte process; do not scale it to multiple replicas without a shared socket lease/coordination layer. The multi-tenant branch is not production-ready until its GitHub Actions tests and a two-account live integration test pass.
