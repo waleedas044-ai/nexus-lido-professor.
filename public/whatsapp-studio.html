@@ -12,7 +12,7 @@
 <section id="photos" class="layout">
 <div class="panel wide" id="waConnectionPanel">
 <h2>اتصال واتساب الحقيقي</h2>
-<p class="sub">يتم الربط بموافقتك عبر رمز QR حقيقي. لا نطلب Cookies أو ملفات جلسة، ولا نقرأ المحادثات أو جهات الاتصال.</p>
+<p class="sub">يتم الربط بموافقتك عبر رمز QR حقيقي. لا نطلب Cookies أو ملفات جلسة. عند تفعيل الرد الآلي نعالج نص الرسالة الجديدة مؤقتًا فقط، ولا نحفظ المحادثات أو جهات الاتصال.</p>
 <div class="row" style="align-items:center">
 <span class="tag cond" id="waConnectionStatus">غير متصل</span>
 <button class="btn primary" id="waConnect" type="button">ربط حساب واتساب</button>
@@ -34,13 +34,13 @@
 </div>
 <aside class="panel"><h2>معاينة الدورة</h2><p class="sub">معاينة الصورة المحفوظة على السيرفر، ويمكنك تعيينها صورةً لحساب واتساب المرتبط.</p><div class="preview"><img class="avatar" id="currentPhoto" alt="معاينة الصورة" src=""><b id="photoName">لا توجد صورة محددة</b><p id="photoCount">0 صورة · الدورة لم تبدأ</p></div><div class="row" style="margin-top:14px"><div class="stat"><b id="count">0</b><span>إجمالي الصور</span></div><div class="stat"><b id="index">—</b><span>الصورة الحالية</span></div></div></aside>
 </section>
-<section id="replies" class="layout hidden"><div class="panel"><h2>إنشاء قاعدة رد</h2><p class="sub">قوالب الرد محفوظة محليًا حاليًا. تفعيل الرد التلقائي يتطلب موافقتك على فحص نص الرسائل الواردة فقط.</p><div class="field"><label for="trigger">الكلمة أو العبارة المستهدفة</label><input id="trigger" maxlength="120" placeholder="مثال: السلام عليكم"></div><div class="field"><label for="reply">نص الرد</label><textarea id="reply" maxlength="1000" placeholder="اكتب الرد الذي تريد استخدامه..."></textarea></div><button class="btn primary" id="addRule">＋ إضافة القاعدة</button></div><aside class="panel"><h2>قواعد الرد المحفوظة</h2><p class="sub">يمكنك إضافة القواعد ومراجعتها وحذفها، وستبقى محفوظة على هذا المتصفح.</p><div class="rules" id="rules"><div class="empty">لا توجد قواعد حتى الآن.</div></div></aside></section>
+<section id="replies" class="layout hidden"><div class="panel"><h2>إنشاء قاعدة رد</h2><p class="sub">تُحفظ قواعد الرد مشفّرة على السيرفر. عند وصول رسالة خاصة جديدة، يُفحص نصها في الذاكرة لمطابقة القواعد ثم يُرسل الرد المناسب دون حفظ الرسالة أو بيانات المرسل.</p><div class="field"><label for="trigger">الكلمة أو العبارة المستهدفة</label><input id="trigger" maxlength="120" placeholder="مثال: السلام عليكم"></div><div class="field"><label for="reply">نص الرد</label><textarea id="reply" maxlength="1000" placeholder="اكتب الرد الذي تريد استخدامه..."></textarea></div><button class="btn primary" id="addRule">＋ إضافة القاعدة</button></div><aside class="panel"><h2>قواعد الرد المحفوظة</h2><p class="sub">يمكنك إضافة القواعد ومراجعتها وحذفها؛ تُحفظ القواعد مشفّرة على السيرفر وتعمل ما دام حساب واتساب متصلًا.</p><div class="rules" id="rules"><div class="empty">لا توجد قواعد حتى الآن.</div></div></aside></section>
 <section id="security" class="layout hidden">
-<div class="panel wide"><h2>الخصوصية والحماية</h2><p class="sub">لا توجد شاشة دخول منفصلة داخل الاستوديو؛ اتصال واتساب يتطلب جلسة المالك الحالية في NEXUS. مكتبة الصور والجدولة تُدار من السيرفر. قوالب الرد محفوظة محليًا حتى تأكيد سياسة الخصوصية.</p>
+<div class="panel wide"><h2>الخصوصية والحماية</h2><p class="sub">لا توجد شاشة دخول منفصلة داخل الاستوديو؛ اتصال واتساب يتطلب جلسة المالك الحالية في NEXUS. مكتبة الصور والجدولة وقواعد الرد تُدار من السيرفر وتُحفظ مشفّرة.</p>
 <div class="rules">
 <div class="rule"><div><b>لا يوجد تسجيل دخول</b><small>لا نطلب بريدًا إلكترونيًا أو كلمة مرور لاستخدام أدوات الاستوديو.</small></div><span class="green">مباشر</span></div>
 <div class="rule"><div><b>خصوصية الصور</b><small>الصور تُرفع إلى السيرفر وتُحفظ مشفّرة بعد المعالجة.</small></div><span class="green">محلي</span></div>
-<div class="rule"><div><b>خصوصية واتساب</b><small>QR حقيقي بموافقة المالك فقط؛ لا نطلب Cookies أو ملفات جلسة ولا نقرأ المحادثات أو جهات الاتصال.</small></div><span class="muted">غير متصل</span></div>
+<div class="rule"><div><b>خصوصية واتساب</b><small>QR حقيقي بموافقة المالك فقط. تُفحص الرسائل الخاصة الجديدة مؤقتًا لتشغيل القواعد فقط؛ لا يُحفظ نص الرسائل أو بيانات المرسلين، ولا تتم مزامنة سجل المحادثات أو جهات الاتصال.</small></div><span class="muted">غير متصل</span></div>
 </div></div>
 <div class="panel wide"><h2>مصفوفة الصلاحيات</h2><p class="sub">ما يسمح به NEXUS وما يمنعه دائمًا.</p>
 <table class="tbl"><thead><tr><th>الميزة</th><th>الحالة</th></tr></thead><tbody>
@@ -49,8 +49,8 @@
 <tr><td>إعداد الردود الجاهزة</td><td><span class="tag">مسموح</span></td></tr>
 <tr><td>ربط الجهاز عبر QR بموافقة المالك</td><td><span class="tag cond">مرحلة الربط</span></td></tr>
 <tr><td>تغيير صورة واتساب تلقائيًا</td><td><span class="tag cond">تجريبي عبر اتصال غير رسمي ويتطلب اختبارًا فعليًا</span></td></tr>
-<tr><td>إرسال ردود تلقائية</td><td><span class="tag cond">فقط عبر واجهة رسمية تدعمه</span></td></tr>
-<tr><td>قراءة المحادثات الخاصة أو جهات الاتصال</td><td><span class="tag no">غير متاح</span></td></tr>
+<tr><td>إرسال ردود تلقائية</td><td><span class="tag cond">عند تطابق رسالة خاصة جديدة مع قاعدة محفوظة</span></td></tr>
+<tr><td>مزامنة سجل المحادثات أو جهات الاتصال</td><td><span class="tag no">غير متاح</span></td></tr>
 <tr><td>الوصول إلى كلمات المرور أو التحكم في الحساب</td><td><span class="tag no">غير متاح</span></td></tr>
 </tbody></table></div>
 </section>
