@@ -60,3 +60,33 @@ test("successful authentication can clear the failed-attempt counter", async () 
   assert.equal(after.attempts, 0);
   assert.equal(after.blocked, false);
 });
+
+import { createAdminSession, isAdminSession, revokeAdminSession, adminSessionCookie, clearAdminSessionCookie } from "../src/admin-auth.js";
+
+test("admin session is random, HttpOnly, Secure, SameSite Strict, and stored by hash", async () => {
+  const kv = mockKV();
+  const token = await createAdminSession(kv);
+  const cookie = adminSessionCookie(token);
+  const request = new Request("https://example.test/api/admin/session", {
+    headers: { Cookie: cookie.split(";")[0] }
+  });
+
+  assert.match(token, /^[a-f0-9]{64}$/);
+  assert.match(cookie, /HttpOnly/);
+  assert.match(cookie, /Secure/);
+  assert.match(cookie, /SameSite=Strict/);
+  assert.equal(await isAdminSession(request, kv), true);
+  assert.equal([...kv.values.keys()].some(key => key.includes(token)), false);
+});
+
+test("admin session can be revoked and browser cookie cleared", async () => {
+  const kv = mockKV();
+  const token = await createAdminSession(kv);
+  const request = new Request("https://example.test/api/admin/session", {
+    headers: { Cookie: "lido_admin_session=" + token }
+  });
+
+  await revokeAdminSession(request, kv);
+  assert.equal(await isAdminSession(request, kv), false);
+  assert.match(clearAdminSessionCookie(), /Max-Age=0/);
+});
