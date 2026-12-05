@@ -126,7 +126,8 @@
   }
 
   document.addEventListener("DOMContentLoaded", () => {
-    const label = document.querySelector("#photos .panel .sub");
+    const libraryPanel = document.querySelectorAll("#photos > .panel")[1];
+    const label = libraryPanel?.querySelector(".sub");
     if (label) label.textContent = "حدد الفاصل؛ السيرفر يحدّث صورة واتساب تلقائيًا حتى عند إغلاق المتصفح. الحد الأدنى ساعة واحدة.";
     buildControls();
     refresh();
