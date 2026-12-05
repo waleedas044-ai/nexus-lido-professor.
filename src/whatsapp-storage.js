@@ -1,4 +1,5 @@
 import { WorkerEntrypoint } from "cloudflare:workers";
+import { encryptRecord, decryptRecord } from "./whatsapp-crypto.js";
 
 const MAX_RECORD_BYTES = 1024 * 1024;
 const KEY_PATTERN = /^[a-zA-Z0-9._/-]{1,180}$/;
@@ -66,59 +67,6 @@ export class WhatsAppStorageGateway extends WorkerEntrypoint {
       return Response.json({ error: "Encrypted storage is not configured." }, { status: 503 });
     }
   }
-}
-
-async function encryptionKey(secret) {
-  if (typeof secret !== "string" || secret.length < 32) {
-    throw new Error("WHATSAPP_STORAGE_KEY must be a strong secret.");
-  }
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(secret));
-  return crypto.subtle.importKey("raw", digest, "AES-GCM", false, ["encrypt", "decrypt"]);
-}
-
-async function encryptRecord(plaintext, key, secret) {
-  const iv = crypto.getRandomValues(new Uint8Array(12));
-  const cryptoKey = await encryptionKey(secret);
-  const additionalData = new TextEncoder().encode(key);
-  const ciphertext = await crypto.subtle.encrypt(
-    { name: "AES-GCM", iv, additionalData, tagLength: 128 },
-    cryptoKey,
-    plaintext
-  );
-  return JSON.stringify({
-    version: 1,
-    iv: toBase64(iv),
-    ciphertext: toBase64(new Uint8Array(ciphertext))
-  });
-}
-
-async function decryptRecord(record, key, secret) {
-  const parsed = JSON.parse(record);
-  if (parsed?.version !== 1 || typeof parsed.iv !== "string" || typeof parsed.ciphertext !== "string") {
-    throw new Error("Invalid encrypted record.");
-  }
-  const cryptoKey = await encryptionKey(secret);
-  return await crypto.subtle.decrypt(
-    {
-      name: "AES-GCM",
-      iv: fromBase64(parsed.iv),
-      additionalData: new TextEncoder().encode(key),
-      tagLength: 128
-    },
-    cryptoKey,
-    fromBase64(parsed.ciphertext)
-  );
-}
-
-function toBase64(bytes) {
-  let binary = "";
-  for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary);
-}
-
-function fromBase64(value) {
-  const binary = atob(value);
-  return Uint8Array.from(binary, char => char.charCodeAt(0));
 }
 
 function constantTimeEqual(left, right) {
