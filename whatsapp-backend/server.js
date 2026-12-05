@@ -30,6 +30,110 @@ let connecting = null;
 let reconnectTimer = null;
 let suppressReconnect = false;
 
+
+const REPLY_RULES_KEY = "studio/replies/rules";
+const recentMessageIds = new Map();
+const recentSenderReplies = new Map();
+const MESSAGE_DEDUPE_TTL_MS = 5 * 60 * 1000;
+const SENDER_COOLDOWN_MS = 60 * 1000;
+
+async function readReplyRules() {
+  const data = await readPersistentRecord(REPLY_RULES_KEY);
+  if (!data) return [];
+  try {
+    const parsed = JSON.parse(data.toString("utf8"));
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    throw new Error("Reply rules record is corrupted.");
+  }
+}
+
+function validateReplyRules(input) {
+  if (!Array.isArray(input) || input.length > 100) return null;
+  const ids = new Set();
+  const rules = [];
+  for (const item of input) {
+    if (!item || typeof item !== "object") return null;
+    const id = typeof item.id === "string" ? item.id.slice(0, 80) : "";
+    const trigger = typeof item.trigger === "string" ? item.trigger.trim().slice(0, 120) : "";
+    const reply = typeof item.reply === "string" ? item.reply.trim().slice(0, 1000) : "";
+    if (!id || !trigger || !reply || ids.has(id)) return null;
+    ids.add(id);
+    rules.push({ id, trigger, reply });
+  }
+  return rules;
+}
+
+function extractIncomingText(message) {
+  let current = message;
+  for (let depth = 0; depth < 4 && current; depth += 1) {
+    if (typeof current.conversation === "string") return current.conversation;
+    if (typeof current.extendedTextMessage?.text === "string") return current.extendedTextMessage.text;
+    current = current.ephemeralMessage?.message
+      || current.deviceSentMessage?.message
+      || current.viewOnceMessage?.message
+      || current.viewOnceMessageV2?.message
+      || current.viewOnceMessageV2Extension?.message;
+  }
+  return "";
+}
+
+function normalizeMatchText(value) {
+  return String(value || "").toLocaleLowerCase("ar")
+    .replace(/[أإآ]/g, "ا")
+    .replace(/ى/g, "ي")
+    .replace(/ـ/g, "")
+    .trim();
+}
+
+async function handleIncomingMessage(message) {
+  let text = "";
+  let remoteJid = "";
+  try {
+    const key = message?.key;
+    if (!key || key.fromMe || !key.id) return;
+    remoteJid = typeof key.remoteJid === "string" ? key.remoteJid : "";
+    if (!remoteJid || remoteJid === "status@broadcast" || remoteJid.endsWith("@g.us")
+      || remoteJid.endsWith("@broadcast") || remoteJid.endsWith("@newsletter")) return;
+    if (!remoteJid.endsWith("@s.whatsapp.net") && !remoteJid.endsWith("@lid")) return;
+
+    const now = Date.now();
+    for (const [id, seenAt] of recentMessageIds) {
+      if (now - seenAt > MESSAGE_DEDUPE_TTL_MS) recentMessageIds.delete(id);
+    }
+    for (const [jid, sentAt] of recentSenderReplies) {
+      if (now - sentAt > SENDER_COOLDOWN_MS) recentSenderReplies.delete(jid);
+    }
+    if (recentMessageIds.has(key.id)) return;
+    recentMessageIds.set(key.id, now);
+    if (recentMessageIds.size > 2000) {
+      const oldest = recentMessageIds.keys().next().value;
+      if (oldest) recentMessageIds.delete(oldest);
+    }
+    if (recentSenderReplies.has(remoteJid)) return;
+
+    text = extractIncomingText(message.message);
+    if (!text || text.length > 5000) return;
+    const rules = await readReplyRules();
+    const normalizedText = normalizeMatchText(text);
+    const matched = rules.find(rule => {
+      const trigger = normalizeMatchText(rule.trigger);
+      return trigger && normalizedText.includes(trigger);
+    });
+    if (!matched || !socket || status.connection !== "connected") return;
+
+    // Only the current message text is inspected in memory. Neither message
+    // text nor sender identifiers are written to logs, D1, or durable storage.
+    await socket.sendMessage(remoteJid, { text: matched.reply });
+    recentSenderReplies.set(remoteJid, Date.now());
+  } catch {
+    // Deliberately avoid logging message payloads, sender identifiers, or text.
+  } finally {
+    text = "";
+    remoteJid = "";
+  }
+}
+
 const MAX_STUDIO_PHOTOS = 500;
 const MAX_UPLOAD_BYTES = 15 * 1024 * 1024;
 const MAX_STORED_IMAGE_BYTES = 900 * 1024;
@@ -180,7 +284,12 @@ async function startConnection() {
       });
     });
 
-    // No message, chat, or contact listeners are registered.
+    currentSocket.ev.on("messages.upsert", update => {
+      if (update?.type !== "notify" || !Array.isArray(update.messages)) return;
+      for (const message of update.messages) void handleIncomingMessage(message);
+    });
+
+    // No chat-history or contact listeners are registered; only new notify messages are inspected transiently.
     currentSocket.ev.on("connection.update", async update => {
       if (update.qr) {
         try {
@@ -331,6 +440,31 @@ app.post("/logout", async (_request, response) => {
   }
 });
 
+
+
+app.get("/replies", async (_request, response) => {
+  try {
+    const rules = await readReplyRules();
+    response.set("Cache-Control", "no-store").json({ rules, enabled: rules.length > 0 });
+  } catch {
+    response.status(503).json({ error: "تعذّرت قراءة قواعد الرد المشفّرة." });
+  }
+});
+
+app.put("/replies", async (request, response) => {
+  const rules = validateReplyRules(request.body?.rules);
+  if (!rules) return response.status(400).json({ error: "قواعد الرد غير صالحة أو تجاوزت الحد الأقصى." });
+  try {
+    if (rules.length) {
+      await writePersistentRecord(REPLY_RULES_KEY, Buffer.from(JSON.stringify(rules), "utf8"));
+    } else {
+      await deletePersistentRecord(REPLY_RULES_KEY);
+    }
+    response.set("Cache-Control", "no-store").json({ ok: true, count: rules.length, enabled: rules.length > 0 });
+  } catch {
+    response.status(503).json({ error: "تعذّر حفظ قواعد الرد المشفّرة على السيرفر." });
+  }
+});
 
 app.get("/photos", async (_request, response) => {
   try {
