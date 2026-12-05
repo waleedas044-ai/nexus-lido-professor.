@@ -7,6 +7,7 @@
   const qrImage = $("#waQr");
   const connectButton = $("#waConnect");
   const disconnectButton = $("#waDisconnect");
+  const logoutButton = $("#waLogout");
   if (!statusNode || !connectButton) return;
 
   const labels = {
@@ -22,6 +23,7 @@
     statusNode.className = data.connection === "connected" ? "tag" : "tag cond";
     connectButton.disabled = data.connection === "connected" || data.connection === "connecting";
     disconnectButton.disabled = data.connection !== "connected" && data.connection !== "qr" && data.connection !== "connecting";
+    if (logoutButton) logoutButton.disabled = data.connection === "disconnected" && !data.qrDataUrl;
     if (data.qrDataUrl) {
       qrImage.src = data.qrDataUrl;
       qrWrap.hidden = false;
@@ -82,6 +84,19 @@
     disconnectButton.disabled = true;
     try {
       render(await request("disconnect", "POST"));
+    } catch (error) {
+      messageNode.textContent = error.message;
+    } finally {
+      await refresh();
+    }
+  });
+
+  logoutButton?.addEventListener("click", async () => {
+    if (!confirm("سيتم فصل الجهاز ومسح مفاتيح الجلسة المحفوظة نهائيًا. هل تريد المتابعة؟")) return;
+    logoutButton.disabled = true;
+    try {
+      render(await request("logout", "POST"));
+      messageNode.textContent = "تم مسح الجلسة المحفوظة. يلزم QR جديد عند الربط القادم.";
     } catch (error) {
       messageNode.textContent = error.message;
     } finally {
