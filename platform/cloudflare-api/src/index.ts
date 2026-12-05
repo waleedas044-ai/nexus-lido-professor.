@@ -322,6 +322,8 @@ async function handle(request: Request, env: Env): Promise<Response> {
   const user = auth.user;
 
   if (path.startsWith("/api/whatsapp/")) {
+    // The cron-only tick endpoint must never be exposed through a user session proxy.
+    if (path === "/api/whatsapp/schedule/tick") return fail("المسار مخصص لمهمة الجدولة الداخلية.", 404);
     if (!["GET", "HEAD", "POST", "PUT", "DELETE"].includes(method)) {
       return fail("طريقة الطلب غير مسموح بها.", 405);
     }
