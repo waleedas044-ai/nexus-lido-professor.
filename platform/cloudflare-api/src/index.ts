@@ -339,7 +339,7 @@ async function handle(request: Request, env: Env): Promise<Response> {
       iat: now,
       exp: now + 45
     }, env.WHATSAPP_IDENTITY_SECRET);
-    const backendUrl = new URL(path.replace(/^\\/api\\/whatsapp/, "") || "/", whatsappBackendBase(env));
+    const backendUrl = new URL(path.replace(/^\/api\/whatsapp/, "") || "/", whatsappBackendBase(env));
     backendUrl.search = url.search;
     const headers = new Headers(request.headers);
     headers.delete("cookie");
