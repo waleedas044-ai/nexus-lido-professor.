@@ -48,7 +48,7 @@ function originAllowed(request: Request, env: Env) {
 function cors(request: Request, env: Env): Headers {
   const headers = new Headers({
     "access-control-allow-methods": "GET,POST,PUT,PATCH,OPTIONS,DELETE",
-    "access-control-allow-headers": "Content-Type,Authorization",
+    "access-control-allow-headers": "Content-Type,Authorization,X-File-Name",
     "access-control-max-age": "600",
     "access-control-allow-credentials": "true",
     "vary": "Origin"
