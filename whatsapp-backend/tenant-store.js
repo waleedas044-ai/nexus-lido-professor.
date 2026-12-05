@@ -5,7 +5,7 @@ import {
   createHmac,
   randomBytes
 } from "node:crypto";
-import { mkdir, readFile, writeFile, unlink, rename } from "node:fs/promises";
+import { mkdir, readFile, writeFile, unlink, rename, readdir } from "node:fs/promises";
 import path from "node:path";
 
 const DATA_DIR = path.resolve(process.env.DATA_DIR || "./data");
@@ -121,6 +121,23 @@ export function createTenantStore(authenticatedTenantId) {
         await unlink(recordPath(tenantId, safeKey));
       } catch (error) {
         if (error?.code !== "ENOENT") throw error;
+      }
+    },
+
+    async deletePrefix(prefix) {
+      const safePrefix = validateRecordKey(prefix);
+      await ensureDirectory();
+      const files = await readdir(tenantDirectory(tenantId));
+      for (const file of files) {
+        if (!file.endsWith(".enc")) continue;
+        let decoded;
+        try { decoded = Buffer.from(file.slice(0, -4), "base64url").toString("utf8"); }
+        catch { continue; }
+        if (decoded === safePrefix || decoded.startsWith(safePrefix + "/")) {
+          await unlink(path.join(tenantDirectory(tenantId), file)).catch(error => {
+            if (error?.code !== "ENOENT") throw error;
+          });
+        }
       }
     }
   });
