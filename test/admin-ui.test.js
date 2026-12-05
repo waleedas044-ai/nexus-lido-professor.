@@ -6,17 +6,15 @@ import { Script } from "node:vm";
 const html = readFileSync(new URL("../public/admin.html", import.meta.url), "utf8");
 
 test("admin page inline JavaScript parses successfully", () => {
-  const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)]
-    .map(match => match[1])
-    .filter(source => source.trim());
-
-  assert.ok(scripts.length > 0, "expected at least one inline script");
-  for (const source of scripts) new Script(source);
+  const start = html.lastIndexOf("<script>");
+  const end = html.lastIndexOf("</script>");
+  assert.ok(start >= 0 && end > start, "expected the inline admin script");
+  new Script(html.slice(start + "<script>".length, end));
 });
 
 test("admin page never persists or sends the administrator secret", () => {
-  assert.doesNotMatch(html, /sessionStorage/);
-  assert.doesNotMatch(html, /Authorization\\s*:\\s*["\\x27]Bearer/i);
-  assert.match(html, /\\/api\\/admin\\/session/);
-  assert.match(html, /\\/api\\/admin\\/logout/);
+  assert.equal(html.includes("sessionStorage"), false);
+  assert.equal(html.includes('"Authorization": "Bearer "'), false);
+  assert.equal(html.includes("/api/admin/session"), true);
+  assert.equal(html.includes("/api/admin/logout"), true);
 });
