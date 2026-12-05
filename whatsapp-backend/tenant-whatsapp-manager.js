@@ -40,9 +40,13 @@ function extractIncomingText(message) {
 export class TenantWhatsAppManager {
   #sessions = new Map();
   #maxSessions;
+  #socketFactory;
+  #qrRenderer;
 
-  constructor({ maxSessions = 100 } = {}) {
+  constructor({ maxSessions = 100, socketFactory = makeWASocket, qrRenderer = (value, options) => QRCode.toDataURL(value, options) } = {}) {
     this.#maxSessions = Math.max(1, Math.min(1000, Number(maxSessions) || 100));
+    this.#socketFactory = socketFactory;
+    this.#qrRenderer = qrRenderer;
   }
 
   #tenant(id, create = true) {
@@ -108,7 +112,7 @@ export class TenantWhatsAppManager {
       await s.store.write("whatsapp/auto-connect", "1");
       const auth = await createTenantPersistentAuthState(s.tenantId);
       const logger = { level: "silent", child() { return this; }, trace() {}, debug() {}, info() {}, warn() {}, error() {}, fatal() {} };
-      const socket = makeWASocket({ auth: auth.state, logger, syncFullHistory: false, markOnlineOnConnect: false, shouldSyncHistoryMessage: () => false });
+      const socket = this.#socketFactory({ auth: auth.state, logger, syncFullHistory: false, markOnlineOnConnect: false, shouldSyncHistoryMessage: () => false });
       if (generation !== s.generation) { socket.end(new Error("Stale tenant socket generation.")); return this.status(tenantId); }
       s.socket = socket;
       socket.ev.on("creds.update", () => { auth.saveCreds().catch(() => { if (generation === s.generation) s.lastError = "تعذّر حفظ بيانات الجلسة المشفّرة."; }); });
@@ -119,7 +123,7 @@ export class TenantWhatsAppManager {
       socket.ev.on("connection.update", async update => {
         if (generation !== s.generation) return;
         if (update.qr) {
-          try { s.qrDataUrl = await QRCode.toDataURL(update.qr, { errorCorrectionLevel: "M", margin: 2, width: 280 }); s.status = "qr"; }
+          try { s.qrDataUrl = await this.#qrRenderer(update.qr, { errorCorrectionLevel: "M", margin: 2, width: 280 }); s.status = "qr"; }
           catch { s.lastError = "تعذّر تجهيز رمز QR."; }
         }
         if (update.connection === "open") { s.status = "connected"; s.qrDataUrl = null; s.connectedAt = new Date().toISOString(); s.lastError = null; }
