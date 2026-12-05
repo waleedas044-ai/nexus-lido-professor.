@@ -87,3 +87,15 @@ export async function createPersistentAuthState() {
 export async function clearPersistentAuthState() {
   await storageRequest("_session", "DELETE");
 }
+
+export async function readPersistentRecord(key) {
+  return await storageRequest(key, "GET");
+}
+
+export async function writePersistentRecord(key, value) {
+  await storageRequest(key, "PUT", Buffer.from(value));
+}
+
+export async function deletePersistentRecord(key) {
+  await storageRequest(key, "DELETE");
+}
