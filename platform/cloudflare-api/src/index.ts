@@ -273,8 +273,13 @@ async function handle(request: Request, env: Env): Promise<Response> {
   }
 
   if (path === "/api/auth/logout" && method === "POST") {
-    const sid = sessionIdFromRequest(request);
-    if (sid) await env.DB.prepare("DELETE FROM sessions WHERE id=?").bind(sid).run();
+    // Revoke only a cryptographically verified session; never trust an unsigned cookie payload.
+    const verifiedUser = await currentUser(request, env);
+    const sid = verifiedUser ? sessionIdFromRequest(request) : null;
+    if (sid && verifiedUser) {
+      await env.DB.prepare("DELETE FROM sessions WHERE id=? AND user_id=?")
+        .bind(sid, verifiedUser.id).run();
+    }
     return json({ success: true }, 200, { "set-cookie": clearSessionCookie() });
   }
 
