@@ -22,7 +22,9 @@ export default function LoginPage() {
       });
       const data=await response.json();
       if(!response.ok) throw new Error(data.error||"تعذر إتمام الطلب.");
-      saveSession(data.user); router.replace("/");
+      saveSession(data.user);
+      const next = new URLSearchParams(window.location.search).get("next");
+      router.replace(next === "/whatsapp" ? "/whatsapp" : "/");
     } catch(e) { setError(e instanceof Error?e.message:"حدث خطأ في الاتصال."); }
     finally { setBusy(false); }
   }
