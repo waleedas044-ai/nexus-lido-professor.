@@ -1,6 +1,6 @@
 import { BufferJSON, initAuthCreds } from "@whiskeysockets/baileys";
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
-import { mkdir, readFile, writeFile, unlink, readdir } from "node:fs/promises";
+import { mkdir, readFile, writeFile, unlink, readdir, rename } from "node:fs/promises";
 import path from "node:path";
 
 const DATA_DIR = path.resolve(process.env.DATA_DIR || "./data");
@@ -61,8 +61,7 @@ async function writeRecord(key, value) {
   const destination = recordPath(key);
   const temporary = destination + "." + randomBytes(6).toString("hex") + ".tmp";
   await writeFile(temporary, encrypt(Buffer.from(value)), { mode: 0o600 });
-  await writeFile(destination, await readFile(temporary), { mode: 0o600 });
-  await unlink(temporary).catch(() => {});
+  await rename(temporary, destination);
 }
 
 async function deleteRecord(key) {
@@ -125,8 +124,8 @@ export async function clearPersistentAuthState() {
   const files = await readdir(RECORD_DIR);
   const targets = ["creds", "state/auto-connect"];
   for (const file of files) {
-    if (targets.some(key => file === encodeSegment(key) + ".enc")
-      || file.startsWith(encodeSegment("keys/"))) {
+    const decodedKey = file.endsWith(".enc") ? Buffer.from(file.slice(0, -4), "base64url").toString("utf8") : "";
+    if (targets.includes(decodedKey) || decodedKey.startsWith("keys/")) {
       await unlink(path.join(RECORD_DIR, file)).catch(() => {});
     }
   }
