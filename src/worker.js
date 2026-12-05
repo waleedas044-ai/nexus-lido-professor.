@@ -1,6 +1,8 @@
 import { postfetch, download } from "@postfetch/core";
 import { handleApi as handleAdminApi } from "../public/admin-api.mjs";
 import { handleHealth } from "./health.js";
+import { WhatsAppBackend } from "./whatsapp-container.js";
+export { WhatsAppBackend };
 import { getLoginAttemptState, recordLoginFailure, clearLoginFailures, createAdminSession, isAdminSession, revokeAdminSession, adminSessionCookie, clearAdminSessionCookie } from "./admin-auth.js";
 
 export default {
@@ -36,6 +38,23 @@ export default {
     if (url.pathname === "/api/telemetry") return telemetry(request, env);
     if (url.pathname === "/api/site-config" && request.method === "GET") return json(publicSettings(await readSettings(env)), 200);
     if (url.pathname === "/api/admin/login") return adminLogin(request, env);
+
+    // WhatsApp Studio backend is owner-only. The existing HttpOnly admin
+    // session is reused; the Studio itself does not introduce a second login.
+    if (url.pathname.startsWith("/api/whatsapp/")) {
+      const origin = request.headers.get("Origin");
+      if (request.method !== "GET" && (!origin || origin !== url.origin)) {
+        return json({ error: "Origin not allowed." }, 403);
+      }
+      if (!await isAdminSession(request, env.ADMIN_KV)) {
+        return json({ error: "Owner authorization required." }, 401);
+      }
+      if (!env.WHATSAPP_BACKEND) {
+        return json({ error: "WhatsApp backend is not configured." }, 503);
+      }
+      const backendId = env.WHATSAPP_BACKEND.idFromName("nexus-whatsapp-studio");
+      return env.WHATSAPP_BACKEND.get(backendId).fetch(request);
+    }
     if (url.pathname.startsWith("/api/admin/")) return adminApi(request, env, url.pathname);
 
     if (url.pathname === "/api/intent" || url.pathname === "/api/chat") {
