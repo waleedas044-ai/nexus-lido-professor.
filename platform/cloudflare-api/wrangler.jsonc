@@ -7,7 +7,7 @@
     "enabled": true
   },
   "vars": {
-    "WEB_ORIGIN": "https://nexus-lido-professor-v3.waleedas044.workers.dev",
+    "WEB_ORIGIN": "https://nexus-lido-professor-v3.waleedas044.workers.dev,https://nexus-lido-professor.waleedas044.workers.dev",
     "GEMINI_MODEL": "gemini-2.5-flash"
   },
   "d1_databases": [
