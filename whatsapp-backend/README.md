@@ -14,8 +14,10 @@ Worker. It does not create a second public website.
   gateway; it does not use the disposable container filesystem.
 - QR connection, connection status, disconnect, and automatic session restore
   are implemented as backend endpoints.
-- The service deliberately does not subscribe to message, chat, or contact
-  events. Full history sync is disabled.
+- Full history sync is disabled. The service does not subscribe to chat or
+  contact events. It listens only for new `messages.upsert` notifications and
+  processes eligible incoming direct-message text in memory for configured
+  reply rules.
 
 ## Required Cloudflare secrets
 
@@ -40,6 +42,8 @@ existing owner admin session:
 - `GET /api/whatsapp/status`
 - `POST /api/whatsapp/connect`
 - `POST /api/whatsapp/disconnect`
+- `GET /api/whatsapp/replies` (returns configured reply templates only)
+- `PUT /api/whatsapp/replies` (stores up to 100 encrypted reply templates)
 
 The QR is returned as a data URL only to the authenticated owner. The service
 does not log the QR or credentials.
@@ -60,5 +64,12 @@ WhatsApp. It can break when WhatsApp changes its protocol and may expose the
 account to restrictions. Review WhatsApp's terms and account-security risks
 before pairing. Do not use this connection for bulk messaging or spam.
 
-The backend does not read, store, or process private messages or contacts.
-Automatic replies and profile-photo changes are not implemented by this stage.
+The auto-reply handler inspects only the text of new incoming direct messages
+while the event is being handled. It does not store message text, message
+payloads, sender JIDs, phone numbers, contact names, chat lists, or message
+history in Durable Object storage, D1, files, or logs. A short-lived in-memory
+message-ID cache prevents duplicate processing and is cleared as it expires.
+Only the owner's configured reply templates are stored, encrypted. Group,
+status, broadcast, newsletter, and outgoing messages are ignored. No chat or
+contact event listeners are registered. The handler sends at most the first
+matching configured reply for a message.
