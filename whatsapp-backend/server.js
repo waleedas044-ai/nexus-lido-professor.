@@ -1,7 +1,7 @@
 import express from "express";
 import makeWASocket, { DisconnectReason } from "@whiskeysockets/baileys";
 import QRCode from "qrcode";
-import { createPersistentAuthState, hasSavedCredentials } from "./auth-store.js";
+import { createPersistentAuthState, hasSavedCredentials, clearPersistentAuthState } from "./auth-store.js";
 
 const app = express();
 app.disable("x-powered-by");
@@ -17,6 +17,7 @@ const status = {
 let socket = null;
 let connecting = null;
 let reconnectTimer = null;
+let suppressReconnect = false;
 
 function publicStatus() {
   return {
@@ -80,7 +81,9 @@ async function startConnection() {
         status.qrDataUrl = null;
         socket = null;
 
-        if (code === DisconnectReason.loggedOut) {
+        if (suppressReconnect) {
+          status.lastError = null;
+        } else if (code === DisconnectReason.loggedOut) {
           status.lastError = "تم إلغاء ربط الجهاز من واتساب. ابدأ الربط من جديد.";
         } else {
           status.lastError = "انقطع الاتصال. ستتم محاولة استعادة الجلسة تلقائيًا.";
@@ -146,14 +149,43 @@ app.post("/disconnect", async (_request, response) => {
     clearTimeout(reconnectTimer);
     reconnectTimer = null;
   }
+  suppressReconnect = true;
   const currentSocket = socket;
   socket = null;
   if (currentSocket) currentSocket.end(new Error("Owner requested disconnect."));
+  setTimeout(() => { suppressReconnect = false; }, 3000);
   status.connection = "disconnected";
   status.qrDataUrl = null;
   status.lastError = null;
   response.set("Cache-Control", "no-store");
   response.json({ ok: true, ...publicStatus() });
+});
+
+app.post("/logout", async (_request, response) => {
+  if (reconnectTimer) {
+    clearTimeout(reconnectTimer);
+    reconnectTimer = null;
+  }
+  suppressReconnect = true;
+  const currentSocket = socket;
+  socket = null;
+  if (currentSocket) {
+    try { await currentSocket.logout(); } catch { currentSocket.end(); }
+  }
+  try {
+    await clearPersistentAuthState();
+    status.connection = "disconnected";
+    status.qrDataUrl = null;
+    status.connectedAt = null;
+    status.lastError = null;
+    response.set("Cache-Control", "no-store");
+    response.json({ ok: true, sessionCleared: true, ...publicStatus() });
+  } catch {
+    status.lastError = "تعذّر مسح بيانات الجلسة المشفّرة.";
+    response.status(503).json({ error: status.lastError, ...publicStatus() });
+  } finally {
+    setTimeout(() => { suppressReconnect = false; }, 3000);
+  }
 });
 
 app.all("*", (_request, response) => {
