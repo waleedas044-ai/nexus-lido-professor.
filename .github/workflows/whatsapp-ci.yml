@@ -12,6 +12,7 @@ on:
       - "src/worker.js"
       - "wrangler.jsonc"
       - "whatsapp-backend/**"
+      - "public/whatsapp-studio/quick-replies.js"
       - "test/**"
       - ".github/workflows/whatsapp-ci.yml"
 
@@ -37,5 +38,6 @@ jobs:
           npm install --no-audit --no-fund
           node --check server.js
           node --check auth-store.js
+          node --check ../public/whatsapp-studio/quick-replies.js
       - name: Build WhatsApp container image
         run: docker build -t nexus-whatsapp-backend ./whatsapp-backend
