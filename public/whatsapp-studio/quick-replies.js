@@ -13,7 +13,7 @@
     });
     const data = await response.json().catch(() => ({}));
     if (response.status === 401) {
-      window.location.replace("/admin.html?next=%2Fwhatsapp-studio%2F");
+      window.location.replace("/admin.html?next=%2Fwhatsapp-studio.html");
       throw new Error("جارٍ تحويلك إلى دخول المالك ثم العودة إلى الاستوديو.");
     }
     if (!response.ok) throw new Error(data.error || "تعذّر حفظ قواعد الرد على السيرفر.");
