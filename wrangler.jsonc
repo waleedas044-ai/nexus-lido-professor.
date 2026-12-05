@@ -40,6 +40,12 @@
     "binding": "ASSETS",
     "run_worker_first": true
   },
+  "exports": {
+    "WhatsAppBackend": {
+      "type": "durable-object",
+      "state": "deleted"
+    }
+  },
   "previews": {
     "vars": {
       "APP_ENV": "preview",
