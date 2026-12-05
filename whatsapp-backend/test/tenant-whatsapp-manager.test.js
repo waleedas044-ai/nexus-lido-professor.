@@ -1,6 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { TenantWhatsAppManager } from "../tenant-whatsapp-manager.js";
+import { mkdtemp, rm } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+
+const root = await mkdtemp(path.join(os.tmpdir(), "nexus-manager-test-"));
+process.env.DATA_DIR = root;
+process.env.WHATSAPP_STORAGE_KEY = "test-only-master-key-not-for-production-123456";
+const { TenantWhatsAppManager } = await import("../tenant-whatsapp-manager.js");
 
 test("status checks do not allocate tenant sessions", () => {
   const manager = new TenantWhatsAppManager({ maxSessions: 2 });
@@ -29,3 +36,5 @@ test("manager enforces bounded session allocation", () => {
   manager.storeFor("alice");
   assert.throws(() => manager.storeFor("bob"), /capacity reached/);
 });
+
+test.after(async () => { await rm(root, { recursive: true, force: true }); });
