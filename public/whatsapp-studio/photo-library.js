@@ -2,6 +2,7 @@
   "use strict";
   /* مكتبة الصور: ترتيب بالسحب/الأزرار، بحث، تحديد متعدد، حذف جماعي، منع التكرار. محلي بالكامل (IndexedDB). */
   const DB_NAME = "nexus-whatsapp-studio-photos", ORDER_KEY = "nexus-wa-studio-photo-order";
+  const CUR_KEY = "nexus-wa-studio-photo-current";
   const MAX_PHOTOS = 500, MAX_BYTES = 15 * 1024 * 1024, TYPES = ["image/jpeg", "image/png", "image/webp"];
   const $ = (s) => document.querySelector(s);
   const log = (t) => { if (window.nexusLog) window.nexusLog(t); };
@@ -82,6 +83,7 @@
     $("#photoName").textContent = records[i].name;
     $("#photoCount").textContent = (i + 1) + " من " + records.length + " · معاينة محلية";
     $("#index").textContent = (i + 1) + " / " + records.length;
+    try { localStorage.setItem(CUR_KEY, currentId); } catch (_) {}
   }
 
   function card(record, canDrag) {
@@ -191,6 +193,7 @@
       const db = await openDB();
       records = await new Promise((res, rej) => { const q = db.transaction("photos").objectStore("photos").getAll(); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
       sortByOrder();
+      try { currentId = localStorage.getItem(CUR_KEY); } catch (_) {}
       buildToolbar();
       draw();
       $("#files").addEventListener("change", async (e) => { await addFiles(e.target.files); e.target.value = ""; });
@@ -202,10 +205,16 @@
           records = []; currentId = null; saveOrder(); draw(); log("مُسحت كل الصور");
         } catch (e) { say("تعذر المسح: " + e.message); }
       });
-      document.addEventListener("nexus:photo-next", () => {
+      document.addEventListener("nexus:photo-next", (e) => {
         if (!records.length) return;
-        const i = records.findIndex((r) => r.id === currentId);
-        currentId = records[(i + 1) % records.length].id;
+        if (e.detail && e.detail.random && records.length > 1) {
+          let id;
+          do { id = records[Math.floor(Math.random() * records.length)].id; } while (id === currentId);
+          currentId = id;
+        } else {
+          const i = records.findIndex((r) => r.id === currentId);
+          currentId = records[(i + 1) % records.length].id;
+        }
         draw();
       });
       const up = $(".upload");
