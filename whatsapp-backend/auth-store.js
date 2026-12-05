@@ -34,6 +34,19 @@ export async function hasSavedCredentials() {
   return Boolean(await storageRequest("creds", "GET"));
 }
 
+export async function getAutoConnectPreference() {
+  const value = await storageRequest("state/auto-connect", "GET");
+  return value?.toString("utf8") === "1";
+}
+
+export async function setAutoConnectPreference(enabled) {
+  await storageRequest(
+    "state/auto-connect",
+    "PUT",
+    Buffer.from(enabled ? "1" : "0", "utf8")
+  );
+}
+
 export async function createPersistentAuthState() {
   const credsRecord = await storageRequest("creds", "GET");
   const creds = credsRecord ? deserialize(credsRecord) : initAuthCreds();
