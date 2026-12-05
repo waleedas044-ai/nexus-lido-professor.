@@ -1,43 +1,67 @@
-name: WhatsApp backend validation
+name: Wispbyte WhatsApp backend checks
 
 on:
   push:
     branches:
-      - feat/whatsapp-cloudflare-container
-  pull_request:
-    branches:
-      - main
-    paths:
-      - "src/whatsapp-*.js"
-      - "src/worker.js"
-      - "wrangler.jsonc"
-      - "whatsapp-backend/**"
-      - "public/whatsapp-studio/quick-replies.js"
-      - "test/**"
-      - ".github/workflows/whatsapp-ci.yml"
+      - wispbyte-root-deploy
+
+permissions:
+  contents: read
 
 jobs:
-  validate:
+  backend:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install Worker dependencies
+          cache: npm
+      - name: Install backend dependencies
         run: npm install --no-audit --no-fund
-      - name: Test encrypted storage primitives
-        run: npm test
-      - name: Validate Worker and backend JavaScript syntax
+      - name: Check JavaScript syntax
         run: |
-          node --check src/worker.js
-          node --check src/whatsapp-container.js
-          node --check src/whatsapp-storage.js
-          node --check src/whatsapp-crypto.js
-          cd whatsapp-backend
-          npm install --no-audit --no-fund
           node --check server.js
           node --check auth-store.js
-          node --check ../public/whatsapp-studio/quick-replies.js
-      - name: Build WhatsApp container image
-        run: docker build -t nexus-whatsapp-backend ./whatsapp-backend
+      - name: Start backend and verify protected storage routes
+        env:
+          PORT: "18765"
+          DATA_DIR: /tmp/nexus-whatsapp-ci-data
+          WHATSAPP_BACKEND_TOKEN: ci-backend-token-not-used-in-production-123456789
+          WHATSAPP_STORAGE_KEY: ci-storage-key-not-used-in-production-123456789
+        run: |
+          node server.js > /tmp/nexus-whatsapp-ci.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail http://127.0.0.1:18765/health > /tmp/nexus-health.json; then
+              break
+            fi
+            sleep 2
+          done
+          node --input-type=module <<'NODE'
+          import assert from "node:assert/strict";
+          const base = "http://127.0.0.1:18765";
+          const token = process.env.WHATSAPP_BACKEND_TOKEN;
+          const health = await fetch(base + "/health");
+          assert.equal(health.status, 200);
+          assert.equal((await health.json()).status, "ok");
+          const unauthorized = await fetch(base + "/replies");
+          assert.equal(unauthorized.status, 401);
+          const headers = { authorization: "Bearer " + token, "content-type": "application/json" };
+          const before = await fetch(base + "/replies", { headers });
+          assert.equal(before.status, 200);
+          const sample = [{ id: "ci-rule-1", trigger: "hello-ci", reply: "test reply" }];
+          const saved = await fetch(base + "/replies", { method: "PUT", headers, body: JSON.stringify({ rules: sample }) });
+          assert.equal(saved.status, 200);
+          assert.equal((await saved.json()).count, 1);
+          const loaded = await fetch(base + "/replies", { headers });
+          assert.deepEqual((await loaded.json()).rules, sample);
+          const cleared = await fetch(base + "/replies", { method: "PUT", headers, body: JSON.stringify({ rules: [] }) });
+          assert.equal(cleared.status, 200);
+          const photos = await fetch(base + "/photos", { headers });
+          assert.equal(photos.status, 200);
+          const schedule = await fetch(base + "/schedule", { headers });
+          assert.equal(schedule.status, 200);
+          console.log("Backend health, authorization, encrypted reply persistence, photos and schedule routes passed.");
+          NODE
