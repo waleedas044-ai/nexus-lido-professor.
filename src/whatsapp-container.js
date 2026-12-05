@@ -12,10 +12,20 @@ export class WhatsAppBackend extends DurableObject {
 
   async writeRecord(key, encryptedRecord) {
     await this.ctx.storage.put(`auth:${key}`, encryptedRecord);
+    if (key === "studio/schedule/enabled") {
+      await this.ctx.storage.put("studio:schedule-enabled", true);
+    }
   }
 
   async deleteRecord(key) {
     await this.ctx.storage.delete(`auth:${key}`);
+    if (key === "studio/schedule/enabled") {
+      await this.ctx.storage.delete("studio:schedule-enabled");
+    }
+  }
+
+  async hasActiveSchedule() {
+    return Boolean(await this.ctx.storage.get("studio:schedule-enabled"));
   }
 
   async clearAuthRecords() {
