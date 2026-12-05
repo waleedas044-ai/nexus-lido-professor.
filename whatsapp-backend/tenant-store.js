@@ -55,9 +55,10 @@ function recordPath(tenantId, key) {
 function encrypt(plain, tenantId, recordKey) {
   const iv = randomBytes(12);
   const cipher = createCipheriv("aes-256-gcm", deriveTenantKey(tenantId), iv);
-  cipher.setAAD(Buffer.from(tenantId + "\\0" + recordKey, "utf8"));
+  cipher.setAAD(Buffer.from(tenantId + "\0" + recordKey, "utf8"));
   const encrypted = Buffer.concat([cipher.update(plain), cipher.final()]);
-  return Buffer.concat([Buffer.from("NXT1"), iv, cipher.getAuthTag(), encrypted]);
+  const tag = cipher.getAuthTag();
+  return Buffer.concat([Buffer.from("NXT1"), iv, tag, encrypted]);
 }
 
 function decrypt(payload, tenantId, recordKey) {
@@ -65,7 +66,7 @@ function decrypt(payload, tenantId, recordKey) {
     throw new Error("Tenant encrypted record has an invalid format.");
   }
   const decipher = createDecipheriv("aes-256-gcm", deriveTenantKey(tenantId), payload.subarray(4, 16));
-  decipher.setAAD(Buffer.from(tenantId + "\\0" + recordKey, "utf8"));
+  decipher.setAAD(Buffer.from(tenantId + "\0" + recordKey, "utf8"));
   decipher.setAuthTag(payload.subarray(16, 32));
   return Buffer.concat([decipher.update(payload.subarray(32)), decipher.final()]);
 }
