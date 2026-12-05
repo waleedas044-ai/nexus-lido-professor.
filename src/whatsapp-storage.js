@@ -47,7 +47,8 @@ export class WhatsAppStorageGateway extends WorkerEntrypoint {
     }
 
     if (request.method === "DELETE") {
-      await storage.deleteRecord(key);
+      if (key === "_session") await storage.clearAuthRecords();
+      else await storage.deleteRecord(key);
       return new Response(null, { status: 204 });
     }
 
