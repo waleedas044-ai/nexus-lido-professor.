@@ -1,7 +1,13 @@
 import express from "express";
 import makeWASocket, { DisconnectReason } from "@whiskeysockets/baileys";
 import QRCode from "qrcode";
-import { createPersistentAuthState, hasSavedCredentials, clearPersistentAuthState } from "./auth-store.js";
+import {
+  createPersistentAuthState,
+  hasSavedCredentials,
+  getAutoConnectPreference,
+  setAutoConnectPreference,
+  clearPersistentAuthState
+} from "./auth-store.js";
 
 const app = express();
 app.disable("x-powered-by");
@@ -84,6 +90,7 @@ async function startConnection() {
         if (suppressReconnect) {
           status.lastError = null;
         } else if (code === DisconnectReason.loggedOut) {
+          await setAutoConnectPreference(false).catch(() => {});
           status.lastError = "تم إلغاء ربط الجهاز من واتساب. ابدأ الربط من جديد.";
         } else {
           status.lastError = "انقطع الاتصال. ستتم محاولة استعادة الجلسة تلقائيًا.";
@@ -109,7 +116,9 @@ function scheduleReconnect() {
   reconnectTimer = setTimeout(async () => {
     reconnectTimer = null;
     try {
-      if (await hasSavedCredentials()) await startConnection();
+      if (await getAutoConnectPreference() && await hasSavedCredentials()) {
+        await startConnection();
+      }
     } catch {
       status.lastError = "تعذّرت استعادة جلسة واتساب.";
     }
@@ -133,6 +142,7 @@ app.get("/status", (_request, response) => {
 
 app.post("/connect", async (_request, response) => {
   try {
+    await setAutoConnectPreference(true);
     await startConnection();
     response.set("Cache-Control", "no-store");
     response.json(publicStatus());
@@ -145,6 +155,12 @@ app.post("/connect", async (_request, response) => {
 });
 
 app.post("/disconnect", async (_request, response) => {
+  try {
+    await setAutoConnectPreference(false);
+  } catch {
+    response.status(503).json({ error: "تعذّر حفظ اختيار الفصل المؤقت." });
+    return;
+  }
   if (reconnectTimer) {
     clearTimeout(reconnectTimer);
     reconnectTimer = null;
@@ -162,6 +178,12 @@ app.post("/disconnect", async (_request, response) => {
 });
 
 app.post("/logout", async (_request, response) => {
+  try {
+    await setAutoConnectPreference(false);
+  } catch {
+    response.status(503).json({ error: "تعذّر إيقاف الاستعادة التلقائية للجلسة." });
+    return;
+  }
   if (reconnectTimer) {
     clearTimeout(reconnectTimer);
     reconnectTimer = null;
@@ -196,7 +218,9 @@ const port = Number(process.env.PORT || 3000);
 app.listen(port, "0.0.0.0", async () => {
   console.log(`NEXUS WhatsApp backend listening on ${port}`);
   try {
-    if (await hasSavedCredentials()) await startConnection();
+    if (await getAutoConnectPreference() && await hasSavedCredentials()) {
+      await startConnection();
+    }
   } catch {
     status.lastError = "تعذّرت استعادة جلسة واتساب المحفوظة.";
   }
