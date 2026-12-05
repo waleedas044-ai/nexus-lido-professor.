@@ -49,7 +49,8 @@
     });
     const data = await response.json().catch(() => ({}));
     if (response.status === 401) {
-      throw new Error("يلزم تسجيل دخول المالك إلى NEXUS أولًا. لا يوجد تسجيل دخول منفصل داخل الاستوديو.");
+      window.location.replace("/admin.html?next=%2Fwhatsapp-studio%2F");
+      throw new Error("جارٍ تحويلك إلى دخول المالك ثم العودة إلى الاستوديو.");
     }
     if (!response.ok) throw new Error(data.error || "تعذّر الاتصال بالخدمة.");
     return data;
