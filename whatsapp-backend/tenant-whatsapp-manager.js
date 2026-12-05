@@ -10,7 +10,7 @@ const REGISTRY_STORE = createTenantStore("nexus-whatsapp-registry");
 let registryQueue = Promise.resolve();
 
 function updateRegistry(mutator) {
-  registryQueue = registryQueue.then(async () => {
+  registryQueue = registryQueue.catch(() => {}).then(async () => {
     const raw = await REGISTRY_STORE.read("tenants/active");
     let ids = [];
     if (raw) { try { ids = JSON.parse(raw.toString("utf8")); } catch { throw new Error("Tenant registry is corrupted."); } }
@@ -157,30 +157,29 @@ export class TenantWhatsAppManager {
 
   async disconnect(tenantId) {
     const s = this.#tenant(tenantId);
-    await s.store.delete("whatsapp/auto-connect");
-    await updateRegistry(ids => ids.filter(id => id !== s.tenantId));
     ++s.generation;
     if (s.reconnectTimer) { clearTimeout(s.reconnectTimer); s.reconnectTimer = null; }
     const socket = s.socket; s.socket = null; s.connecting = null; s.status = "disconnected"; s.qrDataUrl = null; s.lastError = null;
     if (socket) socket.end(new Error("This tenant requested disconnect."));
     this.#sessions.delete(s.tenantId);
+    const results = await Promise.allSettled([s.store.delete("whatsapp/auto-connect"), updateRegistry(ids => ids.filter(id => id !== s.tenantId))]);
+    if (results.some(result => result.status === "rejected")) throw new Error("Could not persist tenant disconnect preference.");
     return this.status(tenantId);
   }
 
   async logout(tenantId) {
     const s = this.#tenant(tenantId);
-    await s.store.delete("whatsapp/auto-connect");
-    await updateRegistry(ids => ids.filter(id => id !== s.tenantId));
     ++s.generation;
     if (s.reconnectTimer) { clearTimeout(s.reconnectTimer); s.reconnectTimer = null; }
     const socket = s.socket; s.socket = null; s.connecting = null; s.status = "disconnected"; s.qrDataUrl = null; s.connectedAt = null;
     if (socket) { try { await socket.logout(); } catch { socket.end(); } }
-    const auth = await createTenantPersistentAuthState(s.tenantId);
-    await auth.clear();
+    let authError = null;
+    try { const auth = await createTenantPersistentAuthState(s.tenantId); await auth.clear(); } catch (error) { authError = error; }
+    const results = await Promise.allSettled([s.store.delete("whatsapp/auto-connect"), updateRegistry(ids => ids.filter(id => id !== s.tenantId))]);
     this.#sessions.delete(s.tenantId);
+    if (authError || results.some(result => result.status === "rejected")) throw new Error("Could not fully clear this tenant WhatsApp session.");
     return this.status(tenantId);
   }
-
   async restoreSessions() {
     await registryQueue;
     const raw = await REGISTRY_STORE.read("tenants/active");
