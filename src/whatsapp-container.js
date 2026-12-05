@@ -6,6 +6,18 @@ const INACTIVITY_TIMEOUT_MS = 30 * 60 * 1000;
 export class WhatsAppBackend extends DurableObject {
   starting;
 
+  async readRecord(key) {
+    return await this.ctx.storage.get(`auth:${key}`) || null;
+  }
+
+  async writeRecord(key, encryptedRecord) {
+    await this.ctx.storage.put(`auth:${key}`, encryptedRecord);
+  }
+
+  async deleteRecord(key) {
+    await this.ctx.storage.delete(`auth:${key}`);
+  }
+
   async fetch(request) {
     await this.startAndWaitForPort();
 
@@ -30,10 +42,24 @@ export class WhatsAppBackend extends DurableObject {
   async startContainer() {
     const container = this.ctx.container;
     if (!container.running) {
+      if (!this.env.WHATSAPP_STORAGE_KEY || !this.env.WHATSAPP_STORAGE_TOKEN) {
+        throw new Error("Set WHATSAPP_STORAGE_KEY and WHATSAPP_STORAGE_TOKEN before starting the container.");
+      }
+
+      await container.interceptOutboundHttp(
+        "nexus.storage",
+        this.ctx.exports.WhatsAppStorageGateway({
+          props: { containerId: this.ctx.id.toString() }
+        })
+      );
+
       container.start({
         image: container.images.base,
         instance: "basic",
-        enableInternet: true
+        enableInternet: true,
+        env: {
+          WHATSAPP_STORAGE_TOKEN: this.env.WHATSAPP_STORAGE_TOKEN
+        }
       });
     }
 
