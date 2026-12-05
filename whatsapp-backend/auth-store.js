@@ -70,3 +70,7 @@ export async function createPersistentAuthState() {
     }
   };
 }
+
+export async function clearPersistentAuthState() {
+  await storageRequest("_session", "DELETE");
+}
