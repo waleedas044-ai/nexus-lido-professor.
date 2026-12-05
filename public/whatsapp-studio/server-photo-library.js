@@ -118,8 +118,9 @@
   }
 
   document.addEventListener("DOMContentLoaded", () => {
-    const title = document.querySelector("#photos .panel h2");
-    const note = document.querySelector("#photos .panel .sub");
+    const libraryPanel = document.querySelectorAll("#photos > .panel")[1];
+    const title = libraryPanel?.querySelector("h2");
+    const note = libraryPanel?.querySelector(".sub");
     if (title) title.textContent = "مكتبة صور الملف الشخصي على السيرفر";
     if (note) note.textContent = "حتى 500 صورة. تُرفع إلى السيرفر، وتُقصّ وتُحوّل إلى JPEG ثم تُحفظ مشفّرة.";
     const uploadLabel = $(".upload span");
