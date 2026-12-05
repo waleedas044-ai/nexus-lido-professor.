@@ -1,9 +1,6 @@
 import { postfetch, download } from "@postfetch/core";
 import { handleApi as handleAdminApi } from "../public/admin-api.mjs";
 import { handleHealth } from "./health.js";
-import { WhatsAppBackend } from "./whatsapp-container.js";
-import { WhatsAppStorageGateway } from "./whatsapp-storage.js";
-export { WhatsAppBackend, WhatsAppStorageGateway };
 import { getLoginAttemptState, recordLoginFailure, clearLoginFailures, createAdminSession, isAdminSession, revokeAdminSession, adminSessionCookie, clearAdminSessionCookie } from "./admin-auth.js";
 
 export default {
@@ -65,7 +62,7 @@ export default {
       }
       let backendUrl;
       try {
-        backendUrl = new URL(url.pathname.replace(/^\\/api\\/whatsapp/, "") || "/", env.WHATSAPP_BACKEND_URL);
+        backendUrl = new URL(url.pathname.replace(/^\/api\/whatsapp/, "") || "/", env.WHATSAPP_BACKEND_URL);
         backendUrl.search = url.search;
         if (backendUrl.protocol !== "https:") return json({ error: "WhatsApp backend must use HTTPS." }, 503);
       } catch {
