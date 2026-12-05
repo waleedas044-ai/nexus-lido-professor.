@@ -49,10 +49,8 @@ export async function createTenantPersistentAuthState(authenticatedTenantId) {
     },
     async clear() {
       // Delete only this tenant's auth namespace; preserve their photos/rules/schedule.
-      await store.delete("whatsapp/auth/creds");
-      await store.delete("whatsapp/auth/auto-connect");
-      // Baileys key records are individually addressed and are removed by logout
-      // through the tenant-scoped key store before this method is called.
+      await store.deletePrefix("whatsapp/auth");
+      // The prefix deletion is scoped to this tenant's encrypted directory.
     }
   };
 }
