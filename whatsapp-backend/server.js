@@ -469,8 +469,9 @@ app.get("/replies", async (_request, response) => {
   try {
     const rules = await readReplyRules();
     response.set("Cache-Control", "no-store").json({ rules, enabled: rules.length > 0 });
-  } catch {
-    response.status(503).json({ error: "تعذّرت قراءة قواعد الرد المشفّرة." });
+  } catch (error) {
+    console.error("Reply rules read failed:", error?.code || error?.name || "unknown");
+    response.status(503).json({ error: "تعذّرت قراءة قواعد الرد المشفّرة على السيرفر." });
   }
 });
 
@@ -484,7 +485,8 @@ app.put("/replies", async (request, response) => {
       await deletePersistentRecord(REPLY_RULES_KEY);
     }
     response.set("Cache-Control", "no-store").json({ ok: true, count: rules.length, enabled: rules.length > 0 });
-  } catch {
+  } catch (error) {
+    console.error("Reply rules write failed:", error?.code || error?.name || "unknown");
     response.status(503).json({ error: "تعذّر حفظ قواعد الرد المشفّرة على السيرفر." });
   }
 });
