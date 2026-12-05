@@ -4,6 +4,9 @@ interface Env {
   GEMINI_MODEL?: string;
   JWT_SECRET: string;
   WEB_ORIGIN: string;
+  WHATSAPP_BACKEND_URL?: string;
+  WHATSAPP_BACKEND_TOKEN?: string;
+  WHATSAPP_IDENTITY_SECRET?: string;
 }
 
 type UserRow = {
@@ -44,7 +47,7 @@ function originAllowed(request: Request, env: Env) {
 }
 function cors(request: Request, env: Env): Headers {
   const headers = new Headers({
-    "access-control-allow-methods": "GET,POST,PATCH,OPTIONS,DELETE",
+    "access-control-allow-methods": "GET,POST,PUT,PATCH,OPTIONS,DELETE",
     "access-control-allow-headers": "Content-Type,Authorization",
     "access-control-max-age": "600",
     "access-control-allow-credentials": "true",
@@ -194,6 +197,22 @@ async function requireUser(request: Request, env: Env) {
   const user = await currentUser(request, env);
   return user ? { user } : { response: fail("سجّل الدخول أولاً.", 401) };
 }
+
+function whatsappBackendBase(env: Env) {
+  const fallback = "https://nexus-lido.freesrv.com";
+  const raw = String(env.WHATSAPP_BACKEND_URL || fallback).trim().replace(/^["']|["']$/g, "");
+  try {
+    const parsed = new URL(raw);
+    if (parsed.protocol !== "https:" || parsed.hostname.toLowerCase() !== "nexus-lido.freesrv.com" ||
+        parsed.username || parsed.password || parsed.search || parsed.hash || (parsed.port && parsed.port !== "443")) {
+      throw new Error("Untrusted WhatsApp backend origin");
+    }
+    return parsed;
+  } catch {
+    return new URL(fallback);
+  }
+}
+
 function retryResponse(seconds: number) {
   return fail("تم تجاوز عدد الطلبات المسموح به. انتظر قليلًا ثم حاول مجددًا.", 429, {
     "retry-after": String(seconds)
@@ -301,6 +320,42 @@ async function handle(request: Request, env: Env): Promise<Response> {
   const auth = await requireUser(request, env);
   if ("response" in auth) return auth.response;
   const user = auth.user;
+
+  if (path.startsWith("/api/whatsapp/")) {
+    if (!["GET", "HEAD", "POST", "PUT", "DELETE"].includes(method)) {
+      return fail("طريقة الطلب غير مسموح بها.", 405);
+    }
+    if (!env.WHATSAPP_BACKEND_TOKEN || !env.WHATSAPP_IDENTITY_SECRET || env.WHATSAPP_IDENTITY_SECRET.length < 32) {
+      return fail("خدمة واتساب متعددة المستخدمين غير مكتملة الإعداد.", 503);
+    }
+    const sessionId = sessionIdFromRequest(request);
+    if (!sessionId) return fail("جلسة الحساب غير صالحة.", 401);
+    const now = Math.floor(Date.now() / 1000);
+    const identity = await sign({
+      sub: user.id,
+      sid: sessionId,
+      aud: "nexus-whatsapp",
+      scope: "whatsapp",
+      iat: now,
+      exp: now + 45
+    }, env.WHATSAPP_IDENTITY_SECRET);
+    const backendUrl = new URL(path.replace(/^\\/api\\/whatsapp/, "") || "/", whatsappBackendBase(env));
+    backendUrl.search = url.search;
+    const headers = new Headers(request.headers);
+    headers.delete("cookie");
+    headers.delete("host");
+    headers.delete("origin");
+    headers.set("authorization", "Bearer " + env.WHATSAPP_BACKEND_TOKEN);
+    headers.set("x-nexus-identity", identity);
+    headers.set("cache-control", "no-store");
+    const init: RequestInit = { method, headers, redirect: "manual" };
+    if (method !== "GET" && method !== "HEAD") init.body = request.body;
+    try {
+      return await fetch(new Request(backendUrl, init));
+    } catch {
+      return fail("تعذّر الاتصال بخدمة واتساب.", 502);
+    }
+  }
 
   if (path === "/api/auth/sessions" && method === "GET") {
     const now = Math.floor(Date.now() / 1000);
