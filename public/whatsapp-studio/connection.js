@@ -40,16 +40,16 @@
   }
 
   async function request(path, method = "GET") {
-    const response = await fetch("/api/whatsapp/" + path, {
+    const response = await fetch(window.NEXUS_WHATSAPP_API.url(path), {
       method,
-      credentials: "same-origin",
+      credentials: "include",
       cache: "no-store",
       headers: method === "POST" ? { "Content-Type": "application/json" } : undefined,
       body: method === "POST" ? "{}" : undefined
     });
     const data = await response.json().catch(() => ({}));
     if (response.status === 401) {
-      window.location.replace("/admin.html?next=%2Fwhatsapp-studio.html");
+      window.NEXUS_WHATSAPP_API.requireLogin();
       throw new Error("جارٍ تحويلك إلى دخول المالك ثم العودة إلى الاستوديو.");
     }
     if (!response.ok) throw new Error(data.error || "تعذّر الاتصال بالخدمة.");
