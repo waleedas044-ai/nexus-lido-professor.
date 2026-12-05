@@ -20,23 +20,21 @@
 </section>
 <section id="replies" class="layout hidden"><div class="panel"><h2>إنشاء قاعدة رد</h2><p class="sub">جهّز الرسالة والكلمات التي تريد مطابقتها. تُحفظ القواعد محليًا في هذا المتصفح، ولا ترسل رسائل إلى واتساب.</p><div class="field"><label for="trigger">الكلمة أو العبارة المستهدفة</label><input id="trigger" maxlength="120" placeholder="مثال: السلام عليكم"></div><div class="field"><label for="reply">نص الرد</label><textarea id="reply" maxlength="1000" placeholder="اكتب الرد الذي تريد استخدامه..."></textarea></div><button class="btn primary" id="addRule">＋ إضافة القاعدة</button></div><aside class="panel"><h2>قواعد الرد المحفوظة</h2><p class="sub">يمكنك إضافة القواعد ومراجعتها وحذفها، وستبقى محفوظة على هذا المتصفح.</p><div class="rules" id="rules"><div class="empty">لا توجد قواعد حتى الآن.</div></div></aside></section>
 <section id="security" class="layout hidden">
-<div class="panel"><h2>جلسة NEXUS ID المحمية</h2><p class="sub">سجّل الدخول بحساب NEXUS ID الموجود. تُحفظ الجلسة في Cookie آمن لمدة تصل إلى 30 يومًا، ويمكنك إلغاء أي جهاز في أي وقت.</p>
+<div class="panel auth-panel"><div class="auth-heading"><div class="auth-mark">N</div><div><span class="auth-kicker">NEXUS ACCOUNT</span><h2>حسابك في NEXUS</h2><p class="sub">دخول سريع وآمن لإدارة جلساتك وأجهزتك.</p></div></div>
 <form id="sessionAuthForm" class="session-form" autocomplete="on">
 <div class="field"><label for="sessionEmail">البريد الإلكتروني</label><input id="sessionEmail" type="email" autocomplete="username" maxlength="254" required placeholder="name@example.com"></div>
-<div class="field"><label for="sessionPassword">كلمة المرور</label><input id="sessionPassword" type="password" autocomplete="current-password" maxlength="128" required placeholder="كلمة مرور NEXUS ID"></div>
-<div class="row"><button class="btn primary" id="sessionSubmit" type="submit">تسجيل الدخول</button><button class="btn" id="sessionMode" type="button">إنشاء حساب</button></div>
-<p class="sub" id="sessionHint">استخدم بريدك وكلمة مرور NEXUS ID. عند إنشاء حساب جديد، نستخدم الجزء السابق لـ @ كاسم مبدئي.</p>
-<p class="sub" id="sessionMessage" role="status" aria-live="polite">جارٍ التحقق من الجلسة…</p>
+<div class="field"><label for="sessionPassword">كلمة المرور</label><div class="password-control"><input id="sessionPassword" type="password" autocomplete="current-password" maxlength="128" required placeholder="أدخل كلمة المرور"><button id="toggleSessionPassword" class="password-toggle" type="button" aria-label="إظهار كلمة المرور" aria-pressed="false">إظهار</button></div><small class="field-hint" id="passwordHint">استخدم كلمة مرور حسابك. عند إنشاء حساب جديد، الحد الأدنى 12 حرفًا.</small></div>
+<div class="row auth-actions"><button class="btn primary" id="sessionSubmit" type="submit">تسجيل الدخول</button><button class="btn" id="sessionMode" type="button">إنشاء حساب جديد</button></div>
+<p class="sub auth-message" id="sessionMessage" role="status" aria-live="polite">جارٍ التحقق من الجلسة…</p>
 </form>
 <div id="sessionAccount" class="hidden"><div class="session-account"><b id="sessionUserName">—</b><span id="sessionUserEmail">—</span></div>
 <div class="row"><button class="btn" id="refreshSessions" type="button">تحديث الأجهزة</button><button class="btn" id="logoutAllSessions" type="button">تسجيل الخروج من كل الأجهزة</button><button class="btn" id="logoutCurrentSession" type="button">تسجيل الخروج</button></div>
 </div></div>
-<aside class="panel"><h2>الأجهزة والجلسات النشطة</h2><p class="sub">ستظهر هنا الجلسات المسجلة على حسابك. يمكنك إلغاء أي جلسة لا تعرفها.</p><div id="sessionList" class="rules"><div class="empty">سجّل الدخول لعرض الجلسات.</div></div></aside>
-<div class="panel wide"><h2>طبقات الحماية</h2><div class="rules">
-<div class="rule"><div><b>Cookie من نوع HttpOnly وSecure</b><small>JavaScript لا يستطيع قراءة رمز الجلسة.</small></div><span class="green">مفعّل</span></div>
-<div class="rule"><div><b>تشفير وتوقيع الجلسة على الخادم</b><small>التحقق من التوقيع وحالة الجلسة في قاعدة البيانات عند كل طلب.</small></div><span class="green">مفعّل</span></div>
-<div class="rule"><div><b>إلغاء الجلسات عن بُعد</b><small>يمكن إلغاء جهاز واحد أو جميع الأجهزة.</small></div><span class="green">مفعّل</span></div>
-<div class="rule"><div><b>واتساب الشخصي</b><small>لا نطلب QR أو Cookies أو محادثات أو جهات اتصال واتساب.</small></div><span class="muted">غير متصل</span></div>
+<aside class="panel"><h2>الأجهزة والجلسات النشطة</h2><p class="sub">بعد تسجيل الدخول ستظهر الأجهزة المرتبطة بحسابك، ويمكنك إلغاء أي جلسة لا تعرفها.</p><div id="sessionList" class="rules"><div class="empty">سجّل الدخول لعرض الجلسات.</div></div></aside>
+<div class="panel wide"><h2>حماية الحساب</h2><div class="rules">
+<div class="rule"><div><b>جلسة آمنة</b><small>رمز الجلسة محفوظ في Cookie لا يستطيع JavaScript قراءتها.</small></div><span class="green">مفعّل</span></div>
+<div class="rule"><div><b>إدارة الأجهزة</b><small>يمكنك مراجعة الجلسات وإلغاء جهاز واحد أو جميع الأجهزة.</small></div><span class="green">مفعّل</span></div>
+<div class="rule"><div><b>خصوصية واتساب</b><small>لا نطلب QR أو Cookies أو محادثات أو جهات اتصال واتساب.</small></div><span class="muted">غير متصل</span></div>
 </div></div>
 </section>
 <footer class="foot">NEXUS LIDO PROFESSOR · WhatsApp Studio · Local preview only</footer>
