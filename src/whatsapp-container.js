@@ -18,6 +18,11 @@ export class WhatsAppBackend extends DurableObject {
     await this.ctx.storage.delete(`auth:${key}`);
   }
 
+  async clearAuthRecords() {
+    const records = await this.ctx.storage.list({ prefix: "auth:" });
+    for (const key of records.keys()) await this.ctx.storage.delete(key);
+  }
+
   async fetch(request) {
     await this.startAndWaitForPort();
 
