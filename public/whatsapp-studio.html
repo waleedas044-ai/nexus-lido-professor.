@@ -7,7 +7,7 @@
 </head>
 <body><div class="wrap">
 <header class="top"><a class="brand" href="/">NEXUS LIDO<small>WHATSAPP STUDIO</small></a><a class="back" href="/">العودة إلى NEXUS ←</a></header>
-<section class="hero"><div class="eyebrow">✦ مساحة مستقلة لإدارة واتساب</div><h1>NEXUS WhatsApp Studio</h1><p>جهّز مكتبة صورك، خطط جدول التبديل، وأنشئ قواعد ردودك في مساحة واحدة. كل ما تراه هنا يعمل محليًا كمعاينة وتجهيز فقط، وليس اتصالًا بحساب واتساب.</p><div class="notice"><b>وضع المعاينة:</b> واتساب الشخصي لا يوفّر واجهة رسمية عامة تسمح بتبديل صورة الحساب أو إرسال الردود الآلية من تطبيق خارجي. لذلك لن نطلب QR أو Cookies أو ملفات جلسة، ولن ندّعي أن التغييرات وصلت إلى واتساب.</div></section>
+<section class="hero"><div class="eyebrow">✦ مساحة مستقلة لإدارة واتساب</div><h1>NEXUS WhatsApp Studio</h1><p>جهّز مكتبة صورك، نظّم جدول المعاينة، واكتب ردودك الجاهزة من مساحة واحدة.</p></section>
 <div class="tabs"><button class="tab active" data-tab="photos">▧ مكتبة الصور والجدولة</button><button class="tab" data-tab="replies">✉ الردود التلقائية</button><button class="tab" data-tab="security">◇ الجلسة والحماية</button></div>
 <section id="photos" class="layout">
 <div class="panel"><h2>مكتبة صور الملف الشخصي</h2><p class="sub">اختر حتى 500 صورة. تُحفظ الصور محليًا في هذا المتصفح باستخدام IndexedDB ولا تُرفع إلى خادم.</p>
@@ -24,9 +24,9 @@
 <form id="sessionAuthForm" class="session-form" autocomplete="on">
 <div class="field"><label for="sessionEmail">البريد الإلكتروني</label><input id="sessionEmail" type="email" autocomplete="username" maxlength="254" required placeholder="name@example.com"></div>
 <div class="field"><label for="sessionPassword">كلمة المرور</label><input id="sessionPassword" type="password" autocomplete="current-password" maxlength="128" required placeholder="كلمة مرور NEXUS ID"></div>
-<div class="field hidden" id="sessionNameField"><label for="sessionName">الاسم الظاهر</label><input id="sessionName" maxlength="80" minlength="2" autocomplete="name" placeholder="اسمك"></div>
 <div class="row"><button class="btn primary" id="sessionSubmit" type="submit">تسجيل الدخول</button><button class="btn" id="sessionMode" type="button">إنشاء حساب</button></div>
-<p class="sub" id="sessionMessage" role="status" aria-live="polite">لم يتم التحقق من الجلسة بعد.</p>
+<p class="sub" id="sessionHint">استخدم بريدك وكلمة مرور NEXUS ID. عند إنشاء حساب جديد، نستخدم الجزء السابق لـ @ كاسم مبدئي.</p>
+<p class="sub" id="sessionMessage" role="status" aria-live="polite">جارٍ التحقق من الجلسة…</p>
 </form>
 <div id="sessionAccount" class="hidden"><div class="session-account"><b id="sessionUserName">—</b><span id="sessionUserEmail">—</span></div>
 <div class="row"><button class="btn" id="refreshSessions" type="button">تحديث الأجهزة</button><button class="btn" id="logoutAllSessions" type="button">تسجيل الخروج من كل الأجهزة</button><button class="btn" id="logoutCurrentSession" type="button">تسجيل الخروج</button></div>
