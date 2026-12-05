@@ -781,6 +781,8 @@ function showLogin() { $("app").classList.add("hidden"); $("login").classList.re
 
 async function login(value) {
   const st = $("loginStatus");
+  const requestedReturn = new URLSearchParams(window.location.search).get("next") || "";
+  const safeReturn = /^\/whatsapp-studio(?:\/|$)/.test(requestedReturn) ? requestedReturn : "";
   if (Date.now() < state.lockUntil) { st.textContent = "محاولات كثيرة. انتظر " + Math.ceil((state.lockUntil - Date.now()) / 1000) + " ثانية."; return; }
   st.textContent = "جاري التحقق…"; $("loginBtn").disabled = true;
   try {
@@ -790,6 +792,7 @@ async function login(value) {
     if (!r.ok) throw Error(d.error || "فشل الدخول");
     state.authenticated = true; state.failed = 0; state.loginAt = Date.now();
     st.textContent = ""; $("token").value = "";
+    if (safeReturn) { window.location.replace(safeReturn); return; }
     showApp(); log("ok", "تسجيل دخول ناجح");
     await load(); route();
   } catch (e) {
@@ -1703,6 +1706,11 @@ async function boot() {
     const response = await fetch("/api/admin/session", { credentials: "same-origin", cache: "no-store" });
     if (response.ok) {
       state.authenticated = true;
+      const requestedReturn = new URLSearchParams(window.location.search).get("next") || "";
+      if (/^\/whatsapp-studio(?:\/|$)/.test(requestedReturn)) {
+        window.location.replace(requestedReturn);
+        return;
+      }
       showApp();
       await load();
     } else {
