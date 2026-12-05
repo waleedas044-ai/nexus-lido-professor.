@@ -9,6 +9,7 @@
   const submit = $("#sessionSubmit");
   const passwordInput = $("#sessionPassword");
   const emailInput = $("#sessionEmail");
+  const togglePassword = $("#toggleSessionPassword");
 
   function message(text, error = false) {
     const node = $("#sessionMessage");
@@ -29,7 +30,7 @@
         }
       });
     } catch (_) {
-      throw new Error("تعذّر الاتصال بخادم NEXUS. افحص اتصال الإنترنت، ثم حدّث الصفحة. إذا استمر الخطأ فقد يحتاج اتصال الخادم إلى ضبط.");
+      throw new Error("تعذّر الوصول إلى خادم الحسابات. قد يكون الخادم متوقفًا أو إعداد النطاقات غير مكتمل. حاول بعد قليل.");
     }
 
     let data = {};
@@ -112,7 +113,7 @@
     try {
       const data = await request("/api/auth/me");
       showAccount(data.user);
-      message("أهلًا بك، جلستك نشطة.");
+      message("أهلًا بك، تم التحقق من جلستك.");
       try {
         await loadSessions();
       } catch (_) {
@@ -121,24 +122,38 @@
     } catch (error) {
       showLogin();
       if (error.status === 401) {
-        message("سجّل الدخول بحساب NEXUS ID للمتابعة.");
+        message("أدخل بريدك وكلمة مرورك للمتابعة.");
       } else {
         message(error.message, true);
       }
     }
   }
 
+  function setMode(nextMode) {
+    mode = nextMode;
+    const registering = mode === "register";
+    passwordInput.minLength = registering ? 12 : 1;
+    passwordInput.autocomplete = registering ? "new-password" : "current-password";
+    passwordInput.placeholder = registering ? "12 حرفًا على الأقل" : "أدخل كلمة المرور";
+    submit.textContent = registering ? "إنشاء حسابي" : "تسجيل الدخول";
+    $("#sessionMode").textContent = registering ? "لدي حساب بالفعل" : "إنشاء حساب جديد";
+    $("#passwordHint").textContent = registering
+      ? "اختر كلمة مرور من 12 حرفًا على الأقل. لن تحتاج إلى إدخال اسم منفصل."
+      : "استخدم كلمة مرور حساب NEXUS ID.";
+    passwordInput.value = "";
+    message(registering ? "إنشاء حساب جديد في NEXUS." : "تسجيل الدخول إلى حسابك.");
+  }
+
   $("#sessionMode").addEventListener("click", () => {
-    mode = mode === "login" ? "register" : "login";
-    passwordInput.minLength = mode === "register" ? 12 : 1;
-    passwordInput.autocomplete = mode === "register" ? "new-password" : "current-password";
-    passwordInput.placeholder = mode === "register" ? "12 حرفًا على الأقل" : "كلمة مرور NEXUS ID";
-    submit.textContent = mode === "register" ? "إنشاء الحساب" : "تسجيل الدخول";
-    $("#sessionMode").textContent = mode === "register" ? "لدي حساب بالفعل" : "إنشاء حساب";
-    $("#sessionHint").textContent = mode === "register"
-      ? "أدخل بريدك وكلمة مرور من 12 حرفًا على الأقل. سننشئ اسمك تلقائيًا من بريدك."
-      : "استخدم بريدك وكلمة مرور NEXUS ID.";
-    message(mode === "register" ? "إنشاء حساب NEXUS ID جديد." : "تسجيل الدخول إلى حسابك.");
+    setMode(mode === "login" ? "register" : "login");
+  });
+
+  togglePassword.addEventListener("click", () => {
+    const visible = passwordInput.type === "password";
+    passwordInput.type = visible ? "text" : "password";
+    togglePassword.textContent = visible ? "إخفاء" : "إظهار";
+    togglePassword.setAttribute("aria-pressed", String(visible));
+    togglePassword.setAttribute("aria-label", visible ? "إخفاء كلمة المرور" : "إظهار كلمة المرور");
   });
 
   form.addEventListener("submit", async (event) => {
@@ -146,18 +161,22 @@
     const email = emailInput.value.trim().toLowerCase();
     const password = passwordInput.value;
     if (mode === "register" && password.length < 12) {
-      message("كلمة المرور عند إنشاء الحساب يجب أن تكون 12 حرفًا على الأقل.", true);
+      message("اختر كلمة مرور لا تقل عن 12 حرفًا.", true);
       passwordInput.focus();
+      return;
+    }
+    if (!email || !password) {
+      message("أدخل البريد الإلكتروني وكلمة المرور.", true);
       return;
     }
 
     submit.disabled = true;
+    $("#sessionMode").disabled = true;
     submit.textContent = mode === "login" ? "جارٍ تسجيل الدخول…" : "جارٍ إنشاء الحساب…";
     try {
-      const display_name = (email.split("@")[0] || "NEXUS").slice(0, 80);
       const data = await request(mode === "login" ? "/api/auth/login" : "/api/auth/register", {
         method: "POST",
-        body: JSON.stringify(mode === "login" ? { email, password } : { email, password, display_name })
+        body: JSON.stringify({ email, password })
       });
       passwordInput.value = "";
       showAccount(data.user);
@@ -165,13 +184,14 @@
       try {
         await loadSessions();
       } catch (_) {
-        $("#sessionList").innerHTML = '<div class="empty">تم تسجيل الدخول، لكن تعذّر تحميل قائمة الأجهزة. جرّب تحديثها.</div>';
+        $("#sessionList").innerHTML = '<div class="empty">تم الدخول، لكن تعذّر تحميل قائمة الأجهزة. جرّب تحديثها.</div>';
       }
     } catch (error) {
       message(error.message, true);
     } finally {
       submit.disabled = false;
-      submit.textContent = mode === "login" ? "تسجيل الدخول" : "إنشاء الحساب";
+      $("#sessionMode").disabled = false;
+      submit.textContent = mode === "login" ? "تسجيل الدخول" : "إنشاء حسابي";
     }
   });
 
