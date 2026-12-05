@@ -582,7 +582,7 @@ app.put("/schedule", async (request, response) => {
     return response.status(400).json({ error: "الفاصل يجب أن يكون من ساعة واحدة إلى 30 يومًا." });
   }
   const quiet = request.body?.quietHours || {};
-  const timePattern = /^([01]\\d|2[0-3]):[0-5]\\d$/;
+  const timePattern = /^([01]\d|2[0-3]):[0-5]\d$/;
   if (quiet.enabled && (!timePattern.test(quiet.start || "") || !timePattern.test(quiet.end || ""))) {
     return response.status(400).json({ error: "أوقات فترة الهدوء غير صالحة." });
   }
