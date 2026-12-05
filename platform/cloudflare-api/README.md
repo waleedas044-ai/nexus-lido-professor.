@@ -7,7 +7,7 @@ This Worker is the backend used by the V3 browser client. The deployed legacy si
 - Cloudflare Workers runs the API.
 - D1 stores accounts, conversations, messages, projects, and rate-limit counters.
 - Gemini is called server-side. `GEMINI_API_KEY` is a Worker secret and is never returned to the browser.
-- Browser sessions use a signed, 12-hour `HttpOnly; Secure; SameSite=None; Partitioned` cookie because the frontend and API use separate `workers.dev` sites. The frontend sends credentialed requests and no longer stores bearer tokens in localStorage. CHIPS cookie behavior still needs browser end-to-end verification.
+- Browser sessions use a signed, 30-day `HttpOnly; Secure; SameSite=None; Partitioned` cookie. A D1-backed session record supports per-device revocation and logout-all. The frontend sends credentialed requests and never stores session tokens in localStorage. CHIPS cookie behavior still needs browser end-to-end verification.
 - CORS accepts only exact origins listed in `WEB_ORIGIN`; requests with a different Origin are rejected.
 
 ## Security controls in this branch
@@ -32,7 +32,7 @@ These are first-layer protections, not a claim that the platform is fully penetr
 2. Confirm `wrangler.jsonc` points to the intended existing D1 database. Do not create a second database unless that is explicitly intended.
 3. Review and apply the migrations to the intended database:
    `npx wrangler d1 migrations apply professor-lido-db --remote`
-   This applies both the original schema and the new `0002_rate_limits.sql` migration when they have not already been applied.
+   This applies `0001_initial.sql`, `0002_rate_limits.sql`, and `0003_sessions.sql` when they have not already been applied.
 4. Add/update Worker secrets through Wrangler (never commit them):
    - `npx wrangler secret put GEMINI_API_KEY`
    - `npx wrangler secret put JWT_SECRET` (unique random value, at least 32 characters).
@@ -46,8 +46,11 @@ Do not run database migrations or deploy against production until the database I
 
 - `POST /api/auth/register` — creates a standard user and sets an HttpOnly session cookie.
 - `POST /api/auth/login` — verifies credentials and sets an HttpOnly session cookie.
-- `POST /api/auth/logout` — clears the session cookie.
+- `POST /api/auth/logout` — revokes the current session and clears the cookie.
 - `GET /api/auth/me` — returns the current authenticated user.
+- `GET /api/auth/sessions` — lists active sessions owned by the account.
+- `POST /api/auth/sessions/revoke` — revokes one session owned by the account.
+- `POST /api/auth/logout-all` — revokes all sessions for the account.
 - `GET /api/conversations`, `GET /api/conversations/:id`
 - `POST /api/chat`
 - `GET /api/projects`, `POST /api/projects`, `PATCH/DELETE /api/projects/:id`
@@ -59,4 +62,4 @@ New accounts are always created with role `user`. There is intentionally no publ
 
 ## Not implemented yet
 
-Email verification, password recovery, session revocation, audit logs, automated security tests, upload validation/scanning and private R2 endpoints, image generation/editing, document extraction, and isolated code execution. Admin user listing is present, but full role-management UI is not. UI placeholders must not be treated as working features.
+Email verification, password recovery, audit logs, automated security tests, upload validation/scanning and private R2 endpoints, image generation/editing, document extraction, and isolated code execution. Admin user listing is present, but full role-management UI is not. UI placeholders must not be treated as working features.
