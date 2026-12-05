@@ -16,7 +16,7 @@ type UserRow = {
 };
 type RateRow = { request_count: number };
 
-const SESSION_SECONDS = 12 * 60 * 60;
+const SESSION_SECONDS = 30 * 24 * 60 * 60;
 const SESSION_COOKIE = "lido_session";
 const DUMMY_PASSWORD_HASH =
   "pbkdf2_sha256$310000$AAAAAAAAAAAAAAAAAAAAAA$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
@@ -39,7 +39,8 @@ function allowedOrigins(env: Env) {
 }
 function originAllowed(request: Request, env: Env) {
   const origin = request.headers.get("origin");
-  return !origin || allowedOrigins(env).includes(origin);
+  if (!origin) return request.method === "GET" || request.method === "HEAD";
+  return allowedOrigins(env).includes(origin);
 }
 function cors(request: Request, env: Env): Headers {
   const headers = new Headers({
@@ -137,6 +138,24 @@ async function sign(payload: Record<string, unknown>, secret: string) {
   const signature = new Uint8Array(await crypto.subtle.sign("HMAC", key, enc.encode(`${header}.${body}`)));
   return `${header}.${body}.${b64url(signature)}`;
 }
+async function issueSession(env: Env, userId: string, userAgent: string) {
+  const id = randomId();
+  const now = Math.floor(Date.now() / 1000);
+  const expiresAt = now + SESSION_SECONDS;
+  await env.DB.prepare(
+    "INSERT INTO sessions (id,user_id,created_at,last_seen_at,expires_at,user_agent) VALUES (?,?,?,?,?,?)"
+  ).bind(id, userId, now, now, expiresAt, userAgent.slice(0, 200)).run();
+  return sign({ sub: userId, sid: id, iat: now, exp: expiresAt }, env.JWT_SECRET);
+}
+function sessionIdFromRequest(request: Request) {
+  const token = readCookie(request, SESSION_COOKIE);
+  if (!token) return null;
+  try {
+    const body = token.split(".")[1];
+    const claims = JSON.parse(new TextDecoder().decode(fromB64url(body)));
+    return typeof claims.sid === "string" ? claims.sid : null;
+  } catch { return null; }
+}
 async function currentUser(request: Request, env: Env): Promise<UserRow | null> {
   const token = readCookie(request, SESSION_COOKIE);
   if (!token || !env.JWT_SECRET || env.JWT_SECRET.length < 32) return null;
@@ -154,9 +173,16 @@ async function currentUser(request: Request, env: Env): Promise<UserRow | null> 
     );
     const claims = JSON.parse(new TextDecoder().decode(fromB64url(bodyText)));
     const now = Math.floor(Date.now() / 1000);
-    if (!valid || typeof claims.sub !== "string" || typeof claims.exp !== "number" ||
-        typeof claims.iat !== "number" || claims.exp <= now || claims.iat > now + 60 ||
-        claims.exp - claims.iat > SESSION_SECONDS) return null;
+    if (!valid || typeof claims.sub !== "string" || typeof claims.sid !== "string" ||
+        typeof claims.exp !== "number" || typeof claims.iat !== "number" ||
+        claims.exp <= now || claims.iat > now + 60 || claims.exp - claims.iat > SESSION_SECONDS) return null;
+    const session = await env.DB.prepare(
+      "SELECT id,last_seen_at FROM sessions WHERE id=? AND user_id=? AND expires_at>?"
+    ).bind(claims.sid, claims.sub, now).first<{ id: string; last_seen_at: number }>();
+    if (!session) return null;
+    if (now - session.last_seen_at >= 900) {
+      await env.DB.prepare("UPDATE sessions SET last_seen_at=? WHERE id=?").bind(now, claims.sid).run();
+    }
     return await env.DB.prepare(
       "SELECT id,email,display_name,password_hash,role,is_active FROM users WHERE id=? AND is_active=1"
     ).bind(claims.sub).first<UserRow>();
@@ -213,8 +239,7 @@ async function handle(request: Request, env: Env): Promise<Response> {
       "INSERT OR IGNORE INTO users (id,email,display_name,password_hash,role,is_active,created_at) VALUES (?,?,?,?, 'user',1,?)"
     ).bind(id, email, displayName, hashed, new Date().toISOString()).run();
     if (!result.meta.changes) return fail("تعذر إنشاء الحساب بهذه البيانات. جرّب تسجيل الدخول أو استخدم بريدًا آخر.", 409);
-    const now = Math.floor(Date.now() / 1000);
-    const token = await sign({ sub: id, iat: now, exp: now + SESSION_SECONDS }, env.JWT_SECRET);
+    const token = await issueSession(env, id, request.headers.get("user-agent") || "");
     return json(
       { user: { id, email, display_name: displayName, role: "user" } },
       201,
@@ -239,8 +264,7 @@ async function handle(request: Request, env: Env): Promise<Response> {
       return fail("البريد الإلكتروني أو كلمة المرور غير صحيحة.", 401);
     }
     await env.DB.prepare("DELETE FROM rate_limits WHERE bucket_key=?").bind(`login:ip:${ipKey}`).run();
-    const now = Math.floor(Date.now() / 1000);
-    const token = await sign({ sub: user.id, iat: now, exp: now + SESSION_SECONDS }, env.JWT_SECRET);
+    const token = await issueSession(env, user.id, request.headers.get("user-agent") || "");
     return json(
       { user: { id: user.id, email: user.email, display_name: user.display_name, role: user.role } },
       200,
@@ -249,6 +273,13 @@ async function handle(request: Request, env: Env): Promise<Response> {
   }
 
   if (path === "/api/auth/logout" && method === "POST") {
+    // Revoke only a cryptographically verified session; never trust an unsigned cookie payload.
+    const verifiedUser = await currentUser(request, env);
+    const sid = verifiedUser ? sessionIdFromRequest(request) : null;
+    if (sid && verifiedUser) {
+      await env.DB.prepare("DELETE FROM sessions WHERE id=? AND user_id=?")
+        .bind(sid, verifiedUser.id).run();
+    }
     return json({ success: true }, 200, { "set-cookie": clearSessionCookie() });
   }
 
@@ -268,6 +299,32 @@ async function handle(request: Request, env: Env): Promise<Response> {
   const auth = await requireUser(request, env);
   if ("response" in auth) return auth.response;
   const user = auth.user;
+
+  if (path === "/api/auth/sessions" && method === "GET") {
+    const now = Math.floor(Date.now() / 1000);
+    const currentSid = sessionIdFromRequest(request);
+    const { results } = await env.DB.prepare(
+      "SELECT id,created_at,last_seen_at,expires_at,user_agent FROM sessions WHERE user_id=? AND expires_at>? ORDER BY last_seen_at DESC LIMIT 20"
+    ).bind(user.id, now).all<{ id: string; created_at: number; last_seen_at: number; expires_at: number; user_agent: string }>();
+    return json({ sessions: results.map((item) => ({
+      id: item.id, created_at: item.created_at, last_seen_at: item.last_seen_at,
+      expires_at: item.expires_at, user_agent: item.user_agent, current: item.id === currentSid
+    })) });
+  }
+
+  if (path === "/api/auth/sessions/revoke" && method === "POST") {
+    const body = await readJson<{ session_id?: string }>(request, 2048);
+    const sessionId = typeof body?.session_id === "string" ? body.session_id : "";
+    if (!/^[0-9a-f-]{36}$/i.test(sessionId)) return fail("معرّف الجلسة غير صالح.", 400);
+    await env.DB.prepare("DELETE FROM sessions WHERE id=? AND user_id=?").bind(sessionId, user.id).run();
+    const headers = sessionId === sessionIdFromRequest(request) ? { "set-cookie": clearSessionCookie() } : {};
+    return json({ success: true }, 200, headers);
+  }
+
+  if (path === "/api/auth/logout-all" && method === "POST") {
+    await env.DB.prepare("DELETE FROM sessions WHERE user_id=?").bind(user.id).run();
+    return json({ success: true }, 200, { "set-cookie": clearSessionCookie() });
+  }
 
   if (path.startsWith("/api/admin/")) {
     if (!isAdmin(user)) return fail("هذه العملية تتطلب صلاحية مسؤول.", 403);
