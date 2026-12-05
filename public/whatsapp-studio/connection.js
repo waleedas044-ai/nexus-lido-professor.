@@ -76,7 +76,7 @@
     } catch (error) {
       messageNode.textContent = error.message;
     } finally {
-      connectButton.disabled = false;
+      await refresh();
     }
   });
 
