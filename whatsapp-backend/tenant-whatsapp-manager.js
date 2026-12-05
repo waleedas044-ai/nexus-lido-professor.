@@ -1,10 +1,25 @@
 import makeWASocket, { DisconnectReason } from "@whiskeysockets/baileys";
 import QRCode from "qrcode";
 import { createTenantPersistentAuthState, createTenantWhatsAppStore } from "./tenant-auth-store.js";
+import { createTenantStore } from "./tenant-store.js";
 
 const TENANT_PATTERN = /^[A-Za-z0-9_-]{1,128}$/;
 const MAX_RULES = 100;
 const DEDUPE_TTL_MS = 5 * 60 * 1000;
+const REGISTRY_STORE = createTenantStore("nexus-whatsapp-registry");
+let registryQueue = Promise.resolve();
+
+function updateRegistry(mutator) {
+  registryQueue = registryQueue.then(async () => {
+    const raw = await REGISTRY_STORE.read("tenants/active");
+    let ids = [];
+    if (raw) { try { ids = JSON.parse(raw.toString("utf8")); } catch { throw new Error("Tenant registry is corrupted."); } }
+    if (!Array.isArray(ids)) throw new Error("Tenant registry has an invalid format.");
+    const next = mutator([...new Set(ids.filter(id => typeof id === "string" && TENANT_PATTERN.test(id)))]);
+    await REGISTRY_STORE.write("tenants/active", Buffer.from(JSON.stringify([...new Set(next)])));
+  });
+  return registryQueue;
+}
 
 function normalizeMatchText(value) {
   return String(value || "").toLocaleLowerCase("ar").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ـ/g, "").trim();
@@ -89,6 +104,7 @@ export class TenantWhatsAppManager {
     const generation = ++s.generation;
     s.connecting = (async () => {
       s.status = "connecting"; s.qrDataUrl = null; s.lastError = null;
+      await updateRegistry(ids => [...ids, s.tenantId]);
       await s.store.write("whatsapp/auto-connect", "1");
       const auth = await createTenantPersistentAuthState(s.tenantId);
       const logger = { level: "silent", child() { return this; }, trace() {}, debug() {}, info() {}, warn() {}, error() {}, fatal() {} };
@@ -112,6 +128,7 @@ export class TenantWhatsAppManager {
           s.status = "disconnected"; s.qrDataUrl = null; s.socket = null;
           if (code === DisconnectReason.loggedOut) {
             await s.store.delete("whatsapp/auto-connect").catch(() => {});
+            await updateRegistry(ids => ids.filter(id => id !== s.tenantId)).catch(() => {});
             s.lastError = "تم إلغاء ربط الجهاز من واتساب. ابدأ الربط من جديد.";
           } else {
             s.lastError = "انقطع الاتصال. ستتم محاولة استعادة جلسة هذا الحساب.";
@@ -141,6 +158,7 @@ export class TenantWhatsAppManager {
   async disconnect(tenantId) {
     const s = this.#tenant(tenantId);
     await s.store.delete("whatsapp/auto-connect");
+    await updateRegistry(ids => ids.filter(id => id !== s.tenantId));
     ++s.generation;
     if (s.reconnectTimer) { clearTimeout(s.reconnectTimer); s.reconnectTimer = null; }
     const socket = s.socket; s.socket = null; s.connecting = null; s.status = "disconnected"; s.qrDataUrl = null; s.lastError = null;
@@ -152,6 +170,7 @@ export class TenantWhatsAppManager {
   async logout(tenantId) {
     const s = this.#tenant(tenantId);
     await s.store.delete("whatsapp/auto-connect");
+    await updateRegistry(ids => ids.filter(id => id !== s.tenantId));
     ++s.generation;
     if (s.reconnectTimer) { clearTimeout(s.reconnectTimer); s.reconnectTimer = null; }
     const socket = s.socket; s.socket = null; s.connecting = null; s.status = "disconnected"; s.qrDataUrl = null; s.connectedAt = null;
@@ -160,6 +179,23 @@ export class TenantWhatsAppManager {
     await auth.clear();
     this.#sessions.delete(s.tenantId);
     return this.status(tenantId);
+  }
+
+  async restoreSessions() {
+    await registryQueue;
+    const raw = await REGISTRY_STORE.read("tenants/active");
+    if (!raw) return { restored: 0 };
+    const ids = JSON.parse(raw.toString("utf8"));
+    if (!Array.isArray(ids)) throw new Error("Tenant registry has an invalid format.");
+    let restored = 0;
+    for (const id of ids.slice(0, this.#maxSessions)) {
+      if (typeof id !== "string" || !TENANT_PATTERN.test(id)) continue;
+      const store = createTenantWhatsAppStore(id);
+      const enabled = await store.read("whatsapp/auto-connect");
+      if (enabled?.toString("utf8") !== "1") continue;
+      try { await this.connect(id); restored += 1; } catch { /* Keep this tenant isolated; the next reconnect or manual connect can retry. */ }
+    }
+    return { restored };
   }
 
   socketFor(tenantId) { return this.#tenant(tenantId, false)?.socket || null; }
