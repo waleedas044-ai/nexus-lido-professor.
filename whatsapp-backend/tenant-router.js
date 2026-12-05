@@ -12,6 +12,10 @@ const REPLY_KEY = "studio/replies/rules";
 const SCHEDULE_KEY = "studio/schedule/config";
 const manager = new TenantWhatsAppManager({ maxSessions: Number(process.env.WHATSAPP_MAX_SESSIONS || 100) });
 
+export async function restoreTenantSessions() {
+  return manager.restoreSessions();
+}
+
 function validPhotoId(value) { return typeof value === "string" && /^[0-9a-f-]{36}$/i.test(value); }
 function validateRules(input) {
   if (!Array.isArray(input) || input.length > 100) return null;
