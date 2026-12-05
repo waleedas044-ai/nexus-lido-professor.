@@ -7,7 +7,7 @@
 </head>
 <body><div class="wrap">
 <header class="top"><a class="brand" href="/">NEXUS LIDO<small>WHATSAPP STUDIO</small></a><a class="back" href="/">العودة إلى NEXUS ←</a></header>
-<section class="hero"><div class="eyebrow">✦ مساحة مستقلة لإدارة واتساب</div><h1>NEXUS WhatsApp Studio</h1><p>جهّز مكتبة صورك، نظّم جدول المعاينة، واكتب ردودك الجاهزة من مساحة واحدة.</p></section>
+<section class="hero"><div class="eyebrow">✦ مساحة مستقلة لإدارة واتساب</div><h1>NEXUS WhatsApp Studio</h1><p>ارفع صورك إلى السيرفر، غيّر صورة حسابك وجدول تحديثها، وأدر قوالب الردود من مساحة واحدة.</p></section>
 <div class="tabs"><button class="tab active" data-tab="photos">▧ مكتبة الصور والجدولة</button><button class="tab" data-tab="replies">✉ الردود التلقائية</button><button class="tab" data-tab="security">◇ الخصوصية والصلاحيات</button></div>
 <section id="photos" class="layout">
 <div class="panel wide" id="waConnectionPanel">
@@ -26,29 +26,29 @@
 </div>
 <p class="sub" id="waConnectionMessage" role="status" aria-live="polite">يتطلب الاتصال جلسة مالك NEXUS صالحة مسبقًا؛ لا توجد شاشة دخول منفصلة هنا.</p>
 </div>
-<div class="panel"><h2>مكتبة صور الملف الشخصي</h2><p class="sub">اختر حتى 500 صورة. تُحفظ الصور محليًا في هذا المتصفح باستخدام IndexedDB ولا تُرفع إلى خادم.</p>
+<div class="panel"><h2>مكتبة صور الملف الشخصي</h2><p class="sub">ارفع حتى 500 صورة. يعالجها السيرفر ويحوّلها إلى WEBP ويحفظها مشفّرة.</p>
 <label class="upload" for="files"><strong>＋ أضف الصور من جهازك</strong><span>اضغط للاختيار أو اسحب الصور إلى هنا · JPG / PNG / WEBP</span></label><input id="files" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden>
 <div class="row"><div class="field"><label for="amount">الفاصل الزمني</label><input id="amount" type="number" min="1" value="1"></div><div class="field"><label for="unit">الوحدة</label><select id="unit"><option value="minute">دقيقة</option><option value="hour">ساعة</option><option value="day">يوم</option></select></div></div>
 <div class="row"><button class="btn primary" id="previewStart">تشغيل معاينة الجدول</button><button class="btn" id="previewStop">إيقاف</button><button class="btn" id="clearPhotos">مسح الصور</button></div>
-<p class="sub" id="timerStatus" aria-live="polite">المعاينة متوقفة. لا يتم تغيير صورة واتساب الفعلية.</p><div class="grid" id="gallery"><div class="empty">لم تتم إضافة صور بعد.</div></div>
+<p class="sub" id="timerStatus" aria-live="polite">الجدولة تعمل على السيرفر حتى عند إغلاق المتصفح.</p><div class="grid" id="gallery"><div class="empty">لم تتم إضافة صور بعد.</div></div>
 </div>
-<aside class="panel"><h2>معاينة الدورة</h2><p class="sub">عرض محلي يوضح ترتيب الصور والفاصل الذي اخترته.</p><div class="preview"><img class="avatar" id="currentPhoto" alt="معاينة الصورة" src=""><b id="photoName">لا توجد صورة محددة</b><p id="photoCount">0 صورة · الدورة لم تبدأ</p></div><div class="row" style="margin-top:14px"><div class="stat"><b id="count">0</b><span>إجمالي الصور</span></div><div class="stat"><b id="index">—</b><span>الصورة الحالية</span></div></div></aside>
+<aside class="panel"><h2>معاينة الدورة</h2><p class="sub">معاينة الصورة المحفوظة على السيرفر، ويمكنك تعيينها صورةً لحساب واتساب المرتبط.</p><div class="preview"><img class="avatar" id="currentPhoto" alt="معاينة الصورة" src=""><b id="photoName">لا توجد صورة محددة</b><p id="photoCount">0 صورة · الدورة لم تبدأ</p></div><div class="row" style="margin-top:14px"><div class="stat"><b id="count">0</b><span>إجمالي الصور</span></div><div class="stat"><b id="index">—</b><span>الصورة الحالية</span></div></div></aside>
 </section>
-<section id="replies" class="layout hidden"><div class="panel"><h2>إنشاء قاعدة رد</h2><p class="sub">جهّز الرسالة والكلمات التي تريد مطابقتها. تُحفظ القواعد محليًا في هذا المتصفح، ولا ترسل رسائل إلى واتساب.</p><div class="field"><label for="trigger">الكلمة أو العبارة المستهدفة</label><input id="trigger" maxlength="120" placeholder="مثال: السلام عليكم"></div><div class="field"><label for="reply">نص الرد</label><textarea id="reply" maxlength="1000" placeholder="اكتب الرد الذي تريد استخدامه..."></textarea></div><button class="btn primary" id="addRule">＋ إضافة القاعدة</button></div><aside class="panel"><h2>قواعد الرد المحفوظة</h2><p class="sub">يمكنك إضافة القواعد ومراجعتها وحذفها، وستبقى محفوظة على هذا المتصفح.</p><div class="rules" id="rules"><div class="empty">لا توجد قواعد حتى الآن.</div></div></aside></section>
+<section id="replies" class="layout hidden"><div class="panel"><h2>إنشاء قاعدة رد</h2><p class="sub">قوالب الرد محفوظة محليًا حاليًا. تفعيل الرد التلقائي يتطلب موافقتك على فحص نص الرسائل الواردة فقط.</p><div class="field"><label for="trigger">الكلمة أو العبارة المستهدفة</label><input id="trigger" maxlength="120" placeholder="مثال: السلام عليكم"></div><div class="field"><label for="reply">نص الرد</label><textarea id="reply" maxlength="1000" placeholder="اكتب الرد الذي تريد استخدامه..."></textarea></div><button class="btn primary" id="addRule">＋ إضافة القاعدة</button></div><aside class="panel"><h2>قواعد الرد المحفوظة</h2><p class="sub">يمكنك إضافة القواعد ومراجعتها وحذفها، وستبقى محفوظة على هذا المتصفح.</p><div class="rules" id="rules"><div class="empty">لا توجد قواعد حتى الآن.</div></div></aside></section>
 <section id="security" class="layout hidden">
-<div class="panel wide"><h2>الخصوصية والحماية</h2><p class="sub">لا توجد شاشة دخول منفصلة داخل الاستوديو؛ اتصال واتساب يتطلب جلسة المالك الحالية في NEXUS. مكتبة الصور والردود ما زالت محفوظة محليًا في هذا المتصفح.</p>
+<div class="panel wide"><h2>الخصوصية والحماية</h2><p class="sub">لا توجد شاشة دخول منفصلة داخل الاستوديو؛ اتصال واتساب يتطلب جلسة المالك الحالية في NEXUS. مكتبة الصور والجدولة تُدار من السيرفر. قوالب الرد محفوظة محليًا حتى تأكيد سياسة الخصوصية.</p>
 <div class="rules">
 <div class="rule"><div><b>لا يوجد تسجيل دخول</b><small>لا نطلب بريدًا إلكترونيًا أو كلمة مرور لاستخدام أدوات الاستوديو.</small></div><span class="green">مباشر</span></div>
-<div class="rule"><div><b>خصوصية الصور</b><small>صور المكتبة تبقى محليًا في هذا المتصفح ولا تُرفع إلى خادم.</small></div><span class="green">محلي</span></div>
+<div class="rule"><div><b>خصوصية الصور</b><small>الصور تُرفع إلى السيرفر وتُحفظ مشفّرة بعد المعالجة.</small></div><span class="green">محلي</span></div>
 <div class="rule"><div><b>خصوصية واتساب</b><small>QR حقيقي بموافقة المالك فقط؛ لا نطلب Cookies أو ملفات جلسة ولا نقرأ المحادثات أو جهات الاتصال.</small></div><span class="muted">غير متصل</span></div>
 </div></div>
 <div class="panel wide"><h2>مصفوفة الصلاحيات</h2><p class="sub">ما يسمح به NEXUS وما يمنعه دائمًا.</p>
 <table class="tbl"><thead><tr><th>الميزة</th><th>الحالة</th></tr></thead><tbody>
 <tr><td>إدارة مكتبة الصور</td><td><span class="tag">مسموح</span></td></tr>
-<tr><td>جدولة معاينة الصور</td><td><span class="tag">مسموح</span></td></tr>
+<tr><td>جدولة تغيير صورة الحساب فعليًا</td><td><span class="tag">مسموح</span></td></tr>
 <tr><td>إعداد الردود الجاهزة</td><td><span class="tag">مسموح</span></td></tr>
 <tr><td>ربط الجهاز عبر QR بموافقة المالك</td><td><span class="tag cond">مرحلة الربط</span></td></tr>
-<tr><td>تغيير صورة واتساب تلقائيًا</td><td><span class="tag cond">فقط عبر واجهة رسمية تدعمه</span></td></tr>
+<tr><td>تغيير صورة واتساب تلقائيًا</td><td><span class="tag cond">تجريبي عبر اتصال غير رسمي ويتطلب اختبارًا فعليًا</span></td></tr>
 <tr><td>إرسال ردود تلقائية</td><td><span class="tag cond">فقط عبر واجهة رسمية تدعمه</span></td></tr>
 <tr><td>قراءة المحادثات الخاصة أو جهات الاتصال</td><td><span class="tag no">غير متاح</span></td></tr>
 <tr><td>الوصول إلى كلمات المرور أو التحكم في الحساب</td><td><span class="tag no">غير متاح</span></td></tr>
@@ -58,7 +58,7 @@
 </div>
 <script defer src="/whatsapp-studio/app.js"></script>
 <script defer src="/whatsapp-studio/connection.js"></script>
-<script defer src="/whatsapp-studio/photo-library.js"></script>
+<script defer src="/whatsapp-studio/server-photo-library.js"></script>
 <script defer src="/whatsapp-studio/scheduler.js"></script>
 <script defer src="/whatsapp-studio/quick-replies.js"></script>
 </body></html>
