@@ -4,6 +4,8 @@
   const $ = (s, r = document) => r.querySelector(s);
   const LOG = "nexus-wa-studio-activity", RK = "nexus-wa-studio-reply-rules", SK = "nexus-wa-studio-schedule";
   const DB = "nexus-whatsapp-studio-photos", MAX_LOG = 200, MAX_PHOTOS = 500, MAX_RULES = 100;
+  let waConnectionLabel = "غير متصل";
+  document.addEventListener("nexus:whatsapp-status", (event) => { waConnectionLabel = event.detail?.label || "غير متصل"; renderDash(); });
   const TYPES = ["image/jpeg", "image/png", "image/webp"];
   const read = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch (_) { return d; } };
   const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (_) { return false; } };
@@ -54,23 +56,6 @@
     <label class="btn" for="importFile" style="display:inline-block">اختر ملف النسخة</label><input id="importFile" type="file" accept="application/json" hidden></aside>
     <div class="toast wide" id="backupMsg" aria-live="polite"></div>`);
 
-  /* جدول الصلاحيات داخل تبويب الحماية */
-  const perms = [
-    ["إدارة مكتبة الصور", "ok", "مسموح"], ["جدولة معاينة الصور", "ok", "مسموح"], ["إعداد الردود", "ok", "مسموح"],
-    ["تغيير صورة واتساب تلقائيًا", "cond", "فقط عبر واجهة رسمية تدعمه"],
-    ["إرسال ردود تلقائية", "cond", "فقط عبر واجهة رسمية تدعمه"],
-    ["قراءة المحادثات الخاصة", "no", "غير مسموح"], ["قراءة جهات الاتصال", "no", "غير مسموح"],
-    ["الوصول إلى كلمات المرور", "no", "غير مسموح"], ["التحكم في بقية الحساب", "no", "غير مسموح"]
-  ];
-  const sec = $("#security");
-  if (sec) {
-    const p = document.createElement("div");
-    p.className = "panel wide";
-    p.innerHTML = `<h2>مصفوفة الصلاحيات</h2><p class="sub">ما يسمح به NEXUS وما يمنعه دائمًا.</p><table class="tbl"><thead><tr><th>الميزة</th><th>الحالة</th></tr></thead><tbody>${
-      perms.map(([n, c, l]) => `<tr><td>${esc(n)}</td><td><span class="tag ${c === "ok" ? "" : c}">${esc(l)}</span></td></tr>`).join("")}</tbody></table>`;
-    sec.append(p);
-  }
-
   /* ---------- التبويبات (مع دعم لوحة المفاتيح) ---------- */
   const tabs = [...document.querySelectorAll(".tab")];
   const ids = tabs.map((t) => t.dataset.tab);
@@ -102,7 +87,7 @@
     const cards = [
       [photos + " / " + MAX_PHOTOS, "الصور"], [rules + " / " + MAX_RULES, "قواعد الرد"],
       [sch ? sch.amount + " " + (unit[sch.unit] || "") : "—", "فاصل الجدولة"],
-      ["غير متصل", "حالة واتساب"], [last ? fmt(last.t) : "—", "آخر نشاط"]
+      [waConnectionLabel, "حالة واتساب"], [last ? fmt(last.t) : "—", "آخر نشاط"]
     ];
     box.innerHTML = cards.map(([v, l]) => `<div class="stat"><b style="font-size:17px">${esc(v)}</b><span>${esc(l)}</span></div>`).join("");
   }

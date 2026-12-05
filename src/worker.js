@@ -1,9 +1,22 @@
 import { postfetch, download } from "@postfetch/core";
 import { handleApi as handleAdminApi } from "../public/admin-api.mjs";
 import { handleHealth } from "./health.js";
+import { WhatsAppBackend } from "./whatsapp-container.js";
+import { WhatsAppStorageGateway } from "./whatsapp-storage.js";
+export { WhatsAppBackend, WhatsAppStorageGateway };
 import { getLoginAttemptState, recordLoginFailure, clearLoginFailures, createAdminSession, isAdminSession, revokeAdminSession, adminSessionCookie, clearAdminSessionCookie } from "./admin-auth.js";
 
 export default {
+  async scheduled(_controller, env, ctx) {
+    if (!env.WHATSAPP_BACKEND) return;
+    const id = env.WHATSAPP_BACKEND.idFromName("nexus-whatsapp-studio");
+    const backend = env.WHATSAPP_BACKEND.get(id);
+    ctx.waitUntil((async () => {
+      if (await backend.hasActiveSchedule()) {
+        await backend.fetch(new Request("https://whatsapp.internal/schedule/tick", { method: "POST" }));
+      }
+    })().catch(error => console.error("WhatsApp schedule tick failed:", error?.name || "Error")));
+  },
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === "/api/health") return handleHealth(request, env);
@@ -36,6 +49,23 @@ export default {
     if (url.pathname === "/api/telemetry") return telemetry(request, env);
     if (url.pathname === "/api/site-config" && request.method === "GET") return json(publicSettings(await readSettings(env)), 200);
     if (url.pathname === "/api/admin/login") return adminLogin(request, env);
+
+    // WhatsApp Studio backend is owner-only. The existing HttpOnly admin
+    // session is reused; the Studio itself does not introduce a second login.
+    if (url.pathname.startsWith("/api/whatsapp/")) {
+      const origin = request.headers.get("Origin");
+      if (request.method !== "GET" && (!origin || origin !== url.origin)) {
+        return json({ error: "Origin not allowed." }, 403);
+      }
+      if (!await isAdminSession(request, env.ADMIN_KV)) {
+        return json({ error: "Owner authorization required." }, 401);
+      }
+      if (!env.WHATSAPP_BACKEND) {
+        return json({ error: "WhatsApp backend is not configured." }, 503);
+      }
+      const backendId = env.WHATSAPP_BACKEND.idFromName("nexus-whatsapp-studio");
+      return env.WHATSAPP_BACKEND.get(backendId).fetch(request);
+    }
     if (url.pathname.startsWith("/api/admin/")) return adminApi(request, env, url.pathname);
 
     if (url.pathname === "/api/intent" || url.pathname === "/api/chat") {
