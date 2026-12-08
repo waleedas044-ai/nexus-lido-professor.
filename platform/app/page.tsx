@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowUpLeft, Bot, Boxes, BrainCircuit, Code2, FileText,
   FolderKanban, Gauge, Image as ImageIcon, LayoutDashboard, Menu,
@@ -19,6 +19,105 @@ type ToolItem = {
   statusTone: "preview" | "building";
   icon: LucideIcon;
 };
+
+
+function ConstellationCanvas() {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const context = canvas?.getContext("2d");
+    if (!canvas || !context) return;
+
+    const colors = ["#8052ff", "#ffb829", "#15846e", "#b38cff", "#47b8ff", "#e58cff"];
+    let particles: { x: number; y: number; size: number; phase: number; color: string; speed: number }[] = [];
+    let width = 0;
+    let height = 0;
+    let frame = 0;
+    let raf = 0;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const resize = () => {
+      const bounds = canvas.getBoundingClientRect();
+      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      width = Math.max(1, bounds.width);
+      height = Math.max(1, bounds.height);
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+      context.setTransform(ratio, 0, 0, ratio, 0, 0);
+
+      const count = Math.round(Math.min(1050, Math.max(430, width * height / 245)));
+      particles = Array.from({ length: count }, () => {
+        const angle = Math.random() * Math.PI * 2;
+        const radius = Math.sqrt(Math.random());
+        const edge = 1 + 0.11 * Math.sin(angle * 5) + 0.055 * Math.sin(angle * 9);
+        const x = Math.cos(angle) * radius * edge;
+        const y = Math.sin(angle) * radius * edge * 0.72;
+        return {
+          x: 0.5 + x * 0.43,
+          y: 0.5 + y * 0.43,
+          size: 0.7 + Math.random() * 1.25,
+          phase: Math.random() * Math.PI * 2,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          speed: 0.35 + Math.random() * 0.8
+        };
+      });
+    };
+
+    const draw = () => {
+      context.clearRect(0, 0, width, height);
+      const drift = reducedMotion ? 0 : frame * 0.006;
+      const points = particles.map((particle) => ({
+        x: particle.x * width + Math.sin(drift * particle.speed + particle.phase) * 3.2,
+        y: particle.y * height + Math.cos(drift * particle.speed + particle.phase) * 3.2,
+        size: particle.size,
+        color: particle.color
+      }));
+
+      for (let i = 0; i < points.length; i += 1) {
+        const point = points[i];
+        if (i % 5 === 0) {
+          for (let j = i + 1; j < Math.min(i + 8, points.length); j += 1) {
+            const next = points[j];
+            const dx = point.x - next.x;
+            const dy = point.y - next.y;
+            const distance = Math.hypot(dx, dy);
+            if (distance < 25) {
+              context.globalAlpha = (1 - distance / 25) * 0.12;
+              context.strokeStyle = point.color;
+              context.lineWidth = 0.55;
+              context.beginPath();
+              context.moveTo(point.x, point.y);
+              context.lineTo(next.x, next.y);
+              context.stroke();
+            }
+          }
+        }
+        context.globalAlpha = 0.48 + 0.38 * (0.5 + 0.5 * Math.sin(drift + particles[i].phase));
+        context.fillStyle = point.color;
+        context.beginPath();
+        context.moveTo(point.x, point.y - point.size);
+        context.lineTo(point.x + point.size, point.y + point.size);
+        context.lineTo(point.x - point.size, point.y + point.size);
+        context.closePath();
+        context.fill();
+      }
+      context.globalAlpha = 1;
+      frame += 1;
+      if (!reducedMotion) raf = window.requestAnimationFrame(draw);
+    };
+
+    resize();
+    draw();
+    window.addEventListener("resize", resize);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.removeEventListener("resize", resize);
+    };
+  }, []);
+
+  return <canvas ref={canvasRef} className="v3ConstellationCanvas" aria-hidden="true" />;
+}
 
 const groups: { label: string; items: NavItem[] }[] = [
   { label: "مساحة العمل", items: [
@@ -238,14 +337,9 @@ export default function Home() {
               </div>
             </div>
 
-            <div className="v3CoreVisual" aria-label="رسم تجريدي لنواة NEXUS">
-              <div className="v3Orbit v3OrbitOne" />
-              <div className="v3Orbit v3OrbitTwo" />
-              <div className="v3Orbit v3OrbitThree" />
-              <div className="v3CoreGlow" />
-              <div className="v3Core"><span>N</span><small>NEXUS CORE</small></div>
-              <div className="v3FloatTag v3FloatTop">THINK <b>↗</b></div>
-              <div className="v3FloatTag v3FloatBottom">CREATE <b>✦</b></div>
+            <div className="v3CoreVisual" aria-label="سحابة جزيئات متحركة تمثل ذكاء NEXUS LIDO">
+              <ConstellationCanvas />
+              <div className="v3ConstellationWordmark"><span>N</span><b>NEXUS LIDO</b><small>PROFESSOR · V3</small></div>
             </div>
 
             <div className="v3HeroFoot">
