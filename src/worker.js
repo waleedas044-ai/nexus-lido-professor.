@@ -718,7 +718,9 @@ async function featureGate(path, env) {
 const DOWNLOAD_QUALITIES = new Set([360, 720, 1080]);
 const DOWNLOAD_HOSTS = [
   "tiktok.com", "youtube.com", "youtu.be", "instagram.com",
-  "facebook.com", "fb.watch", "x.com", "twitter.com"
+  "facebook.com", "fb.watch", "x.com", "twitter.com",
+  "linkedin.com", "pin.it", "pinterest.com", "reddit.com",
+  "redd.it", "soundcloud.com", "spotify.com", "open.spotify.com"
 ];
 
 function isAllowedSocialPost(value) {
@@ -765,20 +767,41 @@ function safeDownloadFilename(value, fallback) {
 }
 
 function downloadFailure(error) {
-  const reason = String(error?.reason || error?.cause?.reason || "");
+  const reason = String(error?.reason || error?.cause?.reason || "").toLowerCase();
+  const code = String(error?.code || error?.cause?.code || "").toLowerCase();
   const messages = {
     private: "هذا المنشور خاص ولا يمكن الوصول إليه.",
-    loginRequired: "المنصة تطلب تسجيل الدخول لهذا المنشور. لا نحاول تجاوز ذلك.",
-    ageRestricted: "المنصة تقيّد الوصول إلى هذا المحتوى.",
+    loginrequired: "المنصة تطلب تسجيل الدخول لهذا المنشور. لا نحاول تجاوز ذلك.",
+    "login-required": "المنصة تطلب تسجيل الدخول لهذا المنشور. لا نحاول تجاوز ذلك.",
+    agerestricted: "المنصة تقيّد الوصول إلى هذا المحتوى.",
+    "age-restricted": "المنصة تقيّد الوصول إلى هذا المحتوى.",
     deleted: "المنشور لم يعد متاحًا.",
-    notFound: "لم يتم العثور على المنشور.",
-    rateLimited: "المنصة أوقفت الطلب مؤقتًا. حاول لاحقًا.",
-    unavailable: "المحتوى غير متاح للتنزيل حاليًا."
+    notfound: "لم يتم العثور على المنشور.",
+    "not-found": "لم يتم العثور على المنشور.",
+    ratelimited: "المنصة أوقفت الطلب مؤقتًا. انتظر قليلًا ثم حاول مرة أخرى.",
+    "rate-limited": "المنصة أوقفت الطلب مؤقتًا. انتظر قليلًا ثم حاول مرة أخرى.",
+    unavailable: "المحتوى غير متاح للتنزيل حاليًا.",
+    unsupported: "نوع الرابط أو المنصة غير مدعوم حاليًا.",
+    "unsupported-platform": "نوع الرابط أو المنصة غير مدعوم حاليًا."
   };
-  const status = Number(error?.status);
+  const status = Number(error?.status || error?.cause?.status);
+  const message = messages[reason] || messages[code];
+  const safeStatus = status >= 400 && status <= 599 ? status : 502;
+  if (!message) {
+    console.error("Media extraction failed:", {
+      name: String(error?.name || "Error").slice(0, 60),
+      code: code.slice(0, 60),
+      reason: reason.slice(0, 60),
+      status: safeStatus
+    });
+  }
   return json({
-    error: messages[reason] || "تعذّر استخراج الوسائط من هذا الرابط. تأكد أنه منشور عام ومتاح."
-  }, status >= 400 && status <= 599 ? status : 502);
+    error: message || (safeStatus === 429
+      ? "المنصة أوقفت الطلب مؤقتًا. انتظر قليلًا ثم حاول مرة أخرى."
+      : safeStatus === 404
+        ? "لم يتم العثور على وسائط عامة في الرابط. تأكد أن الرابط لمنشور متاح."
+        : "تعذّر استخراج الوسائط. قد يكون الرابط غير مدعوم أو أن المنصة رفضت الطلب مؤقتًا؛ جرّب رابط منشور عام آخر.")
+  }, safeStatus);
 }
 
 async function resolveSocialMedia(request, env, url, shouldDownload) {
