@@ -6,6 +6,11 @@ import { createTenantStore } from "./tenant-store.js";
 const TENANT_PATTERN = /^[A-Za-z0-9_-]{1,128}$/;
 const MAX_RULES = 100;
 const DEDUPE_TTL_MS = 5 * 60 * 1000;
+const SEND_QUEUE_LIMIT = 100;
+const SEND_MIN_GAP_MS = 1200;
+const REPLY_COOLDOWN_MS = 30 * 1000;
+const RECONNECT_BASE_MS = 3000;
+const RECONNECT_MAX_MS = 5 * 60 * 1000;
 const REGISTRY_STORE = createTenantStore("nexus-whatsapp-registry");
 let registryQueue = Promise.resolve();
 
@@ -57,7 +62,7 @@ export class TenantWhatsAppManager {
       if (this.#sessions.size >= this.#maxSessions) throw new Error("WhatsApp session capacity reached.");
       session = { tenantId, socket: null, connecting: null, generation: 0, status: "disconnected",
         qrDataUrl: null, connectedAt: null, lastError: null, reconnectTimer: null,
-        recentMessageIds: new Map(), store: createTenantWhatsAppStore(tenantId) };
+        recentMessageIds: new Map(), replyCooldown: new Map(), sendTail: Promise.resolve(), sendQueueSize: 0, lastSendAt: 0, reconnectAttempts: 0, store: createTenantWhatsAppStore(tenantId) };
       this.#sessions.set(tenantId, session);
     }
     return session || null;
@@ -66,7 +71,31 @@ export class TenantWhatsAppManager {
   status(tenantId) {
     const s = this.#tenant(tenantId, false);
     if (!s) return { connection: "disconnected", qrDataUrl: null, connectedAt: null, lastError: null, whatsappConnected: false };
-    return { connection: s.status, qrDataUrl: s.qrDataUrl, connectedAt: s.connectedAt, lastError: s.lastError, whatsappConnected: s.status === "connected" };
+    return { connection: s.status, qrDataUrl: s.qrDataUrl, connectedAt: s.connectedAt, lastError: s.lastError, whatsappConnected: s.status === "connected", sendQueueSize: s.sendQueueSize };
+  }
+
+  #enqueueSend(s, task) {
+    if (s.sendQueueSize >= SEND_QUEUE_LIMIT) return Promise.reject(new Error("send_queue_full"));
+    s.sendQueueSize += 1;
+    const run = s.sendTail.catch(() => {}).then(async () => {
+      const wait = Math.max(0, SEND_MIN_GAP_MS - (Date.now() - s.lastSendAt));
+      if (wait) await new Promise(resolve => setTimeout(resolve, wait));
+      const result = await task();
+      s.lastSendAt = Date.now();
+      return result;
+    });
+    s.sendTail = run.finally(() => { s.sendQueueSize = Math.max(0, s.sendQueueSize - 1); });
+    return run;
+  }
+
+  async setProfilePicture(tenantId, image) {
+    const s = this.#tenant(tenantId, false);
+    if (!s?.socket || s.status !== "connected" || !s.socket.user?.id) throw new Error("tenant_not_connected");
+    const socket = s.socket;
+    return this.#enqueueSend(s, async () => {
+      if (s.socket !== socket || s.status !== "connected") throw new Error("tenant_not_connected");
+      await socket.updateProfilePicture(socket.user.id, image);
+    });
   }
 
   async #handleIncomingMessage(s, socket, message, generation) {
@@ -126,7 +155,7 @@ export class TenantWhatsAppManager {
           try { s.qrDataUrl = await this.#qrRenderer(update.qr, { errorCorrectionLevel: "M", margin: 2, width: 280 }); s.status = "qr"; }
           catch { s.lastError = "تعذّر تجهيز رمز QR."; }
         }
-        if (update.connection === "open") { s.status = "connected"; s.qrDataUrl = null; s.connectedAt = new Date().toISOString(); s.lastError = null; }
+        if (update.connection === "open") { s.reconnectAttempts = 0; s.status = "connected"; s.qrDataUrl = null; s.connectedAt = new Date().toISOString(); s.lastError = null; }
         if (update.connection === "close") {
           const code = update.lastDisconnect?.error?.output?.statusCode;
           s.status = "disconnected"; s.qrDataUrl = null; s.socket = null;
@@ -150,12 +179,12 @@ export class TenantWhatsAppManager {
 
   #scheduleReconnect(s, generation) {
     if (s.reconnectTimer || generation !== s.generation) return;
-    s.reconnectTimer = setTimeout(async () => {
+    const delay = Math.min(RECONNECT_BASE_MS * (2 ** Math.min(s.reconnectAttempts, 7)), RECONNECT_MAX_MS);\n    s.reconnectAttempts += 1;\n    s.reconnectTimer = setTimeout(async () => {
       s.reconnectTimer = null;
       if (generation !== s.generation || s.socket || s.status === "connected") return;
       const enabled = await s.store.read("whatsapp/auto-connect").catch(() => null);
       if (enabled?.toString("utf8") === "1") { try { await this.connect(s.tenantId); } catch { /* next explicit connect can retry */ } }
-    }, 3000);
+    }, delay);
     s.reconnectTimer.unref?.();
   }
 
