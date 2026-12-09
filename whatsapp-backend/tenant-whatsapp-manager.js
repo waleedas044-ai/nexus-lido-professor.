@@ -179,7 +179,9 @@ export class TenantWhatsAppManager {
 
   #scheduleReconnect(s, generation) {
     if (s.reconnectTimer || generation !== s.generation) return;
-    const delay = Math.min(RECONNECT_BASE_MS * (2 ** Math.min(s.reconnectAttempts, 7)), RECONNECT_MAX_MS);\n    s.reconnectAttempts += 1;\n    s.reconnectTimer = setTimeout(async () => {
+    const delay = Math.min(RECONNECT_BASE_MS * (2 ** Math.min(s.reconnectAttempts, 7)), RECONNECT_MAX_MS);
+    s.reconnectAttempts += 1;
+    s.reconnectTimer = setTimeout(async () => {
       s.reconnectTimer = null;
       if (generation !== s.generation || s.socket || s.status === "connected") return;
       const enabled = await s.store.read("whatsapp/auto-connect").catch(() => null);
