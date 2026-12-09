@@ -84,7 +84,7 @@ export class TenantWhatsAppManager {
       s.lastSendAt = Date.now();
       return result;
     });
-    s.sendTail = run.finally(() => { s.sendQueueSize = Math.max(0, s.sendQueueSize - 1); });
+    s.sendTail = run.then(() => undefined, () => undefined).finally(() => { s.sendQueueSize = Math.max(0, s.sendQueueSize - 1); });
     return run;
   }
 
