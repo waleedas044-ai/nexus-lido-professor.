@@ -6,7 +6,7 @@
  --radius-lg:30px;--radius-md:22px;--radius-sm:14px;--maxw:1320px;
 }
 body{background:radial-gradient(ellipse at 50% -20%,#27325b66,transparent 50%),var(--bg);letter-spacing:.005em}
-.ambient{z-index:0;background:radial-gradient(ellipse 48% 40% at 12% 8%,#5369ff22,transparent 65%),radial-gradient(ellipse 45% 42% at 92% 50%,#d5a45c14,transparent 65%),linear-gradient(180deg,#090d18,var(--bg) 48%);overflow:hidden}
+.ambient{z-index:-1;background:radial-gradient(ellipse 48% 40% at 12% 8%,#5369ff22,transparent 65%),radial-gradient(ellipse 45% 42% at 92% 50%,#d5a45c14,transparent 65%),linear-gradient(180deg,#090d18,var(--bg) 48%);overflow:hidden}
 .ambient:before,.ambient:after{content:"";position:absolute;width:42vw;height:42vw;min-width:300px;min-height:300px;border:1px solid #aabaff12;border-radius:50%;filter:blur(.2px);animation:ambientOrbit 38s linear infinite}
 .ambient:before{top:8%;left:-18%;box-shadow:0 0 100px #6477ff0b,inset 0 0 90px #6477ff0b}
 .ambient:after{right:-22%;top:42%;width:54vw;height:54vw;animation-direction:reverse;animation-duration:52s}
@@ -62,3 +62,8 @@ body{background:radial-gradient(ellipse at 50% -20%,#27325b66,transparent 50%),v
 @media(max-width:980px){.tools{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{min-height:680px}}
 @media(max-width:680px){.header{top:7px;width:calc(100% - 16px);margin-top:7px;padding:9px 10px}.brand-mark{width:32px;height:32px}.hero{min-height:680px;padding:26px 22px;border-radius:23px}.hero:before{background:linear-gradient(90deg,#070a12ed,#070a12ad 70%,#070a1266),linear-gradient(0deg,#070a12d9,transparent 70%)}.hero h1{font-size:clamp(43px,12vw,64px)}.hero-strip{gap:18px}.hero-stat{min-width:calc(50% - 12px)}.tools{grid-template-columns:1fr}.tool{min-height:180px}.section{padding:62px 0}.cta{padding:24px;align-items:flex-start;flex-direction:column}}
 @media(prefers-reduced-motion:reduce){.ambient:before,.ambient:after,.hero-art,.hero:after,.hero-copy{animation:none!important;transform:none!important}}
+
+/* Progressive entrance reveals; content stays visible when motion APIs are unavailable */
+.reveal{opacity:0;transform:translateY(20px);transition:opacity .75s ease,transform .75s cubic-bezier(.2,.8,.2,1)}
+.reveal.is-visible{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
