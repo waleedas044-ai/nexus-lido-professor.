@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/nexus-redesign.css">
 <link rel="preload" href="/media/cairo.woff2" as="font" type="font/woff2" crossorigin>
 <style>@font-face{font-family:Cairo;src:url("/media/cairo.woff2") format("woff2");font-style:normal;font-weight:400 900;font-display:swap}</style>
 <style>
@@ -372,7 +373,7 @@ img{ max-width: 100%; display: block; }
 
 <header class="header">
   <a class="brand" href="/">
-    <span class="brand-mark">N</span>
+    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64" role="img"><path d="M12 22 20 12h24l8 10-4 26-16 7-16-7z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="m17 27 10 4 5-4 5 4 10-4M22 38l7 5 6-5 7 5M25 18l7 5 7-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 32h4m8 0h4" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></span>
     <span>NEXUS LIDO<small>PROFESSOR</small></span>
   </a>
   <button class="menu-btn" id="menuBtn" aria-label="فتح القائمة" aria-expanded="false">☰</button>
@@ -381,7 +382,6 @@ img{ max-width: 100%; display: block; }
     <a href="#changelog">التحديثات</a>
     <a href="#faq">المساعدة</a>
     <a href="#status">الحالة</a>
-    <a href="/admin.html" class="admin">الإدارة</a>
   </nav>
   <div class="head-actions">
     <button class="kbd-hint" id="paletteBtn" type="button"><span>ابحث عن أي شيء</span><kbd>Ctrl</kbd><kbd>K</kbd></button>
@@ -424,19 +424,19 @@ img{ max-width: 100%; display: block; }
   <section class="hero">
     <img class="hero-art" src="/media/hero.webp" alt="صورة ليدو الأصلية — الشخصية المقنّعة وسط الحلقات الذهبية والدخان" fetchpriority="high">
     <div class="hero-copy">
-      <div class="eyebrow"><span class="pulse"></span> مساحة ليدو الإبداعية</div>
-      <h1>فكّرك في مكان واحد،<br>ونفّذه <em>بلا تنقّل.</em></h1>
-      <p>محادثة، ملفات، صور، وكود — كل أداة توصل اللي بعدها مباشرة، وبتفضل في نفس السياق من أول فكرة لحد التنفيذ.</p>
+      <div class="eyebrow"><span class="pulse"></span> NEXUS AI · YOUR CREATIVE SPACE</div>
+      <h1>فكرتك تبدأ هنا.<br>والإمكانيات <em>بلا حدود.</em></h1>
+      <p>مساحة ذكية تجمع المحادثة والإبداع والتعلّم والإنتاجية. اكتب، افهم، ابتكر، وطوّر أفكارك بأدوات سهلة في مكان واحد.</p>
       <div class="actions">
         <a class="btn primary" href="/chat.html">ابدأ مع LIDO AI</a>
         <a class="btn" href="#tools">استكشف الأدوات</a>
         <button class="btn" id="heroPaletteBtn" type="button">ابحث بالأوامر <kbd style="font:700 10px var(--mono);border:1px solid #ffffff3a;border-radius:5px;padding:1px 6px;margin-inline-start:4px">⌘K</kbd></button>
       </div>
       <div class="hero-strip">
-        <div class="hero-stat"><b data-count="8">0</b><span>أدوات متصلة</span></div>
-        <div class="hero-stat"><b data-count="12">0</b><span>لغة مدعومة</span></div>
+        <div class="hero-stat"><b>AI</b><span>مساعد ذكي متعدد الاستخدامات</span></div>
+        <div class="hero-stat"><b>∞</b><span>أفكار تستحق التجربة</span></div>
         <div class="hero-stat"><b>24/7</b><span>جاهز وقتما تحتاج</span></div>
-        <div class="hero-stat"><b data-count="0" data-suffix="ms">0</b><span>زمن استجابة الواجهة</span></div>
+        <div class="hero-stat"><b>FREE</b><span>أدوات مجانية متاحة للجميع</span></div>
       </div>
     </div>
   </section>
@@ -446,8 +446,8 @@ img{ max-width: 100%; display: block; }
     <div class="section-head">
       <div>
         <span class="label">مساحة العمل</span>
-        <h2>كل أدواتك في مكان واحد</h2>
-        <p>اختر نقطة البداية، أو ابحث عن الأداة اللي محتاجها — أو افتح لوحة الأوامر وابدأ بالكتابة مباشرة.</p>
+        <h2>كل ما تحتاجه لصناعة شيء مميز</h2>
+        <p>ابدأ بالمحادثة، أنشئ محتوى، تعامل مع ملفاتك، أو طوّر مشروعك — من مساحة واحدة.</p>
       </div>
       <input class="search" id="toolSearch" type="search" placeholder="ابحث عن أداة…" aria-label="ابحث عن أداة">
     </div>
@@ -501,12 +501,12 @@ img{ max-width: 100%; display: block; }
         <p>انتقل إلى الملفات والأدوات المتاحة للتحميل.</p>
         <span class="go">افتح المركز</span>
       </a>
-      <a class="tool" href="/admin.html" data-search="إدارة لوحة تحكم إعدادات" data-shortcut="8">
-        <span class="kbdtag">8</span>
-        <span class="tool-icon">⚙</span>
-        <h3>مركز الإدارة</h3>
-        <p>إدارة إعدادات المنصة ومتابعة وظائفها.</p>
-        <span class="go">لوحة الإدارة</span>
+      <a class="tool creator-tool" href="/chat.html" data-search="creator كتابة تلخيص ترجمة شرح أفكار محتوى ذكاء اصطناعي" data-shortcut="8">
+        <span class="kbdtag">NEW</span>
+        <span class="tool-icon">✦</span>
+        <h3>NEXUS CREATOR</h3>
+        <p>حوّل النصوص والأفكار إلى كتابة وملخصات وترجمات وشروحات وخطط عملية بمساعدة الذكاء الاصطناعي.</p>
+        <span class="go">ابدأ مجانًا</span>
       </a>
     </div>
     <div class="empty" id="emptyState">مفيش أداة مطابقة لبحثك. جرّب كلمة تانية أو افتح لوحة الأوامر.</div>
@@ -517,15 +517,15 @@ img{ max-width: 100%; display: block; }
     <div class="section-head">
       <div>
         <span class="label">تجربة الاستخدام</span>
-        <h2>تجربة أذكى، من غير تعقيد</h2>
+        <h2>أدوات واضحة. إمكانيات أوسع.</h2>
         <p>واجهة تجمع الوصول السريع والتنظيم والوضوح على الكمبيوتر والموبايل.</p>
       </div>
     </div>
     <div class="benefits">
       <div class="feature-main">
         <div>
-          <span class="label">مساحة واحدة متصلة</span>
-          <h3>من الفكرة إلى التنفيذ</h3>
+          <span class="label">هدف NEXUS</span>
+          <h3>ذكاء يساعدك على الإنجاز</h3>
           <p>ابدأ بسؤال في المحادثة، انتقل بنفس الفكرة إلى الملفات أو الكود، وارجع لأدواتك من نفس الواجهة من غير ما تفقد السياق.</p>
         </div>
         <a class="btn" href="/chat.html">ابدأ الآن</a>
@@ -552,7 +552,7 @@ img{ max-width: 100%; display: block; }
     <div class="section-head">
       <div>
         <span class="label">حالات استخدام</span>
-        <h2>سيناريوهات شائعة داخل نكسس</h2>
+        <h2>مصمّم لمواقف الحياة اليومية</h2>
         <p>أمثلة لطريقة استخدام الأدوات معًا، مش شهادات من مستخدمين حقيقيين — مجرد سيناريوهات توضيحية.</p>
       </div>
     </div>
@@ -596,8 +596,8 @@ img{ max-width: 100%; display: block; }
     <div class="section-head">
       <div>
         <span class="label">حالة الخدمة</span>
-        <h2>كل الخدمات بتتابَع لحظيًا</h2>
-        <p>نظرة سريعة على حالة الأقسام الرئيسية في نكسس.</p>
+        <h2>خدمات NEXUS الأساسية</h2>
+        <p>استخدم الأدوات المتاحة حسب حالة الخدمة وإعدادات حسابك.</p>
       </div>
       <a class="btn" href="#status" id="refreshStatus" type="button">تحديث الحالة</a>
     </div>
@@ -618,7 +618,7 @@ img{ max-width: 100%; display: block; }
         <div class="status-left"><span class="dot warn"></span><div><div class="status-name">مركز التحميل</div><div class="status-sub">بطء طفيف على بعض الملفات الكبيرة</div></div></div>
         <span class="status-badge warn">تحت المراقبة</span>
       </div>
-      <div class="status-foot"><span>آخر تحديث: الآن</span><span>سجل الأعطال متاح من لوحة الإدارة</span></div>
+      <div class="status-foot"><span>آخر تحديث: الآن</span><span>تُدار الخدمات الأساسية من الخادم</span></div>
     </div>
   </section>
 
@@ -684,12 +684,11 @@ img{ max-width: 100%; display: block; }
 
 <footer class="wrap footer">
   <strong>NEXUS LIDO PROFESSOR</strong>
-  <span>مساحة للإبداع والتفكير والعمل.</span>
+  <span>ذكاء اصطناعي وأدوات عملية تساعد الجميع على التعلّم والإبداع والإنجاز.</span>
   <div class="footer-links">
 
     <a href="#changelog">التحديثات</a>
     <a href="#faq">المساعدة</a>
-    <a href="/admin.html">الإدارة</a>
   </div>
   <span>© LIDO</span>
 </footer>
@@ -818,8 +817,7 @@ img{ max-width: 100%; display: block; }
     { title: "مركز الملفات", desc: "افتح ملفاتك واستخرج المعلومات", icon: "▤", href: "/files.html", key: "ملفات مستندات pdf" },
     { title: "محرر الأكواد", desc: "اكتب الأكواد وراجعها", icon: "⌘", href: "/code.html", key: "كود برمجة محرر" },
     { title: "مركز التحميل", desc: "الملفات والأدوات المتاحة للتحميل", icon: "⇩", href: "/download.html", key: "تحميل تنزيل" },
-    { title: "مركز الإدارة", desc: "إعدادات المنصة ومتابعتها", icon: "⚙", href: "/admin.html", key: "إدارة لوحة تحكم" },
-    { title: "تبديل المظهر", desc: "التبديل بين الداكن والفاتح", icon: "◐", action: () => $("#themeBtn").click(), key: "مظهر داكن فاتح theme" },
+        { title: "تبديل المظهر", desc: "التبديل بين الداكن والفاتح", icon: "◐", action: () => $("#themeBtn").click(), key: "مظهر داكن فاتح theme" },
     { title: "اختصارات لوحة المفاتيح", desc: "عرض كل الاختصارات المتاحة", icon: "⌨", action: () => openShortcuts(), key: "اختصارات كيبورد shortcuts" },
     { title: "حالة الخدمات", desc: "الانتقال لقسم الحالة اللحظية", icon: "●", href: "#status", key: "حالة الخدمة status" },
     { title: "الأسئلة الشائعة", desc: "إجابات على أكثر الأسئلة تكرارًا", icon: "؟", href: "#faq", key: "اسئلة شائعة faq" },
