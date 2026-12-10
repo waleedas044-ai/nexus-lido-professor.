@@ -899,5 +899,18 @@ img{ max-width: 100%; display: block; }
   });
 })();
 </script>
+<script>
+(() => {
+  const targets = document.querySelectorAll('.section-head, .tool, .feature-main, .feature-side, .case, .step, .status-panel, .change, .faq-item, .cta');
+  if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  targets.forEach((el, i) => { el.classList.add('reveal'); el.style.transitionDelay = (i % 4) * 65 + 'ms'; });
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) { entry.target.classList.add('is-visible'); observer.unobserve(entry.target); }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -35px 0px' });
+  targets.forEach(el => observer.observe(el));
+})();
+</script>
 </body>
 </html>
