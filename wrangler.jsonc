@@ -30,21 +30,13 @@
   },
   "secrets": {
     "required": [
-      "GEMINI_API_KEY",
-      "WHATSAPP_BACKEND_TOKEN"
+      "GEMINI_API_KEY"
     ]
   },
-  "triggers": { "crons": ["*/5 * * * *"] },
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
     "run_worker_first": true
-  },
-  "exports": {
-    "WhatsAppBackend": {
-      "type": "durable-object",
-      "state": "deleted"
-    }
   },
   "previews": {
     "vars": {

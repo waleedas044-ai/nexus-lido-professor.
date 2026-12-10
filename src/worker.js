@@ -3,39 +3,7 @@ import { handleApi as handleAdminApi } from "../public/admin-api.mjs";
 import { handleHealth } from "./health.js";
 import { getLoginAttemptState, recordLoginFailure, clearLoginFailures, createAdminSession, isAdminSession, revokeAdminSession, adminSessionCookie, clearAdminSessionCookie } from "./admin-auth.js";
 
-const DEFAULT_WHATSAPP_BACKEND_URL = "https://nexus-lido.freesrv.com";
-
-// Resolve the single trusted Wispbyte origin. Dashboard values may accidentally
-// contain quotes, whitespace, or a copied health-path; normalize those safely.
-function whatsappBackendBase(env) {
-  const raw = String(env.WHATSAPP_BACKEND_URL || "").trim().replace(/^["']|["']$/g, "");
-  try {
-    const parsed = new URL(raw || DEFAULT_WHATSAPP_BACKEND_URL);
-    if (parsed.protocol !== "https:" ||
-        parsed.hostname.toLowerCase() !== "nexus-lido.freesrv.com" ||
-        parsed.username || parsed.password || parsed.search || parsed.hash ||
-        (parsed.port && parsed.port !== "443")) {
-      throw new Error("Invalid WhatsApp backend origin");
-    }
-    return parsed;
-  } catch {
-    // Never forward the service token to an arbitrary host because of a bad
-    // dashboard value. Fall back only to this project's known Wispbyte host.
-    return new URL(DEFAULT_WHATSAPP_BACKEND_URL);
-  }
-}
-
 export default {
-  async scheduled(_controller, env, ctx) {
-    if (!env.WHATSAPP_BACKEND_TOKEN) return;
-    ctx.waitUntil((async () => {
-      const target = new URL("/schedule/tick", whatsappBackendBase(env));
-      await fetch(target, {
-        method: "POST",
-        headers: { Authorization: "Bearer " + env.WHATSAPP_BACKEND_TOKEN }
-      });
-    })().catch(error => console.error("WhatsApp schedule tick failed:", error?.name || "Error")));
-  },
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === "/api/health") return handleHealth(request, env);
@@ -69,39 +37,6 @@ export default {
     if (url.pathname === "/api/site-config" && request.method === "GET") return json(publicSettings(await readSettings(env)), 200);
     if (url.pathname === "/api/admin/login") return adminLogin(request, env);
 
-    // WhatsApp Studio backend is owner-only. The existing HttpOnly admin
-    // session is reused; the Studio itself does not introduce a second login.
-    if (url.pathname.startsWith("/api/whatsapp/")) {
-      const origin = request.headers.get("Origin");
-      if (request.method !== "GET" && (!origin || origin !== url.origin)) {
-        return json({ error: "Origin not allowed." }, 403);
-      }
-      if (!await isAdminSession(request, env.ADMIN_KV)) {
-        return json({ error: "Owner authorization required." }, 401);
-      }
-      if (!env.WHATSAPP_BACKEND_TOKEN) {
-        return json({ error: "WhatsApp backend is not configured." }, 503);
-      }
-      let backendUrl;
-      try {
-        backendUrl = new URL(url.pathname.replace(/^\/api\/whatsapp/, "") || "/", whatsappBackendBase(env));
-        backendUrl.search = url.search;
-        if (backendUrl.protocol !== "https:") return json({ error: "WhatsApp backend must use HTTPS." }, 503);
-      } catch {
-        return json({ error: "WhatsApp backend URL is invalid." }, 503);
-      }
-      const headers = new Headers(request.headers);
-      headers.delete("cookie");
-      headers.delete("host");
-      headers.set("Authorization", "Bearer " + env.WHATSAPP_BACKEND_TOKEN);
-      const init = { method: request.method, headers, redirect: "manual" };
-      if (request.method !== "GET" && request.method !== "HEAD") init.body = request.body;
-      try {
-        return await fetch(new Request(backendUrl, init));
-      } catch {
-        return json({ error: "تعذّر الاتصال بخدمة واتساب الخارجية." }, 502);
-      }
-    }
     if (url.pathname.startsWith("/api/admin/")) return adminApi(request, env, url.pathname);
 
     if (url.pathname === "/api/intent" || url.pathname === "/api/chat") {
