@@ -67,3 +67,41 @@ body{background:radial-gradient(ellipse at 50% -20%,#27325b66,transparent 50%),v
 .reveal{opacity:0;transform:translateY(20px);transition:opacity .75s ease,transform .75s cubic-bezier(.2,.8,.2,1)}
 .reveal.is-visible{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
+
+
+/* Homepage refinement: calmer typography, useful free-service placement, and contact */
+.hero{min-height:clamp(500px,68vh,650px);padding:clamp(26px,5vw,64px)}
+.hero-copy{max-width:590px}
+.hero h1{font-family:Cairo,system-ui,sans-serif;font-size:clamp(34px,4.4vw,58px);line-height:1.35;letter-spacing:0;margin:15px 0 12px}
+.hero h1 em{background:none;color:#f0cf96;-webkit-text-fill-color:currentColor}
+.hero p{font-size:clamp(14px,1.2vw,16px);line-height:2;color:#e2e6ef;max-width:540px}
+.hero-strip{display:none}
+.hero-note{display:flex;align-items:center;gap:12px;margin-top:28px;padding-top:18px;border-top:1px solid #ffffff24;color:#c6cede;font-size:13px;line-height:1.9}
+.free-service{position:relative;z-index:2;margin-top:22px;margin-bottom:22px;padding:20px 24px;display:flex;align-items:center;gap:18px;border:1px solid #d8bd8050;border-radius:22px;background:linear-gradient(105deg,#1a1d2a,#111724 70%,#1c1b25);box-shadow:0 16px 45px #0004}
+.free-service-icon{width:48px;height:48px;flex:none;display:grid;place-items:center;border-radius:15px;background:linear-gradient(145deg,#f0d5a0,#9f7a4e);color:#17141a;font-size:24px}
+.free-service-copy{flex:1;min-width:0}
+.free-kicker{font-size:11px;font-weight:800;color:#e8c98f}
+.free-service h2{margin:2px 0 3px;font:800 19px Montserrat,Cairo,sans-serif;letter-spacing:.015em;color:#f7f2e8}
+.free-service p{margin:0;color:#b9c2d1;font-size:12.5px;line-height:1.8}
+.free-service .btn{white-space:nowrap}
+.contact-area{margin-top:12px;margin-bottom:22px;padding:28px 30px;display:flex;align-items:center;justify-content:space-between;gap:24px;border:1px solid #d6e0ff20;border-radius:24px;background:linear-gradient(120deg,#141b29,#0e131e);box-shadow:0 18px 55px #0003}
+.contact-copy h2{margin:7px 0 5px;font-size:clamp(22px,3vw,30px)}
+.contact-copy p{margin:0;color:var(--muted);font-size:13px;line-height:1.9}
+.contact-whatsapp{min-width:190px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:15px 22px;border:1px solid #72e0c033;border-radius:18px;background:#72e0c00b}
+.whatsapp-mark{width:48px;height:48px;display:grid;place-items:center;border-radius:50%;background:#25d366;color:white}
+.whatsapp-mark svg{width:31px;height:31px}
+.contact-handle{font:700 15px "JetBrains Mono",monospace;letter-spacing:.02em;color:#f4f6fb;direction:ltr}
+.contact-caption{font-size:10px;color:#9eaaBB}
+@media(max-width:680px){
+ .free-service{margin-top:14px;margin-bottom:14px;padding:17px;gap:12px;flex-wrap:wrap;border-radius:18px}
+ .free-service-icon{width:42px;height:42px}
+ .free-service-copy{flex:1 1 calc(100% - 58px)}
+ .free-service h2{font-size:16px}
+ .free-service p{font-size:11.5px}
+ .free-service .btn{width:100%;margin-top:3px}
+ .hero{min-height:560px;padding:25px 20px}
+ .hero h1{font-size:clamp(32px,9vw,46px);line-height:1.4}
+ .hero-note{font-size:11.5px;margin-top:20px}
+ .contact-area{padding:22px 18px;flex-direction:column;align-items:stretch;text-align:center}
+ .contact-whatsapp{width:100%}
+}
