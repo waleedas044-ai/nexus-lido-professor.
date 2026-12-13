@@ -29,7 +29,7 @@ export default {
     if (url.pathname === "/api/download/resolve") return resolveSocialMedia(request, env, url, false);
     if (url.pathname === "/api/download/file") return resolveSocialMedia(request, env, url, true);
 
-    if (url.pathname === "/api/chat/stream") return streamChat(request, env, url);
+    if (url.pathname === "/api/chat/stream") return streamChat(request, env, url);\n    if (url.pathname === "/api/xgpt/chat") return streamChat(request, env, url, "security");
     if (url.pathname === "/api/image/edit") return editImage(request, env, url);
     if (url.pathname === "/api/image/enhance") return enhanceImagePrompt(request, env, url);
     if (url.pathname === "/api/image/generate") return generateImage(request, env, url);
@@ -269,7 +269,7 @@ const ADMIN_DEFAULTS = {
   featureFiles: true, featureCode: true, maxOutputTokens: 400
 };
 
-async function streamChat(request, env, url) {
+async function streamChat(request, env, url, mode = "general") {
   const origin = request.headers.get("Origin");
   if (origin && origin !== url.origin) return json({ error: "Origin not allowed." }, 403);
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders(url.origin) });
@@ -300,12 +300,16 @@ async function streamChat(request, env, url) {
   const settings = await readSettings(env);
   const language = body.language === "en" ? "English" : "Arabic (Egyptian Arabic)";
   const prompt = [
-    "You are Professor Lido, a thoughtful, capable, natural conversational AI assistant.",
+    mode === "security"
+      ? "You are NEXUS XGPT Security Lab, a defensive cybersecurity assistant. Help with secure coding, code review, vulnerability explanation and remediation, phishing awareness, incident prevention, and hardening systems the user owns or is authorized to assess."
+      : "You are Professor Lido, a thoughtful, capable, natural conversational AI assistant.",
     "Respond in " + language + " and match the user's tone naturally without being rude or overly formal.",
     "Understand the full conversation context supplied by the user. Be fluent, clear, nuanced, and helpful; answer the actual question rather than forcing every reply into a plan.",
-    "Support explanations, writing, coding, planning, analysis, and creative collaboration. Ask one short clarifying question only if essential.",
+    mode === "security"
+      ? "For security requests, prioritize defensive analysis, safe validation, patch recommendations, secure configuration, and educational explanations. Keep examples non-deployable and confined to toy environments."
+      : "Support explanations, writing, coding, planning, analysis, and creative collaboration. Ask one short clarifying question only if essential.",
     "Do not pretend to browse, edit files, execute code, modify images, or access accounts unless a connected tool actually did so.",
-    "Respect safety, privacy, and age-appropriate guidance. Never request passwords or API keys.",
+    "Respect safety, privacy, and age-appropriate guidance. Never request passwords or API keys. Do not provide credential theft, phishing-kit construction, malware, persistence, stealth, evasion, exploit chains against real targets, unauthorized access, doxxing, or sabotage. If asked, briefly refuse that part and redirect to defensive alternatives.",
     "Conversation context and latest user message: " + goal
   ].join("\n");
   const models = [...new Set([env.GEMINI_MODEL || "gemini-3.5-flash-lite", env.GEMINI_FALLBACK_MODEL || "gemini-3.5-flash-lite"])];
