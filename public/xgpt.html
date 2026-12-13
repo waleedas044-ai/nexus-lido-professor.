@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a0a10">
+<title>NEXUS XGPT Security Lab</title>
+<style>
+:root{color-scheme:dark;--bg:#0a0a10;--panel:#14141d;--line:#ffffff18;--text:#f3f1ec;--muted:#9995a8;--gold:#d7a84f;--violet:#8b6ef2}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 10% 0%,#6c4fe322,transparent 40%),var(--bg);color:var(--text);font-family:Cairo,system-ui,sans-serif;min-height:100vh}
+header{height:70px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(20px,calc((100% - 980px)/2))}
+a{color:var(--gold);text-decoration:none}.brand{font:800 15px system-ui;letter-spacing:.08em}.brand span{color:var(--violet)}
+main{width:min(900px,calc(100% - 28px));margin:38px auto}.eyebrow{color:var(--gold);font:700 11px monospace;letter-spacing:.15em}.intro h1{font-size:clamp(26px,5vw,42px);margin:10px 0}.intro p{color:var(--muted);line-height:1.9;margin:0}
+.shell{margin-top:25px;border:1px solid var(--line);border-radius:20px;background:#11111a;overflow:hidden;box-shadow:0 25px 80px #0006}
+.top{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.status{color:#6bd5a8;font-size:12px}
+#messages{height:min(52vh,520px);min-height:300px;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:14px}
+.msg{max-width:88%;padding:13px 15px;border:1px solid var(--line);border-radius:15px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}.user{align-self:flex-start;background:#25213a}.assistant{align-self:flex-end;background:#171720}
+form{border-top:1px solid var(--line);padding:14px;display:flex;gap:10px}textarea{flex:1;resize:vertical;min-height:52px;max-height:160px;background:#0c0c13;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:13px;font:inherit;outline:none}textarea:focus{border-color:var(--violet)}button{border:0;border-radius:12px;padding:0 20px;background:linear-gradient(135deg,var(--violet),#6650bd);color:white;font:700 14px inherit;cursor:pointer}button:disabled{opacity:.5;cursor:wait}.foot{padding:0 18px 16px;color:var(--muted);font-size:11px;line-height:1.8}
+@media(max-width:560px){header{height:60px}.msg{max-width:96%}form{flex-direction:column}button{height:46px}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="/">NEXUS <span>×</span> XGPT</a><a href="/">العودة إلى NEXUS ←</a></header>
+<main>
+<section class="intro"><div class="eyebrow">DEFENSIVE AI WORKSPACE</div><h1>NEXUS XGPT Security Lab</h1><p>مساعد أمن سيبراني فعلي متصل بخدمة الذكاء الاصطناعي في NEXUS. راجع الأكواد، افهم الثغرات، حلّل مؤشرات التصيد، واحصل على خطوات إصلاح عملية.</p></section>
+<section class="shell">
+<div class="top"><strong>جلسة التحليل الأمني</strong><span class="status" id="status">● متصل بواجهة NEXUS</span></div>
+<div id="messages" aria-live="polite"><div class="msg assistant">أهلًا بك في مختبر NEXUS الأمني. أرسل سؤالًا أو مقطع كود تريد مراجعته. لا ترسل كلمات مرور أو مفاتيح API أو بيانات شخصية.</div></div>
+<form id="form"><textarea id="prompt" maxlength="8000" placeholder="مثال: راجع هذا المقطع بحثًا عن ثغرات واقترح إصلاحات آمنة..." required></textarea><button id="send" type="submit">إرسال ↵</button></form>
+<div class="foot">للاستخدام الدفاعي والتعلّم والأنظمة التي تملكها أو لديك تصريح بفحصها. لا ينفّذ المختبر اختراقًا أو أوامر على أجهزة خارجية.</div>
+</section>
+</main>
+<script>
+(() => {
+ const form=document.getElementById("form"),input=document.getElementById("prompt"),messages=document.getElementById("messages"),send=document.getElementById("send"),status=document.getElementById("status");
+ const history=[];
+ function add(text,kind){const el=document.createElement("div");el.className="msg "+kind;el.textContent=text;messages.appendChild(el);messages.scrollTop=messages.scrollHeight;return el;}
+ form.addEventListener("submit",async e=>{
+  e.preventDefault();const question=input.value.trim();if(!question||send.disabled)return;
+  history.push({role:"user",text:question});add(question,"user");input.value="";send.disabled=true;status.textContent="● جارٍ التحليل...";
+  const answer=add("","assistant");
+  try{
+   const context=history.slice(-8).map(m=>(m.role==="user"?"المستخدم: ":"المساعد: ")+m.text).join("\n\n");
+   const response=await fetch("/api/xgpt/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({goal:context,language:"ar"})});
+   if(!response.ok){let message="تعذر الاتصال بالخدمة.";try{const data=await response.json();message=data.error||message;}catch{}throw new Error(message);}
+   if(!response.body)throw new Error("المتصفح لا يدعم بث الرد.");
+   const reader=response.body.getReader(),decoder=new TextDecoder();let buffer="",full="";
+   while(true){const {value,done}=await reader.read();if(done)break;buffer+=decoder.decode(value,{stream:true});const events=buffer.split("\n\n");buffer=events.pop()||"";
+    for(const event of events){for(const line of event.split("\n")){if(!line.startsWith("data:"))continue;const raw=line.slice(5).trim();if(!raw||raw==="[DONE]")continue;try{const data=JSON.parse(raw);const parts=data.candidates?.[0]?.content?.parts||[];for(const part of parts){if(part.text){full+=part.text;answer.textContent=full;messages.scrollTop=messages.scrollHeight;}}}catch{}}}
+   }
+   if(!full)answer.textContent="لم يصل رد نصي. حاول مرة أخرى.";
+   history.push({role:"assistant",text:full});
+   status.textContent="● اكتمل الرد";
+  }catch(err){answer.textContent="خطأ: "+err.message;status.textContent="● تعذر إكمال الطلب";}
+  finally{send.disabled=false;input.focus();}
+ });
+})();
+</script>
+</body>
+</html>
