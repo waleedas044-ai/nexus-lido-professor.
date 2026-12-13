@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#08070c"><meta name="description" content="مختبر توعوي تفاعلي من NEXUS لتعلّم اكتشاف رسائل التصيّد وحماية الحسابات.">
+<title>مختبر الوعي الأمني | NEXUS LIDO</title>
+<link rel="stylesheet" href="/security-awareness.css">
+</head>
+<body>
+<header class="top"><a class="brand" href="/">NEXUS <span>LIDO</span></a><a class="back" href="/">العودة للرئيسية</a></header>
+<main class="wrap">
+<section class="intro">
+<div class="eyebrow"><i></i> NEXUS SECURITY LAB · LEARNING MODE</div>
+<h1>مختبر <em>الوعي الأمني</em></h1>
+<p>تدرّب على تمييز رسائل التصيّد والروابط المشبوهة في بيئة تعليمية آمنة. جميع الأمثلة خيالية، ولا نطلب كلمات مرور أو بيانات شخصية.</p>
+<div class="safe-note">🔒 محاكاة تعليمية فقط — لا يتم جمع أي بيانات أو إرسالها إلى خادم.</div>
+</section>
+<section class="lab">
+<div class="section-head"><div><small>SCENARIO 01 / 03</small><h2 id="scenario-title">رسالة تطلب إجراءً عاجلًا</h2></div><span class="counter" id="counter">01 — 03</span></div>
+<div class="message">
+<div class="mail-top"><span class="avatar">!</span><div><b id="sender">فريق الدعم — مثال تدريبي</b><small id="address">notice@example.invalid</small></div><span class="tag">رسالة تجريبية</span></div>
+<div class="subject" id="subject">تنبيه: يلزم مراجعة نشاط حسابك</div>
+<p id="message-body">لاحظ صياغة الرسالة والطلب الموجود فيها. لا تضغط على أي رابط قبل التحقق من مصدره.</p>
+<div class="fake-link" id="link-text">https://account-check.example.invalid</div>
+</div>
+<h3 class="question">ما التصرف الأكثر أمانًا؟</h3>
+<div class="choices" id="choices">
+<button class="choice" data-answer="0">أفتح الرابط بسرعة حتى لا يتوقف الحساب.</button>
+<button class="choice" data-answer="1">أتجاهل الاستعجال وأتحقق من الجهة عبر موقعها الرسمي مباشرة.</button>
+<button class="choice" data-answer="2">أرسل بيانات الحساب للمرسل للتأكد.</button>
+</div>
+<div class="feedback" id="feedback" aria-live="polite" hidden></div>
+<div class="controls"><button class="next" id="next" disabled>السيناريو التالي ←</button><span id="progress">التقدم: 0 من 3</span></div>
+</section>
+<section class="tips">
+<h2>علامات تستحق الانتباه</h2>
+<div class="tip-grid">
+<article><b>01</b><h3>استعجال وتهديد</h3><p>رسائل تضغط عليك لاتخاذ قرار فوري أو تخوّفك من إغلاق الحساب.</p></article>
+<article><b>02</b><h3>عنوان غير متوقع</h3><p>افحص نطاق المرسل بعناية، ولا تعتمد على الاسم الظاهر وحده.</p></article>
+<article><b>03</b><h3>طلب معلومات سرية</h3><p>لا تشارك كلمة المرور أو رموز التحقق عبر رسالة أو رابط غير موثوق.</p></article>
+</div>
+</section>
+</main>
+<footer>© NEXUS LIDO PROFESSOR · SECURITY AWARENESS</footer>
+<script src="/security-awareness.js" defer></script>
+</body></html>
