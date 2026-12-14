@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-labelledby="t d">
+<title id="t">Kamui — Japanese fantasy garden</title><desc id="d">A luminous Japanese pavilion, cherry blossoms, a red arched bridge, cranes and a mountain temple at sunset.</desc>
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#17cddd"/><stop offset=".48" stop-color="#f3a8bd"/><stop offset="1" stop-color="#7d65ad"/></linearGradient>
+ <linearGradient id="water" x2="0" y2="1"><stop stop-color="#f7a5bc"/><stop offset=".5" stop-color="#7868b2"/><stop offset="1" stop-color="#25295c"/></linearGradient>
+ <linearGradient id="mount" x2="0" y2="1"><stop stop-color="#9b8dc3"/><stop offset="1" stop-color="#4a477f"/></linearGradient>
+ <linearGradient id="roof" x2="0" y2="1"><stop stop-color="#263b5b"/><stop offset="1" stop-color="#111d39"/></linearGradient>
+ <linearGradient id="bridge" x2="0" y2="1"><stop stop-color="#d98b91"/><stop offset="1" stop-color="#653c70"/></linearGradient>
+ <radialGradient id="sun"><stop stop-color="#fff4d5"/><stop offset=".65" stop-color="#ffd9b2"/><stop offset="1" stop-color="#ffb4c7" stop-opacity="0"/></radialGradient>
+ <filter id="blur"><feGaussianBlur stdDeviation="24"/></filter>
+ <filter id="glow"><feGaussianBlur stdDeviation="7"/></filter>
+</defs>
+<rect width="1600" height="900" fill="url(#sky)"/>
+<circle cx="1300" cy="320" r="190" fill="url(#sun)"/>
+<g opacity=".38" fill="#fff0e9" filter="url(#blur)"><ellipse cx="400" cy="290" rx="350" ry="62"/><ellipse cx="1050" cy="220" rx="390" ry="80"/><ellipse cx="780" cy="420" rx="500" ry="55"/></g>
+<path d="M0 570 190 420 300 500 490 300 620 490 830 255 1030 490 1200 350 1370 500 1510 390 1600 480V720H0Z" fill="url(#mount)" opacity=".72"/>
+<path d="m330 510 160-210 120 190 220-235 200 240 170-160 170 180" fill="none" stroke="#f9d4df" stroke-width="18" opacity=".5"/>
+<path d="M0 610Q240 520 450 610T900 600T1600 560V900H0Z" fill="#34386c" opacity=".75"/>
+<path d="M0 670Q300 590 560 680T1100 650T1600 640V900H0Z" fill="url(#water)"/>
+<path d="M0 700Q260 650 470 705T920 700T1600 670" fill="none" stroke="#ffd6d6" stroke-width="4" opacity=".35"/>
+<g opacity=".75" fill="#f9c2d0"><path d="M0 650Q120 600 250 655L190 720H0Z"/><path d="M1270 600Q1410 550 1600 620V700H1320Z"/></g>
+<!-- distant temple -->
+<g transform="translate(1040 350)" opacity=".82"><path d="M80 190V65h180v125Z" fill="#61507e"/><path d="M55 70 170 10 290 70Z" fill="#403d69"/><path d="M35 76Q170 30 310 76L280 94H62Z" fill="#272d55"/><path d="M105 105h130v85H105Z" fill="#ed9eaa"/><path d="M160 105v85" stroke="#5a466f" stroke-width="9"/><path d="M88 145h165" stroke="#ffe0d0" stroke-width="7" opacity=".7"/></g>
+<!-- pavilion cliff -->
+<path d="M0 500Q150 430 330 500L500 620 420 900H0Z" fill="#30345e"/>
+<path d="M0 550Q170 500 350 555L460 650" fill="none" stroke="#b98bad" stroke-width="18" opacity=".6"/>
+<g transform="translate(120 235)">
+ <rect x="80" y="210" width="310" height="180" rx="8" fill="#62436d"/>
+ <rect x="112" y="245" width="245" height="140" fill="#ffb58b" opacity=".5"/>
+ <rect x="145" y="275" width="180" height="115" fill="#3a315b"/>
+ <rect x="155" y="285" width="160" height="105" fill="#f9a75f" opacity=".25"/>
+ <path d="M60 220Q220 170 410 220L385 250H88Z" fill="url(#roof)"/>
+ <path d="M30 220Q220 80 440 220Q220 185 30 220Z" fill="#16243f"/>
+ <path d="M30 220Q10 250 0 240M440 220q20 28 34 12" fill="none" stroke="#16243f" stroke-width="18" stroke-linecap="round"/>
+ <path d="M215 90 230 0 245 90Z" fill="#152747"/><circle cx="230" cy="0" r="7" fill="#f4c7bc"/>
+ <path d="M70 390h360" stroke="#2b294e" stroke-width="20"/><path d="M85 340v60m35-60v60m35-60v60m35-60v60m35-60v60m35-60v60m35-60v60m35-60v60m35-60v60" stroke="#302849" stroke-width="7"/>
+ <g fill="#ffd18a" filter="url(#glow)"><circle cx="235" cy="320" r="22"/></g><path d="M215 360q20-72 40 0" fill="#ffc66f"/>
+</g>
+<!-- arched bridge -->
+<path d="M510 690Q850 440 1200 690L1170 730Q850 530 540 730Z" fill="url(#bridge)" stroke="#4d3a69" stroke-width="12"/>
+<path d="M540 690Q850 475 1170 690" fill="none" stroke="#f6b7b0" stroke-width="17"/>
+<path d="M590 652 575 700m70-85-10 55m85-91-5 50m90-65v47m90-47 7 50m83-33 14 55m55-22 20 57" stroke="#55385e" stroke-width="11" stroke-linecap="round"/>
+<path d="M530 720Q850 545 1190 720" fill="none" stroke="#f4b8bb" stroke-width="7" opacity=".8"/>
+<!-- lanterns -->
+<g transform="translate(1320 540)"><path d="M0 80V0m-28 80h56" stroke="#33345e" stroke-width="10"/><path d="M-40 4 0-25 40 4Z" fill="#263456"/><rect x="-29" y="5" width="58" height="58" rx="8" fill="#f6b77f" opacity=".7"/><path d="M-29 5h58M0 5v58" stroke="#69466b" stroke-width="6"/></g>
+<g transform="translate(1420 690) scale(.7)"><path d="M0 80V0m-28 80h56" stroke="#33345e" stroke-width="10"/><path d="M-40 4 0-25 40 4Z" fill="#263456"/><rect x="-29" y="5" width="58" height="58" rx="8" fill="#ffc28a" opacity=".8"/></g>
+<!-- cranes -->
+<g fill="#fff4ed" stroke="#d8c6db" stroke-width="3"><path d="M650 760q-40-30-65 0 22 18 48 10l-20 42 12 5 32-45q30 2 44-18-22-15-51 6Z"/><path d="M720 785q-30-30-55-4 20 18 42 12l-10 35 12 5 20-39q26-3 35-20-21-12-44 11Z"/></g>
+<!-- cherry branches -->
+<g fill="none" stroke="#44385e" stroke-width="13" stroke-linecap="round"><path d="M0 0Q130 100 200 260T330 430"/><path d="M160 130Q250 80 315 45M220 230Q310 210 360 160"/></g>
+<g fill="#f38fae"><g><circle cx="42" cy="38" r="24"/><circle cx="82" cy="75" r="19"/><circle cx="135" cy="105" r="28"/><circle cx="190" cy="152" r="24"/><circle cx="248" cy="78" r="21"/><circle cx="285" cy="38" r="24"/><circle cx="320" cy="176" r="24"/><circle cx="360" cy="152" r="17"/></g><g fill="#ffd1d9"><circle cx="30" cy="80" r="12"/><circle cx="105" cy="30" r="13"/><circle cx="175" cy="100" r="13"/><circle cx="285" cy="120" r="12"/><circle cx="340" cy="80" r="13"/></g></g>
+<!-- foreground rocks -->
+<path d="M0 820Q130 700 260 820L330 900H0ZM1200 900Q1280 750 1420 810T1600 770V900Z" fill="#252447"/>
+<path d="M0 860Q180 790 350 870m930 5q150-95 320-30" fill="none" stroke="#b57caa" stroke-width="9" opacity=".55"/>
+<g fill="#ffd5df" opacity=".85"><ellipse cx="460" cy="540" rx="8" ry="4" transform="rotate(28 460 540)"/><ellipse cx="900" cy="340" rx="7" ry="4" transform="rotate(-18 900 340)"/><ellipse cx="1160" cy="480" rx="8" ry="4" transform="rotate(32 1160 480)"/><ellipse cx="1430" cy="420" rx="7" ry="4" transform="rotate(-22 1430 420)"/><ellipse cx="980" cy="800" rx="8" ry="4" transform="rotate(30 980 800)"/></g>
+</svg>
