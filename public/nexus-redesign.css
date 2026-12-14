@@ -149,3 +149,36 @@ body{background:radial-gradient(ellipse at 50% -20%,#27325b66,transparent 50%),v
 .voice-tool .tool-icon{color:#17141a;background:linear-gradient(145deg,#f0d5a0,#9f7a4e);box-shadow:0 0 28px #d8b77730}
 @media(max-width:680px){.hero-art{object-position:center;opacity:.82}.hero:before{background:linear-gradient(90deg,#070a12e8,#070a12a6 72%,#070a126e),linear-gradient(0deg,#070a12d9,transparent 75%)}}
 @media(prefers-reduced-motion:reduce){.hero-art{animation:none!important;transform:none!important}}
+
+
+/* Performance and full-artwork pass: keep motion on the compositor, remove costly blur filters. */
+.ambient:before,.ambient:after{display:none!important;animation:none!important}
+.hero:after{display:none!important;animation:none!important}
+.hero-art{
+  object-fit:contain!important;
+  object-position:center center!important;
+  filter:none!important;
+  transform:translate3d(0,0,0);
+  animation:nexusArtworkFloat 20s ease-in-out infinite alternate!important;
+  will-change:transform;
+  backface-visibility:hidden;
+}
+@keyframes nexusArtworkFloat{
+  from{transform:translate3d(0,0,0)}
+  to{transform:translate3d(-5px,-4px,0)}
+}
+.tool,.case,.step,.feature-main,.feature-side,.status-panel,.change,.faq-item{
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+.reveal{transition:opacity .22s ease!important;transform:none!important}
+@media(max-width:680px){
+  .hero{min-height:clamp(520px,76svh,680px)!important}
+  .hero-art{object-fit:contain!important;object-position:center center!important;opacity:1!important;animation-duration:26s!important}
+  .hero:before{background:linear-gradient(90deg,#070a12d8 0%,#070a128c 58%,#070a1240 100%),linear-gradient(0deg,#070a12c8,transparent 75%)!important}
+  .tools{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+  .hero-art{animation:none!important;transform:none!important;will-change:auto}
+  .reveal{opacity:1!important;transition:none!important}
+}

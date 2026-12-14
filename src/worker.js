@@ -29,6 +29,7 @@ export default {
     if (url.pathname === "/api/download/resolve") return resolveSocialMedia(request, env, url, false);
     if (url.pathname === "/api/download/file") return resolveSocialMedia(request, env, url, true);
 
+    if (url.pathname === "/api/voice/generate") return generateVoice(request, env, url);
     if (url.pathname === "/api/chat/stream") return streamChat(request, env, url);
     if (url.pathname === "/api/xgpt/chat") return streamChat(request, env, url, "security");
     if (url.pathname === "/api/image/edit") return editImage(request, env, url);
@@ -227,7 +228,7 @@ export default {
       // The admin editor itself is excluded so unsaved work is never lost.
       if (assetResponse.ok && url.pathname !== "/admin.html") {
         const revision = Number((await readSettings(env)).updatedAt) || 0;
-        const liveScript = '<script>(function(){var revision=' + revision + ';var busy=false;setInterval(async function(){if(busy||document.visibilityState==="hidden")return;busy=true;try{var r=await fetch("/api/site-config?live="+Date.now(),{cache:"no-store",credentials:"same-origin"});if(!r.ok)return;var s=await r.json();if((Number(s.revision)||0)!==revision){location.reload();}}catch(e){}finally{busy=false;}},2500);})();</script>';
+        const liveScript = '<script>(function(){var revision=' + revision + ';var busy=false;setInterval(async function(){if(busy||document.visibilityState==="hidden")return;busy=true;try{var r=await fetch("/api/site-config?live="+Date.now(),{cache:"no-store",credentials:"same-origin"});if(!r.ok)return;var s=await r.json();if((Number(s.revision)||0)!==revision){location.reload();}}catch(e){}finally{busy=false;}},30000);})();</script>';
         const html = await assetResponse.text();
         responseBody = html.includes("</body>") ? html.replace("</body>", liveScript + "</body>") : html + liveScript;
       }
@@ -239,6 +240,284 @@ export default {
     });
   }
 };
+
+
+const VOICE_NAMES = new Set([
+  "Achernar", "Achird", "Algenib", "Algieba", "Alnilam", "Aoede",
+  "Autonoe", "Callirrhoe", "Charon", "Despina", "Enceladus", "Erinome",
+  "Fenrir", "Gacrux", "Iapetus", "Kore", "Laomedeia", "Leda", "Orus",
+  "Puck", "Pulcherrima", "Rasalgethi", "Sadachbia", "Sadaltager",
+  "Schedar", "Sulafat", "Umbriel", "Vindemiatrix", "Zephyr", "Zubenelgenubi"
+]);
+const VOICE_DAILY_VISITOR_LIMIT = 10;
+const VOICE_DAILY_GLOBAL_LIMIT = 250;
+
+async function reserveVoiceQuota(request, env) {
+  if (!env.ADMIN_KV) {
+    return json({ error: "حماية حصة Voice Studio غير مهيأة. اربط ADMIN_KV في إعدادات Cloudflare أولًا." }, 503);
+  }
+  try {
+    const day = new Date().toISOString().slice(0, 10);
+    const rawIp = request.headers.get("CF-Connecting-IP") || "unknown";
+    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(rawIp));
+    const visitorHash = Array.from(new Uint8Array(digest).slice(0, 12), b => b.toString(16).padStart(2, "0")).join("");
+    const globalKey = "voice:global:" + day;
+    const visitorKey = "voice:visitor:" + day + ":" + visitorHash;
+    const [globalValue, visitorValue] = await Promise.all([
+      env.ADMIN_KV.get(globalKey), env.ADMIN_KV.get(visitorKey)
+    ]);
+    const globalCount = Number(globalValue || 0);
+    const visitorCount = Number(visitorValue || 0);
+    if (visitorCount >= VOICE_DAILY_VISITOR_LIMIT) {
+      return json({ error: "وصلت إلى الحد المجاني اليومي لهذا الاتصال (10 عمليات). جرّب بعد تجدد الحصة." }, 429);
+    }
+    if (globalCount >= VOICE_DAILY_GLOBAL_LIMIT) {
+      return json({ error: "وصل استوديو الصوت إلى حده المجاني اليومي الوقائي. حاول غدًا." }, 429);
+    }
+    await Promise.all([
+      env.ADMIN_KV.put(globalKey, String(globalCount + 1), { expirationTtl: 172800 }),
+      env.ADMIN_KV.put(visitorKey, String(visitorCount + 1), { expirationTtl: 172800 })
+    ]);
+    return null;
+  } catch (error) {
+    console.error("Voice quota guard unavailable:", { name: error?.name || "Error" });
+    return json({ error: "تعذّر التحقق من حصة الصوت؛ أوقفنا الطلب لحماية الرصيد المجاني." }, 503);
+  }
+}
+
+
+let vertexVoiceTokenCache = { token: "", expiresAt: 0, identity: "" };
+
+function base64UrlEncodeBytes(bytes) {
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_");
+}
+
+function base64UrlEncodeText(value) {
+  return base64UrlEncodeBytes(new TextEncoder().encode(value));
+}
+
+function pemToArrayBuffer(pem) {
+  const clean = String(pem || "").replace(/-----BEGIN PRIVATE KEY-----/g, "").replace(/-----END PRIVATE KEY-----/g, "").replace(/\s+/g, "");
+  const binary = atob(clean);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return bytes.buffer;
+}
+
+async function getVertexVoiceToken(env) {
+  if (!env.GCP_SERVICE_ACCOUNT_JSON || !env.GCP_PROJECT_ID) {
+    throw new Error("VOICE_VERTEX_CONFIG_MISSING");
+  }
+  let serviceAccount;
+  try {
+    serviceAccount = JSON.parse(env.GCP_SERVICE_ACCOUNT_JSON);
+  } catch {
+    throw new Error("VOICE_SERVICE_ACCOUNT_JSON_INVALID");
+  }
+  if (!serviceAccount.client_email || !serviceAccount.private_key) {
+    throw new Error("VOICE_SERVICE_ACCOUNT_FIELDS_MISSING");
+  }
+
+  const now = Math.floor(Date.now() / 1000);
+  const identity = serviceAccount.client_email;
+  if (vertexVoiceTokenCache.token && vertexVoiceTokenCache.identity === identity && vertexVoiceTokenCache.expiresAt > now + 90) {
+    return vertexVoiceTokenCache.token;
+  }
+
+  const tokenUri = serviceAccount.token_uri || "https://oauth2.googleapis.com/token";
+  const header = base64UrlEncodeText(JSON.stringify({ alg: "RS256", typ: "JWT" }));
+  const claim = base64UrlEncodeText(JSON.stringify({
+    iss: serviceAccount.client_email,
+    scope: "https://www.googleapis.com/auth/cloud-platform",
+    aud: tokenUri,
+    iat: now,
+    exp: now + 3600
+  }));
+  const unsigned = header + "." + claim;
+  const privateKey = await crypto.subtle.importKey(
+    "pkcs8",
+    pemToArrayBuffer(serviceAccount.private_key),
+    { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
+  const signature = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", privateKey, new TextEncoder().encode(unsigned));
+  const assertion = unsigned + "." + base64UrlEncodeBytes(new Uint8Array(signature));
+  const tokenResponse = await fetch(tokenUri, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
+      assertion
+    })
+  });
+  const tokenData = await tokenResponse.json().catch(() => ({}));
+  if (!tokenResponse.ok || typeof tokenData.access_token !== "string") {
+    console.error("Vertex TTS OAuth failed:", { status: tokenResponse.status, error: tokenData?.error || "unknown" });
+    throw new Error("VOICE_VERTEX_AUTH_FAILED");
+  }
+  vertexVoiceTokenCache = {
+    token: tokenData.access_token,
+    expiresAt: now + Math.max(60, Number(tokenData.expires_in) || 3600),
+    identity
+  };
+  return vertexVoiceTokenCache.token;
+}
+
+async function generateVoice(request, env, url) {
+  const origin = request.headers.get("Origin");
+  if (origin && origin !== url.origin) return json({ error: "Origin not allowed." }, 403);
+  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders(url.origin) });
+  if (request.method !== "POST") return json({ error: "Method not allowed." }, 405);
+
+  if (!env.GCP_SERVICE_ACCOUNT_JSON || !env.GCP_PROJECT_ID) {
+    return json({
+      error: "محرك الصوت الاحترافي يحتاج إعداد Google Cloud Vertex AI مرة واحدة. أضف GCP_PROJECT_ID وGCP_SERVICE_ACCOUNT_JSON إلى Cloudflare Secrets/Vars."
+    }, 503);
+  }
+
+  const settings = await readSettings(env);
+  if (settings.maintenance || settings.featureStudio === false) {
+    return json({ error: "استوديو الصوت متوقف من إعدادات المنصة." }, 503);
+  }
+
+  let body;
+  try {
+    const raw = await request.text();
+    if (raw.length > 52000) return json({ error: "حجم الطلب أكبر من المسموح." }, 413);
+    body = JSON.parse(raw || "{}");
+  } catch {
+    return json({ error: "بيانات الطلب غير صحيحة." }, 400);
+  }
+
+  const text = typeof body?.text === "string" ? body.text.trim() : "";
+  const voice = typeof body?.voice === "string" ? body.voice : "Kore";
+  const language = ["ar-EG", "ar-001", "en-US"].includes(body?.language) ? body.language : "ar-EG";
+  const style = ["natural", "conversation", "narration", "expressive"].includes(body?.style) ? body.style : "natural";
+  if (!text) return json({ error: "اكتب النص المراد تحويله إلى صوت." }, 400);
+  if (text.length > 8000) return json({ error: "الحد الأقصى 8000 حرف في العملية الواحدة." }, 413);
+  if (!VOICE_NAMES.has(voice)) return json({ error: "اختيار الصوت غير صالح." }, 400);
+
+  const quota = await reserveVoiceQuota(request, env);
+  if (quota) return quota;
+
+  const languageDirection = language === "ar-EG"
+    ? "Speak fluent, authentic Egyptian Arabic (Masri), with a natural Cairo/Egyptian accent, native-sounding connected speech, relaxed everyday phrasing, and clear consonants."
+    : language === "ar-001"
+      ? "Speak fluent Modern Standard Arabic, with natural phrasing and clear pronunciation."
+      : "Speak fluent, natural American English.";
+  const styleDirection = {
+    natural: "Sound like a real person speaking naturally to another person. Use human conversational rhythm, subtle pitch variation, natural pauses, and warm but restrained expression. Avoid robotic or announcer-like delivery.",
+    conversation: "Deliver this as an intimate but professional everyday conversation: spontaneous, warm, relaxed, naturally paced, with realistic emphasis and pauses.",
+    narration: "Use premium audiobook narration: rich, clear, expressive, steady, and engaging, with natural phrasing and varied intonation.",
+    expressive: "Use expressive human delivery with nuanced emotion, dynamic intonation, and natural emphasis, while preserving the exact wording."
+  }[style];
+
+  try {
+    const accessToken = await getVertexVoiceToken(env);
+    const projectId = String(env.GCP_PROJECT_ID).trim();
+    if (!/^[a-z][a-z0-9-]{4,28}[a-z0-9]$/.test(projectId)) {
+      return json({ error: "قيمة GCP_PROJECT_ID غير صحيحة. راجع Project ID في Google Cloud." }, 503);
+    }
+    const endpoint = "https://aiplatform.googleapis.com/v1/projects/" +
+      encodeURIComponent(projectId) +
+      "/locations/global/publishers/google/models/gemini-3.8-flash-tts:generateContent";
+
+    const upstream = await fetch(endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + accessToken
+      },
+      body: JSON.stringify({
+        contents: [{
+          role: "user",
+          parts: [{
+            text,
+            speechMetadata: {
+              style: languageDirection + " " + styleDirection
+            }
+          }]
+        }],
+        generationConfig: {
+          responseModalities: ["AUDIO"],
+          speechConfig: {
+            voiceConfig: {
+              voice
+            }
+          }
+        }
+      })
+    });
+
+    const data = await upstream.json().catch(() => ({}));
+    if (!upstream.ok) {
+      const providerMessage = typeof data?.error?.message === "string"
+        ? data.error.message.slice(0, 350) : "No provider error message";
+      console.error("Vertex Gemini TTS error:", {
+        status: upstream.status,
+        code: data?.error?.status || "UNKNOWN",
+        message: providerMessage
+      });
+      const message = upstream.status === 429
+        ? "وصل محرك Google Cloud إلى حد الاستخدام أو الحصة. راجع Quotas وBilling."
+        : upstream.status === 401 || upstream.status === 403
+          ? "حساب الخدمة لا يملك صلاحية Vertex AI أو أن Gemini API غير مفعّل في المشروع."
+          : upstream.status === 404
+            ? "نموذج Gemini 3.8 Flash TTS غير متاح في مشروع Google Cloud هذا."
+            : upstream.status === 503
+              ? "محرك الصوت مشغول حاليًا. حاول بعد قليل."
+              : "فشل توليد الصوت من Google Cloud. راجع إعدادات المشروع والصلاحيات.";
+      return json({ error: message, providerStatus: upstream.status }, upstream.status === 429 ? 429 : 502);
+    }
+
+    const audioPart = data?.candidates?.[0]?.content?.parts?.find(part =>
+      typeof part?.inlineData?.data === "string" && part.inlineData.data.length > 0
+    );
+    if (!audioPart) {
+      console.error("Vertex Gemini TTS returned no audio:", {
+        finishReason: data?.candidates?.[0]?.finishReason || "unknown"
+      });
+      return json({ error: "لم يُرجع محرك الصوت ملفًا صوتيًا. لم ننشئ نتيجة بديلة أو وهمية." }, 502);
+    }
+
+    const binary = atob(audioPart.inlineData.data);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    if (bytes.length < 48 || String.fromCharCode(bytes[0], bytes[1], bytes[2], bytes[3]) !== "RIFF") {
+      console.error("Vertex TTS returned unexpected audio container:", {
+        mimeType: audioPart.inlineData.mimeType || "unknown"
+      });
+      return json({ error: "أعاد محرك الصوت ملفًا بتنسيق غير متوقع؛ لم يتم تقديم ملف تالف." }, 502);
+    }
+
+    return new Response(bytes, {
+      status: 200,
+      headers: {
+        "Content-Type": "audio/wav",
+        "Content-Disposition": 'attachment; filename="NEXUS-LIDO-Voice.wav"',
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        "X-Voice-Engine": "Gemini-3.8-Flash-TTS"
+      }
+    });
+  } catch (error) {
+    const code = String(error?.message || "");
+    console.error("Vertex Gemini TTS request failed:", { code: code.slice(0, 80), name: error?.name || "Error" });
+    const message = code === "VOICE_VERTEX_CONFIG_MISSING"
+      ? "أضف بيانات Google Cloud المطلوبة لتشغيل محرك الصوت."
+      : code === "VOICE_SERVICE_ACCOUNT_JSON_INVALID"
+        ? "بيانات حساب خدمة Google Cloud ليست JSON صحيحة."
+        : code === "VOICE_SERVICE_ACCOUNT_FIELDS_MISSING"
+          ? "ملف حساب الخدمة لا يحتوي client_email وprivate_key."
+          : code === "VOICE_VERTEX_AUTH_FAILED"
+            ? "فشل تسجيل الدخول إلى Google Cloud. راجع ملف حساب الخدمة."
+            : "تعذّر الاتصال بمحرك الصوت. حاول مرة أخرى.";
+    return json({ error: message }, 502);
+  }
+}
 
 function corsHeaders(origin) {
   return {
@@ -335,9 +614,17 @@ async function streamChat(request, env, url, mode = "general") {
       });
       if (!upstream.ok) {
         const data = await upstream.json().catch(() => ({}));
+        const providerMessage = typeof data?.error?.message === "string" ? data.error.message.slice(0, 260) : "";
+        console.error("Gemini streaming API error:", { model: models[i], status: upstream.status, code: data?.error?.status || "UNKNOWN", message: providerMessage });
         if (upstream.status === 503 && i < models.length - 1) continue;
-        const message = upstream.status === 429 ? "Gemini usage limit reached. Check your quota." : upstream.status === 503 ? "Gemini is temporarily busy. Try again shortly." : "Gemini request failed.";
-        return json({ error: message, providerStatus: upstream.status, model: models[i] }, upstream.status === 429 ? 429 : 502);
+        const message = upstream.status === 429
+          ? "وصلت حصة Gemini للحد الحالي. حاول لاحقًا."
+          : upstream.status === 401 || upstream.status === 403
+            ? "مفتاح Gemini أو صلاحيات المشروع مرفوضة. راجع Cloudflare Secret."
+            : upstream.status === 503
+              ? "Gemini مشغول مؤقتًا. حاول بعد قليل."
+              : "فشل Gemini في معالجة الطلب. راجع حالة النموذج والمفتاح.";
+        return json({ error: message, providerStatus: upstream.status, providerCode: data?.error?.status || null, model: models[i] }, upstream.status === 429 ? 429 : 502);
       }
       return new Response(upstream.body, { status: 200, headers: { "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-cache, no-store, no-transform", "X-Accel-Buffering": "no" } });
     } catch { if (i === models.length - 1) return json({ error: "Gemini could not start streaming. Try again shortly." }, 502); }
