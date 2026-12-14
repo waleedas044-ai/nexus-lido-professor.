@@ -394,6 +394,68 @@ async function audit(env, req, action) {
   await writeLog(env, "audit:", { t: Date.now(), action: clip(action, 120), ip: clientIp(req), fp: clip(req.headers.get("X-Lido-FP") || "", 32) }, LOGIN_TTL);
 }
 
+
+/* ---------------- universal live content blocks ---------------- */
+function cleanContentBlock(body) {
+  const page = clip(body.page || "*", 160).trim();
+  const selector = clip(body.selector || "main", 100).trim();
+  const type = clip(body.type || "text", 20).trim();
+  const placement = clip(body.placement || "append", 20).trim();
+  if (!(page === "*" || (/^\/[a-zA-Z0-9_./-]*$/.test(page) && !page.includes("..")))) throw Error("مسار الصفحة غير صالح.");
+  if (!/^(?:[a-zA-Z][a-zA-Z0-9-]*|#[a-zA-Z][\w-]*|\.[a-zA-Z][\w-]*)$/.test(selector)) throw Error("المحدد يقبل اسم عنصر أو class أو id فقط.");
+  if (!["text","image","video","program","link"].includes(type)) throw Error("نوع المحتوى غير مدعوم.");
+  if (!["before","after","append","prepend"].includes(placement)) throw Error("موضع الإضافة غير صالح.");
+  const title = clip(body.title, 140).trim();
+  const text = clip(body.text, 5000).trim();
+  const url = clip(body.url, 1200).trim();
+  const media = clip(body.media, 300).trim();
+  if (url && !/^(https?:\/\/|\/)/i.test(url)) throw Error("الرابط يجب أن يبدأ بـ https:// أو /.");
+  if (media && !/^\/api\/media\/[a-f0-9]{16}$/.test(media)) throw Error("ملف الوسائط غير صالح.");
+  if (type === "image" && !media && !url) throw Error("اختر صورة من مكتبة الوسائط أو أضف رابطًا.");
+  if (["video","program","link"].includes(type) && !url) throw Error("أضف رابطًا لهذا العنصر.");
+  if (type === "text" && !title && !text) throw Error("أضف عنوانًا أو نصًا.");
+  return { page, selector, type, placement, title, text, url, media, published: body.published !== false };
+}
+async function saveContentRevision(env) {
+  await kv(env).put("content:revision", String(Date.now()));
+}
+async function publicContent(env, url) {
+  const page = clip(url.searchParams.get("path") || "/", 160);
+  const now = Date.now();
+  const items = (await getCol(env, "content")).filter(item =>
+    item.published && (item.page === "*" || item.page === page) &&
+    (!item.publishAt || Date.parse(item.publishAt) <= now)
+  ).sort((a,b)=>(a.sort||0)-(b.sort||0));
+  const revision = +(await kv(env).get("content:revision")) || 0;
+  return json({ items, revision }, 200, { "Cache-Control": "no-store" });
+}
+async function contentRoute(req, env, id) {
+  const items = await getCol(env, "content");
+  if (req.method === "GET") return json({ items });
+  if (req.method === "PUT") {
+    const clean = cleanContentBlock(await readJson(req, 12000));
+    const now = Date.now();
+    if (!id || id === "new") {
+      if (items.length >= MAX_ITEMS) return fail("وصلت للحد الأقصى من العناصر.", 409);
+      const item = { id: rid(), ...clean, sort: items.length, createdAt: now, updatedAt: now };
+      items.push(item); await putCol(env, "content", items); await saveContentRevision(env);
+      return json({ item });
+    }
+    const index = items.findIndex(item => item.id === id);
+    if (index < 0) return fail("العنصر غير موجود.", 404);
+    items[index] = { ...items[index], ...clean, id, updatedAt: now };
+    await putCol(env, "content", items); await saveContentRevision(env);
+    return json({ item: items[index] });
+  }
+  if (req.method === "DELETE") {
+    const next = items.filter(item => item.id !== id);
+    if (next.length === items.length) return fail("العنصر غير موجود.", 404);
+    await putCol(env, "content", next); await saveContentRevision(env);
+    return json({ ok: true });
+  }
+  return fail("طريقة غير مدعومة.", 405);
+}
+
 /* ---------------- main router ---------------- */
 export async function handleApi(req, env, ctx) {
   const res = await handleApiInner(req, env, ctx);
@@ -415,7 +477,7 @@ async function handleApiInner(req, env, ctx) {
     // public
     if (p === "/api/track" && req.method === "POST") return await track(req, env, ctx);
     if (p === "/api/contact" && req.method === "POST") return await contact(req, env);
-    if (p === "/api/public/settings" && req.method === "GET") return await publicSettings(env);
+    if (p === "/api/public/settings" && req.method === "GET") return await publicSettings(env);\n    if (p === "/api/public/content" && req.method === "GET") return await publicContent(env, url);
     if (parts[1] === "public" && parts[2] === "col" && req.method === "GET") return await publicCol(env, parts[3]);
     if (parts[1] === "media" && req.method === "GET" && parts[2]) return await mediaServe(env, parts[2]);
 
@@ -437,7 +499,7 @@ async function handleApiInner(req, env, ctx) {
       });
     }
 
-    if (route === "settings" && req.method === "PUT") {
+    if (route === "content") return await contentRoute(req, env, parts[3]);\n\n    if (route === "settings" && req.method === "PUT") {
       const clean = validateSettings(await readJson(req, 20_000));
       await kv(env).put("settings", JSON.stringify(clean));
       return json({ settings: clean });
