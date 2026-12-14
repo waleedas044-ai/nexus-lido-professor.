@@ -568,6 +568,78 @@ async function handle(request: Request, env: Env): Promise<Response> {
     return json({ success: true });
   }
 
+  if (path === "/api/memory" && method === "GET") {
+    const query = (url.searchParams.get("q") || "").trim().slice(0, 120);
+    const projectId = (url.searchParams.get("project_id") || "").trim();
+    const safeQuery = query.replace(/[%_]/g, "");
+    const pattern = safeQuery ? `%${safeQuery}%` : "%";
+    let memoryQuery = "SELECT id,project_id,title,SUBSTR(content,1,500) AS excerpt,source_type,tags_json,created_at,updated_at FROM memory_items WHERE owner_id=? AND (title LIKE ? OR content LIKE ? OR tags_json LIKE ?)";
+    const bindings: unknown[] = [user.id, pattern, pattern, pattern];
+    if (projectId) {
+      memoryQuery += " AND project_id=?";
+      bindings.push(projectId);
+    }
+    memoryQuery += " ORDER BY updated_at DESC LIMIT 50";
+    const stored = await env.DB.prepare(memoryQuery).bind(...bindings).all<any>();
+    let conversations: any[] = [];
+    if (query.length >= 2) {
+      const match = `%${query}%`;
+      const found = await env.DB.prepare(
+        "SELECT c.id,c.title,c.created_at,MAX(m.created_at) AS updated_at,SUBSTR(m.content,1,360) AS excerpt FROM conversations c JOIN messages m ON m.conversation_id=c.id WHERE c.owner_id=? AND (c.title LIKE ? OR m.content LIKE ?) GROUP BY c.id ORDER BY updated_at DESC LIMIT 25"
+      ).bind(user.id, match, match).all<any>();
+      conversations = found.results.map((item: any) => ({ ...item, kind: "conversation" }));
+    }
+    const projectPattern = query ? `%${query}%` : "%";
+    const projectRows = await env.DB.prepare(
+      "SELECT id,name,description,created_at FROM projects WHERE owner_id=? AND (name LIKE ? OR description LIKE ?) ORDER BY created_at DESC LIMIT 20"
+    ).bind(user.id, projectPattern, projectPattern).all<any>();
+    return json({
+      items: stored.results.map((item: any) => ({ ...item, kind: "memory", tags: JSON.parse(item.tags_json || "[]") })),
+      conversations,
+      projects: projectRows.results.map((item: any) => ({ ...item, title: item.name, excerpt: item.description, kind: "project" }))
+    });
+  }
+
+  if (path === "/api/memory" && method === "POST") {
+    const writeLimit = await rateLimit(env, `memory:user:${user.id}`, 80, 3600);
+    if (!writeLimit.allowed) return retryResponse(writeLimit.retryAfter);
+    const body = await readJson<{ title?: string; content?: string; project_id?: string | null; source_type?: string; tags?: string[] }>(request, 60_000);
+    const title = typeof body?.title === "string" ? body.title.trim() : "";
+    const content = typeof body?.content === "string" ? body.content.trim() : "";
+    const projectId = typeof body?.project_id === "string" ? body.project_id : null;
+    const sourceType = ["note", "file", "project", "conversation"].includes(String(body?.source_type)) ? String(body?.source_type) : "note";
+    const tags = Array.isArray(body?.tags) ? body.tags.filter((tag): tag is string => typeof tag === "string").map(tag => tag.trim().slice(0, 40)).filter(Boolean).slice(0, 12) : [];
+    if (!title || title.length > 180 || !content || content.length > 40000) {
+      return fail("العنوان مطلوب، والمحتوى يجب ألا يتجاوز 40000 حرف.", 400);
+    }
+    if (projectId) {
+      const project = await env.DB.prepare("SELECT id FROM projects WHERE id=? AND owner_id=?").bind(projectId, user.id).first();
+      if (!project) return fail("المشروع المحدد غير موجود في حسابك.", 404);
+    }
+    const id = randomId();
+    const now = new Date().toISOString();
+    await env.DB.prepare(
+      "INSERT INTO memory_items (id,owner_id,project_id,title,content,source_type,tags_json,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?)"
+    ).bind(id, user.id, projectId, title, content, sourceType, JSON.stringify(tags), now, now).run();
+    return json({ id, project_id: projectId, title, content, source_type: sourceType, tags, created_at: now, updated_at: now }, 201);
+  }
+
+  const memoryMatch = path.match(/^\/api\/memory\/([0-9a-f-]+)$/i);
+  if (memoryMatch && method === "GET") {
+    const item = await env.DB.prepare(
+      "SELECT id,project_id,title,content,source_type,tags_json,created_at,updated_at FROM memory_items WHERE id=? AND owner_id=?"
+    ).bind(memoryMatch[1], user.id).first<any>();
+    if (!item) return fail("عنصر الذاكرة غير موجود.", 404);
+    return json({ ...item, tags: JSON.parse(item.tags_json || "[]") });
+  }
+  if (memoryMatch && method === "DELETE") {
+    const writeLimit = await rateLimit(env, `memory:user:${user.id}`, 80, 3600);
+    if (!writeLimit.allowed) return retryResponse(writeLimit.retryAfter);
+    const deleted = await env.DB.prepare("DELETE FROM memory_items WHERE id=? AND owner_id=?").bind(memoryMatch[1], user.id).run();
+    if (!deleted.meta.changes) return fail("عنصر الذاكرة غير موجود.", 404);
+    return json({ success: true });
+  }
+
   return fail("المسار غير موجود.", 404);
 }
 

@@ -29,7 +29,8 @@ export default {
     if (url.pathname === "/api/download/resolve") return resolveSocialMedia(request, env, url, false);
     if (url.pathname === "/api/download/file") return resolveSocialMedia(request, env, url, true);
 
-    if (url.pathname === "/api/chat/stream") return streamChat(request, env, url);\n    if (url.pathname === "/api/xgpt/chat") return streamChat(request, env, url, "security");
+    if (url.pathname === "/api/chat/stream") return streamChat(request, env, url);
+    if (url.pathname === "/api/xgpt/chat") return streamChat(request, env, url, "security");
     if (url.pathname === "/api/image/edit") return editImage(request, env, url);
     if (url.pathname === "/api/image/enhance") return enhanceImagePrompt(request, env, url);
     if (url.pathname === "/api/image/generate") return generateImage(request, env, url);
