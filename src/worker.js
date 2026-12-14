@@ -1,12 +1,14 @@
 import { postfetch, download } from "@postfetch/core";
 import { handleApi as handleAdminApi } from "../public/admin-api.mjs";
 import { handleHealth } from "./health.js";
+import { handleModels } from "./ai-models.js";
 import { getLoginAttemptState, recordLoginFailure, clearLoginFailures, createAdminSession, isAdminSession, revokeAdminSession, adminSessionCookie, clearAdminSessionCookie } from "./admin-auth.js";
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === "/api/health") return handleHealth(request, env);
+    if (url.pathname === "/api/ai/models") return handleModels(request, env);
     if (url.pathname === "/api/admin/session") return adminSession(request, env);
     if (url.pathname === "/api/admin/logout") return adminLogout(request, env);
     // Serve the original hero image and Cairo font through this origin so crawlers do not have to follow third-party redirects.
