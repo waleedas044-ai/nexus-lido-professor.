@@ -13,7 +13,8 @@ Build a NEXUS-owned document workspace for teachers. Core file operations remain
 ## Implemented foundation
 - public/document-studio.html: Arabic PDF workspace.
 - public/document-utils.js: tested page-range parser and byte formatter.
-- Local operations: merge multiple PDFs, extract selected pages from the first PDF, rotate the first PDF by 90 degrees.
+- Local operations: merge multiple PDFs, extract selected pages, create a new copy with selected pages removed, and rotate the first PDF by 90 degrees.
+- Page deletion is non-destructive: the source file remains untouched, and the operation refuses to produce an empty PDF.
 - No file upload to NEXUS servers in this milestone.
 - test/document-utils.test.js: deterministic validation tests.
 
