@@ -36,7 +36,7 @@ export default {
     if (url.pathname === "/api/image/enhance") return enhanceImagePrompt(request, env, url);
     if (url.pathname === "/api/image/generate") return generateImage(request, env, url);
     if (url.pathname === "/api/telemetry") return telemetry(request, env);
-    if (url.pathname === "/api/site-config" && request.method === "GET") return json(publicSettings(await readSettings(env)), 200);
+    if (url.pathname === "/api/site-config" && request.method === "GET") return json(publicSettings(await readSettings(env)), 200);\n    if (url.pathname === "/api/public/content" && request.method === "GET") return handleAdminApi(request, env);
     if (url.pathname === "/api/admin/login") return adminLogin(request, env);
 
     if (url.pathname.startsWith("/api/admin/")) return adminApi(request, env, url.pathname);
@@ -226,7 +226,7 @@ export default {
       headers.set("Pragma", "no-cache");
       // Refresh public pages when the administrator saves new settings.
       // The admin editor itself is excluded so unsaved work is never lost.
-      if (assetResponse.ok && url.pathname !== "/admin.html") {
+      if (assetResponse.ok && url.pathname !== "/admin.html" && url.pathname !== "/admin-content.html") {
         const revision = Number((await readSettings(env)).updatedAt) || 0;
         const liveScript = '<script>(function(){var revision=' + revision + ';var busy=false;setInterval(async function(){if(busy||document.visibilityState==="hidden")return;busy=true;try{var r=await fetch("/api/site-config?live="+Date.now(),{cache:"no-store",credentials:"same-origin"});if(!r.ok)return;var s=await r.json();if((Number(s.revision)||0)!==revision){location.reload();}}catch(e){}finally{busy=false;}},30000);})();</script>';
         const cmsScript = url.pathname !== "/admin.html" && url.pathname !== "/admin-content.html" ? '<script src="/site-cms.js" defer></script>' : "";
