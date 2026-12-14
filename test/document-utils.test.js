@@ -19,3 +19,11 @@ test("formats byte sizes", () => {
  assert.equal(formatBytes(1024),"1.0 KB");
  assert.equal(formatBytes(1048576),"1.0 MB");
 });
+
+import { getRemainingPageIndexes } from "../public/document-utils.js";
+test("plans page deletion without changing the original page indexes", () => {
+ assert.deepEqual(getRemainingPageIndexes("2,4-5",6),[0,2,5]);
+});
+test("refuses to delete every page", () => {
+ assert.throws(()=>getRemainingPageIndexes("1-3",3),/اترك صفحة واحدة/);
+});
