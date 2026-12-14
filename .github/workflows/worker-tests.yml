@@ -27,3 +27,4 @@ jobs:
           node --check public/admin-content.js
           node --check public/site-cms.js
           node --check public/admin-api.mjs
+          node --check src/worker.js
