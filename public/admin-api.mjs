@@ -433,7 +433,9 @@ async function contentRoute(req, env, id) {
   const items = await getCol(env, "content");
   if (req.method === "GET") return json({ items });
   if (req.method === "PUT") {
-    let clean;\n    try { clean = cleanContentBlock(await readJson(req, 12000)); }\n    catch (error) { return fail(error.message || "محتوى غير صالح.", error.status || 400); }
+    let clean;
+    try { clean = cleanContentBlock(await readJson(req, 12000)); }
+    catch (error) { return fail(error.message || "محتوى غير صالح.", error.status || 400); }
     const now = Date.now();
     if (!id || id === "new") {
       if (items.length >= MAX_ITEMS) return fail("وصلت للحد الأقصى من العناصر.", 409);
