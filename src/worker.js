@@ -36,7 +36,8 @@ export default {
     if (url.pathname === "/api/image/enhance") return enhanceImagePrompt(request, env, url);
     if (url.pathname === "/api/image/generate") return generateImage(request, env, url);
     if (url.pathname === "/api/telemetry") return telemetry(request, env);
-    if (url.pathname === "/api/site-config" && request.method === "GET") return json(publicSettings(await readSettings(env)), 200);\n    if (url.pathname === "/api/public/content" && request.method === "GET") return handleAdminApi(request, env);
+    if (url.pathname === "/api/site-config" && request.method === "GET") return json(publicSettings(await readSettings(env)), 200);
+    if (url.pathname === "/api/public/content" && request.method === "GET") return handleAdminApi(request, env);
     if (url.pathname === "/api/admin/login") return adminLogin(request, env);
 
     if (url.pathname.startsWith("/api/admin/")) return adminApi(request, env, url.pathname);
