@@ -10,19 +10,28 @@
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#080b13;--line:#dce7ff22;--text:#f4f6fb;--muted:#aab5c6;--gold:#e8bd76;--violet:#8995ff;--mint:#72e0c0;--danger:#ff9999}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--text);background:radial-gradient(ellipse at 12% 0,#6474ff22,transparent 42%),radial-gradient(ellipse at 92% 80%,#d6ad6716,transparent 40%),var(--bg);font-family:Cairo,system-ui,sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100vh;color:var(--text);background:linear-gradient(145deg,#0b1020,#080b13 52%,#11101b);font-family:Cairo,system-ui,sans-serif}
 a{color:inherit;text-decoration:none}.shell{width:min(1080px,calc(100% - 32px));margin:auto;padding:24px 0 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 0 26px}.brand{font:900 15px Montserrat,Cairo;letter-spacing:.04em}.brand span{color:var(--gold)}.back{color:var(--muted);font-size:12px;border:1px solid var(--line);border-radius:12px;padding:9px 13px}
-.hero{padding:clamp(24px,5vw,48px);border:1px solid var(--line);border-radius:28px;background:linear-gradient(135deg,#151d2eeb,#0d121eea);box-shadow:0 30px 90px #0005;position:relative;overflow:hidden}.kicker{color:var(--gold);font:800 10px Montserrat;letter-spacing:.16em}.hero h1{font-size:clamp(30px,5vw,52px);line-height:1.2;margin:12px 0}.hero p{max-width:700px;color:var(--muted);line-height:2;margin:0}
+.hero{padding:clamp(24px,5vw,48px);border:1px solid var(--line);border-radius:28px;background:linear-gradient(135deg,#151d2eeb,#0d121eea);box-shadow:0 14px 38px #0004;position:relative;overflow:hidden}.kicker{color:var(--gold);font:800 10px Montserrat;letter-spacing:.16em}.hero h1{font-size:clamp(30px,5vw,52px);line-height:1.2;margin:12px 0}.hero p{max-width:700px;color:var(--muted);line-height:2;margin:0}
 .pill{display:inline-flex;align-items:center;gap:7px;margin-top:18px;padding:7px 11px;border:1px solid #72e0c044;border-radius:99px;color:var(--mint);font-size:11px}.dot{width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 12px var(--mint)}
-.layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(260px,.75fr);gap:16px;margin-top:18px}.card{border:1px solid var(--line);border-radius:22px;background:#111827d9;padding:22px;min-width:0}.card h2{font-size:16px;margin:0 0 16px}
+.layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(260px,.75fr);gap:16px;margin-top:18px}.card{border:1px solid var(--line);border-radius:22px;background:#111827;padding:22px;min-width:0}.card h2{font-size:16px;margin:0 0 16px}
 .field{display:grid;gap:8px;margin-bottom:16px}.field label{font-size:12px;color:#d5dceb;font-weight:700}textarea,select{width:100%;border:1px solid var(--line);background:#090f1b;color:var(--text);border-radius:13px;padding:13px;font:13px/1.9 Cairo,system-ui;outline:none}textarea{min-height:220px;resize:vertical}textarea:focus,select:focus{border-color:#8995ff88;box-shadow:0 0 0 3px #8995ff18}
 .controls{display:grid;grid-template-columns:1fr 1fr;gap:12px}.range-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:11px;color:var(--muted)}input[type=range]{width:100%;accent-color:var(--gold);margin-top:10px}
-.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}.btn{border:1px solid var(--line);border-radius:12px;padding:11px 16px;background:#ffffff0a;color:var(--text);font:700 12px Cairo;cursor:pointer;transition:transform .2s,border-color .2s}.btn:hover{transform:translateY(-2px);border-color:#e8bd7680}.btn.primary{background:linear-gradient(120deg,#8995ff,#6559bc);border:0;color:#fff}.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}.btn{border:1px solid var(--line);border-radius:12px;padding:11px 16px;background:#ffffff0a;color:var(--text);font:700 12px Cairo;cursor:pointer;transition:border-color .15s}.btn:hover{border-color:#e8bd7680}.btn.primary{background:linear-gradient(120deg,#8995ff,#6559bc);border:0;color:#fff}.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
 .status{margin-top:14px;padding:11px 13px;border-radius:12px;background:#ffffff08;color:var(--muted);font-size:11px;line-height:1.8;min-height:42px}.status[data-kind=ok]{color:var(--mint)}.status[data-kind=error]{color:var(--danger)}.status[data-kind=busy]{color:var(--gold)}
 .output{display:none;margin-top:18px;padding:16px;border:1px solid #72e0c044;border-radius:16px;background:#72e0c009}.output.visible{display:block}.output h3{font-size:13px;margin:0 0 12px;color:var(--mint)}audio{width:100%;height:42px}.output .actions{margin-top:12px}
 .note{font-size:11px;line-height:2;color:var(--muted);padding:14px;border:1px dashed var(--line);border-radius:13px;margin-top:14px}.voice-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.voice-item{padding:11px;border:1px solid var(--line);border-radius:12px;background:#ffffff05}.voice-item b{display:block;font-size:12px}.voice-item span{font-size:10px;color:var(--muted)}.fine{font-size:10px;color:var(--muted);line-height:1.8;margin-top:12px}
-@media(max-width:760px){.layout{grid-template-columns:1fr}.controls{grid-template-columns:1fr 1fr}.shell{width:min(100% - 20px,1080px)}.hero{border-radius:21px}}
-@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+@media(max-width:760px){
+.layout{grid-template-columns:1fr}.controls{grid-template-columns:1fr}.shell{width:calc(100% - 24px);padding-top:10px}
+.top{padding:10px 0 18px;flex-wrap:wrap}.hero{padding:23px 19px;border-radius:19px}.hero h1{font-size:clamp(28px,8vw,42px)}
+.card{padding:17px;border-radius:17px}textarea{min-height:170px}.actions{display:grid;grid-template-columns:1fr}.btn{width:100%;min-height:44px}
+.voice-grid{grid-template-columns:1fr 1fr}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+.btn:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#generate[disabled]{opacity:.75}
+#generate[disabled]::before{content:"";display:inline-block;width:11px;height:11px;margin-inline-end:8px;border:2px solid #ffffff70;border-top-color:#fff;border-radius:50%;vertical-align:-2px;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
@@ -39,11 +48,11 @@ a{color:inherit;text-decoration:none}.shell{width:min(1080px,calc(100% - 32px));
 <h2>استوديو توليد الصوت</h2>
 <div class="field">
 <label for="text">النص المراد تحويله</label>
-<textarea id="text" maxlength="2500" placeholder="اكتب النص هنا... مثال: أهلاً بك في NEXUS، مساحة جديدة للإبداع والتعلّم."></textarea>
-<div class="range-row"><span>الحد الأقصى 2500 حرف لكل عملية</span><span id="count">0 / 2500</span></div>
+<textarea id="text" maxlength="8000" placeholder="اكتب النص هنا... مثال: أهلاً بك في NEXUS، مساحة جديدة للإبداع والتعلّم."></textarea>
+<div class="range-row"><span>حتى 8000 حرف في العملية الواحدة</span><span id="count">0 / 2500</span></div>
 </div>
 <div class="controls">
-<div class="field"><label for="language">اللهجة / اللغة</label><select id="language"><option value="ar-EG">العربية المصرية</option><option value="ar-001">العربية الفصحى (تجريبي)</option><option value="en-US">English (US)</option></select></div>
+<div class="field"><label for="language">اللهجة / اللغة</label><select id="language"><option value="ar-EG">العربية المصرية</option><option value="ar-001">العربية الفصحى</option><option value="en-US">English (US)</option></select></div>
 <div class="field"><label for="voice">الصوت العصبي</label><select id="voice">
 <option value="Achernar">Achernar — أنثى</option><option value="Achird">Achird — ذكر</option><option value="Algenib">Algenib — ذكر</option><option value="Algieba">Algieba — ذكر</option><option value="Alnilam">Alnilam — ذكر</option><option value="Aoede">Aoede — أنثى</option><option value="Autonoe">Autonoe — أنثى</option><option value="Callirrhoe">Callirrhoe — أنثى</option><option value="Charon">Charon — ذكر</option><option value="Despina">Despina — أنثى</option><option value="Enceladus">Enceladus — ذكر</option><option value="Erinome">Erinome — أنثى</option><option value="Fenrir">Fenrir — ذكر</option><option value="Gacrux">Gacrux — أنثى</option><option value="Iapetus">Iapetus — ذكر</option><option value="Kore">Kore — أنثى</option><option value="Laomedeia">Laomedeia — أنثى</option><option value="Leda">Leda — أنثى</option><option value="Orus">Orus — ذكر</option><option value="Pulcherrima">Pulcherrima — أنثى</option><option value="Puck">Puck — ذكر</option><option value="Rasalgethi">Rasalgethi — ذكر</option><option value="Sadachbia">Sadachbia — ذكر</option><option value="Sadaltager">Sadaltager — ذكر</option><option value="Schedar">Schedar — ذكر</option><option value="Sulafat">Sulafat — أنثى</option><option value="Umbriel">Umbriel — ذكر</option><option value="Vindemiatrix">Vindemiatrix — أنثى</option><option value="Zephyr">Zephyr — أنثى</option><option value="Zubenelgenubi">Zubenelgenubi — ذكر</option>
 </select></div>
@@ -61,14 +70,13 @@ a{color:inherit;text-decoration:none}.shell{width:min(1080px,calc(100% - 32px));
 <aside class="card">
 <h2>محرك الصوت</h2>
 <div class="voice-grid">
-<div class="voice-item"><b>Gemini 3.8 Flash TTS</b><span>محرك توليد عصبي سحابي</span></div>
+<div class="voice-item"><b>Gemini 3.8 Flash TTS</b><span>محرك Google Cloud Vertex AI</span></div>
 <div class="voice-item"><b>ar-EG</b><span>دعم العربية المصرية</span></div>
 <div class="voice-item"><b>WAV / PCM</b><span>ملف صوت قابل للتنزيل</span></div>
 <div class="voice-item"><b>30 صوتًا للاختيار</b><span>أسماء أصوات Gemini</span></div>
 </div>
-<div class="note">الصوت يُولَّد فعليًا عبر خوادم Google Gemini، ثم يُعاد إلى NEXUS كملف WAV قابل للتشغيل والتنزيل. لا يعتمد على أصوات Windows أو المتصفح، ولا يوجد تشغيل بديل وهمي إذا فشل المحرك.</div>
-<div class="note">الحصة المجانية محدودة: حتى 10 عمليات يوميًا لكل اتصال، مع حد وقائي عام للمنصة، وقد تفرض Google حدودًا إضافية حسب الحساب والمنطقة. لا تستخدمه للنصوص الخاصة أو الحساسة؛ قد تُستخدم بيانات الطبقة المجانية لتحسين خدمات Google.</div>
-<p class="fine">جودة النطق واللهجة قد تختلف حسب النص والصوت المختار. العربية المصرية مدعومة، لكن لا يمكن ضمان نطق مثالي لكل اسم أو كلمة غير مألوفة.</p>
+<div class="note">صوت عصبي مولّد سحابيًا من Gemini 3.8 Flash TTS. يحتاج ربط مشروع Google Cloud وتفعيل Vertex AI؛ قد تُطبق رسوم وحدود استخدام وفق إعدادات المشروع.</div>
+<p class="fine">الصوت يُولّد على الخادم ثم يُعاد كملف WAV حقيقي للاستماع والتنزيل، ولا يعتمد على أصوات الجهاز أو المتصفح.</p>
 </aside>
 </div>
 </main>
@@ -86,7 +94,12 @@ async function generate(){
  if(!text){status("اكتب نصًا أولًا قبل التوليد.","error");$("text").focus();return}
  clearOutput();setBusy(true);status("يتم إرسال النص إلى محرك Gemini TTS وتوليد الصوت...","busy");
  try{
-  const response=await fetch("/api/voice/generate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text,language:$("language").value,voice:$("voice").value,style:$("style").value})});
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),90000);
+  let response;
+  try{
+   response=await fetch("/api/voice/generate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text,language:$("language").value,voice:$("voice").value,style:$("style").value}),signal:controller.signal});
+  }finally{clearTimeout(timeout)}
   if(!response.ok){
    let message="فشل توليد الصوت.";
    try{const data=await response.json();if(data&&typeof data.error==="string")message=data.error}catch{}
@@ -101,7 +114,7 @@ async function generate(){
   $("download").href=audioUrl;
   $("output").classList.add("visible");
   status("تم توليد ملف صوتي حقيقي بنجاح. يمكنك الاستماع أو تنزيل WAV.","ok");
- }catch(error){status(error.message||"تعذّر توليد الصوت. حاول مرة أخرى.","error")}
+ }catch(error){status(error.name==="AbortError"?"استغرق التوليد وقتًا أطول من المتوقع. قلّل طول النص وحاول مرة أخرى.":(error.message||"تعذّر توليد الصوت. حاول مرة أخرى."),"error")}
  finally{setBusy(false)}
 }
 $("text").addEventListener("input",updateCount);
