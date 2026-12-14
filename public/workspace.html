@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0a0a10">
-<meta name="description" content="NEXUS AI Workspace — مساحة عمل ذكية للتحليل والوكلاء والبرمجة وبناء المواقع.">
+<meta name="description" content="NEXUS AI Workspace — Intelligence Lab, Agent Studio, CodeForge Pro, Memory Core, Model Arena and SiteForge.">
 <title>NEXUS AI Workspace</title>
 <style>
 :root{color-scheme:dark;--bg:#0a0a10;--panel:#14141d;--panel2:#1b1b27;--line:#ffffff18;--text:#f4f1ec;--muted:#a09caf;--gold:#d7a84f;--violet:#8b6ef2;--mint:#5fd6a8;--danger:#ef7777;font-family:Cairo,system-ui,sans-serif}
@@ -19,7 +19,7 @@
 <nav class="grid" aria-label="أدوات مساحة العمل">
 <button class="tile active" data-tab="intel"><span class="ico">⌕</span><b>Intelligence Lab</b><span>تحليل الملفات واستخراج التقارير</span></button>
 <button class="tile" data-tab="agents"><span class="ico">◈</span><b>Agent Studio</b><span>إنشاء وكلاء وحفظ إعداداتهم</span></button>
-<button class="tile" data-tab="code"><span class="ico">⌘</span><b>CodeForge</b><span>مراجعة الكود واقتراح الإصلاحات</span></button>
+<button class="tile" data-tab="code"><span class="ico">⌘</span><b>Code Review</b><span>مراجعة سريعة لمقاطع الكود</span></button>
 <button class="tile" data-tab="codeforge"><span class="ico">⌘+</span><b>CodeForge Pro</b><span>تحليل ZIP وبنية المشروع ومقترحات التعديل</span></button>
 <button class="tile" data-tab="memory"><span class="ico">▤</span><b>Memory Core</b><span>ذاكرة دائمة وبحث في المحادثات والملفات</span></button>
 <button class="tile" data-tab="arena"><span class="ico">⚖</span><b>Model Arena</b><span>مقارنة أساليب الإجابة حاليًا</span></button>
@@ -61,6 +61,7 @@
   <div class="field" style="margin-top:18px"><label for="patchFile">اختر ملفًا لاقتراح تعديل عليه</label><select id="patchFile" disabled><option value="">ارفع مشروعًا أولًا</option></select></div>
   <div class="row"><button class="btn primary" id="patchGenerate" disabled>اقتراح تعديل ومقارنة قبل / بعد</button><span class="status" id="patchStatus" aria-live="polite"></span></div>
   <div class="split" style="margin-top:12px"><div><b>Before · الملف الأصلي</b><textarea id="patchBefore" readonly style="min-height:230px;direction:ltr;text-align:left"></textarea></div><div><b>After · النسخة المقترحة</b><textarea id="patchAfter" readonly style="min-height:230px;direction:ltr;text-align:left"></textarea></div></div>
+  <div style="margin-top:14px"><b>Unified Change Preview</b><div class="result" id="patchDiff">سيظهر فرق التغييرات بعد إنشاء المقترح.</div></div>
   <p class="hint">التعديلات المقترحة للمعاينة والمراجعة فقط؛ لا يتم استبدال ملفات ZIP الأصلية تلقائيًا.</p>
 </div>
 <div class="panel" id="memory">
@@ -192,11 +193,12 @@ async function readZipProject(file){
  if(count>500)throw new Error("المشروع يحتوي على أكثر من 500 عنصر؛ قلّص الملف وحاول مجددًا.");
  let cursor=centralOffset,total=0,files=[];
  for(let n=0;n<count;n++){
-  if(view.getUint32(cursor,true)!==0x02014b50)throw new Error("تعذر قراءة فهرس ZIP.");
+  if(cursor+46>bytes.byteLength||view.getUint32(cursor,true)!==0x02014b50)throw new Error("تعذر قراءة فهرس ZIP.");
   const flags=view.getUint16(cursor+8,true),method=view.getUint16(cursor+10,true);
   const compressed=view.getUint32(cursor+20,true),size=view.getUint32(cursor+24,true);
   const nameLen=view.getUint16(cursor+28,true),extraLen=view.getUint16(cursor+30,true),commentLen=view.getUint16(cursor+32,true);
   const localOffset=view.getUint32(cursor+42,true);
+  if(cursor+46+nameLen+extraLen+commentLen>bytes.byteLength)throw new Error("فهرس ZIP غير مكتمل.");
   const name=new TextDecoder().decode(u8.slice(cursor+46,cursor+46+nameLen));
   cursor+=46+nameLen+extraLen+commentLen;
   if(!name||name.endsWith("/")||name.includes("\\")||name.startsWith("/")||name.split("/").includes(".."))continue;
@@ -204,9 +206,10 @@ async function readZipProject(file){
   const ext=extOf(name);
   if(!zipTextExtensions.has(ext)||size===0||size>240000)continue;
   total+=size;if(total>4*1024*1024)throw new Error("إجمالي الملفات النصية يتجاوز حد الفحص الآمن 4MB.");
-  if(view.getUint32(localOffset,true)!==0x04034b50)continue;
+  if(localOffset+30>bytes.byteLength||view.getUint32(localOffset,true)!==0x04034b50)continue;
   const localName=view.getUint16(localOffset+26,true),localExtra=view.getUint16(localOffset+28,true);
   const start=localOffset+30+localName+localExtra;
+  if(start+compressed>bytes.byteLength)continue;
   const compressedBytes=u8.slice(start,start+compressed);
   let raw;
   if(method===0)raw=compressedBytes;
@@ -257,6 +260,19 @@ $("zipAnalyze").addEventListener("click",async()=>{
   status("zipStatus","اكتمل تحليل الملفات المختارة؛ راجع حدود التغطية في التقرير.","ok");
  }catch(e){status("zipStatus",e.message,"error")}finally{busy(b,false)}
 });
+function makePatchDiff(before,after){
+ const a=before.split("\n"),b=after.split("\n");
+ if(a.length>220||b.length>220)return "الملف كبير لعرض فرق سطري دقيق هنا؛ راجع عمودي Before وAfter.";
+ const dp=Array.from({length:a.length+1},()=>new Uint16Array(b.length+1));
+ for(let i=a.length-1;i>=0;i--)for(let j=b.length-1;j>=0;j--)dp[i][j]=a[i]===b[j]?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
+ let i=0,j=0,out=[];
+ while(i<a.length||j<b.length){
+  if(i<a.length&&j<b.length&&a[i]===b[j]){out.push("  "+a[i]);i++;j++}
+  else if(j<b.length&&(i===a.length||dp[i][j+1]>=dp[i+1][j])){out.push("+ "+b[j]);j++}
+  else{out.push("- "+a[i]);i++}
+ }
+ return out.join("\n")||"لا توجد تغييرات.";
+}
 $("patchGenerate").addEventListener("click",async()=>{
  const i=Number($("patchFile").value),file=codeforgeFiles[i];if(!file)return;
  $("patchBefore").value=file.content;
@@ -265,6 +281,7 @@ $("patchGenerate").addEventListener("click",async()=>{
   let proposal=await ask("أنت CodeForge Pro. راجع الملف التالي واقترح نسخة محسنة فقط إذا وجدت سببًا واضحًا. حافظ على واجهاته وسلوكه، لا تخترع اعتماديات. أخرج محتوى الملف كاملًا داخل كتلة كود واحدة، دون شرح خارجها.\nالمسار: "+file.path+"\n\n"+file.content.slice(0,5000));
   proposal=proposal.replace(/^\s*```[^\n]*\n?/,"").replace(/\n?```\s*$/,"");
   $("patchAfter").value=proposal;
+  $("patchDiff").textContent=makePatchDiff(file.content,proposal);
   status("patchStatus","ظهرت النسخة المقترحة. قارنها بالأصل قبل اعتماد أي تغيير.","ok");
  }catch(e){status("patchStatus",e.message,"error")}finally{busy(b,false)}
 });
