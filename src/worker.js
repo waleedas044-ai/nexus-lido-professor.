@@ -230,7 +230,10 @@ export default {
         const revision = Number((await readSettings(env)).updatedAt) || 0;
         const liveScript = '<script>(function(){var revision=' + revision + ';var busy=false;setInterval(async function(){if(busy||document.visibilityState==="hidden")return;busy=true;try{var r=await fetch("/api/site-config?live="+Date.now(),{cache:"no-store",credentials:"same-origin"});if(!r.ok)return;var s=await r.json();if((Number(s.revision)||0)!==revision){location.reload();}}catch(e){}finally{busy=false;}},30000);})();</script>';
         const html = await assetResponse.text();
-        responseBody = html.includes("</body>") ? html.replace("</body>", liveScript + "</body>") : html + liveScript;
+        const themedHtml = url.pathname !== "/games.html" && html.includes("</head>")
+          ? html.replace("</head>", "<link rel=\"stylesheet\" href=\"/nexus-kamui-theme.css?v=1\"></head>")
+          : html;
+        responseBody = themedHtml.includes("</body>") ? themedHtml.replace("</body>", liveScript + "</body>") : themedHtml + liveScript;
       }
     }
     return new Response(responseBody, {

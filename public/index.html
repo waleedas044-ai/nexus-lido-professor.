@@ -378,7 +378,8 @@ img{ max-width: 100%; display: block; }
   </a>
   <button class="menu-btn" id="menuBtn" aria-label="فتح القائمة" aria-expanded="false">☰</button>
   <nav class="nav" id="nav">
-    <a href="#tools">الأدوات</a>\n    <a href="/xgpt.html">XGPT Security Lab</a>
+    <a href="#tools">الأدوات</a>
+    <a href="/games.html">KAMUI الألعاب</a>\n    <a href="/xgpt.html">XGPT Security Lab</a>
     <a href="/workspace.html">AI Workspace</a>
     <a href="/voice.html">Voice Studio</a>
     <a href="#changelog">التحديثات</a>
@@ -460,6 +461,9 @@ img{ max-width: 100%; display: block; }
       <input class="search" id="toolSearch" type="search" placeholder="ابحث عن أداة…" aria-label="ابحث عن أداة">
     </div>
     <div class="tools" id="toolGrid">
+      <a class="tool creator-tool" href="/games.html" data-search="ألعاب جيمز gaming kamui arcade ذاكرة تحدي" data-shortcut="8">
+        <span class="kbdtag">NEW</span><span class="tool-icon">🌸</span><h3>KAMUI — عالم الألعاب</h3><p>ادخل حديقة يابانية خيالية والعب ألعابًا صغيرة مباشرة من المتصفح.</p><span class="go">اكتشف عالم KAMUI</span>
+      </a>
       <a class="tool" href="/chat.html" data-search="محادثة ذكاء اصطناعي مساعد اسئلة كتابة" data-shortcut="1">
         <span class="kbdtag">1</span>
         <span class="tool-icon">✧</span>
@@ -838,6 +842,7 @@ img{ max-width: 100%; display: block; }
      ================================================================= */
   const COMMANDS = [
     { title: "المحادثة الذكية", desc: "ناقش أفكارك واكتب مع LIDO AI", icon: "✧", href: "/chat.html", key: "محادثة ذكاء اصطناعي اسئلة" },
+    { title: "KAMUI عالم الألعاب", desc: "ألعاب مصغرة برسومات يابانية خيالية", icon: "🌸", href: "/games.html", key: "ألعاب gaming kamui arcade" },
         { title: "التحديثات", desc: "آخر أخبار وتحديثات المنصة", icon: "▤", href: "#changelog", key: "تحديثات changelog" },
     { title: "المساعدة", desc: "انتقل إلى الأسئلة الشائعة", icon: "؟", href: "#faq", key: "مساعدة دعم فني faq" },
     { title: "استوديو الملفات", desc: "ضغط صور وقص صوت محليًا", icon: "◈", href: "/studio.html", key: "صور استوديو صوت فيديو" },
