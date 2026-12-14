@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#11111a"><title>NEXUS DOCUMENT ENGINE | PDF Studio</title>
+<meta name="description" content="مساحة عمل مجانية لمعالجة ملفات PDF محليًا: دمج الملفات واستخراج الصفحات وتدويرها دون رفعها إلى الخادم.">
+<link rel="stylesheet" href="/viking.css">
+<style>
+:root{color-scheme:dark;--bg:#101018;--panel:#1b1b28;--line:#ffffff19;--text:#f5f2ff;--muted:#aaa4b9;--accent:#ff3347;--gold:#e1bd78;--ok:#50c991;--bad:#ff7474}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 400px at 90% -10%,#ff33471b,transparent 65%),var(--bg);color:var(--text);font-family:Inter,Cairo,system-ui,Arial,sans-serif;min-height:100vh}
+button,input{font:inherit}button{cursor:pointer}.top{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 max(18px,calc((100vw - 1160px)/2));border-bottom:1px solid var(--line);background:#101018ef;position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}.brand{display:flex;gap:10px;align-items:center;font-weight:850;letter-spacing:.04em}.mark{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:#ff33471a;border:1px solid #ff334766;color:#ff9ba5;font-size:20px}.top a{color:#c9c2d8;text-decoration:none;font-size:12px}.wrap{max-width:1160px;margin:34px auto;padding:0 18px 70px}.eyebrow{color:var(--gold);font-size:11px;letter-spacing:.12em;font-weight:800}.hero h1{font-size:clamp(26px,4vw,42px);margin:9px 0}.hero p{color:var(--muted);line-height:1.9;font-size:13px;max-width:760px;margin:0}.layout{display:grid;grid-template-columns:1.1fr .9fr;gap:16px;margin-top:25px}.panel{background:linear-gradient(145deg,#20202e,#181823);border:1px solid var(--line);border-radius:18px;padding:18px;min-width:0}.panel h2{font-size:15px;margin:0 0 12px}.drop{border:1.5px dashed #ff334777;background:#ff33470b;border-radius:15px;padding:25px;text-align:center;cursor:pointer;transition:.2s}.drop.over{background:#ff33471c;border-color:var(--accent)}.drop b{display:block;margin:7px 0;font-size:14px}.drop small{color:var(--muted);font-size:11px;line-height:1.8}.files{display:grid;gap:8px;margin-top:12px;max-height:350px;overflow:auto}.file{display:flex;align-items:center;gap:10px;background:#ffffff08;border:1px solid var(--line);border-radius:12px;padding:10px}.file .pdf{width:34px;height:34px;border-radius:9px;background:#ff33471a;color:#ff8b97;display:grid;place-items:center;font-size:11px;font-weight:900}.file .meta{min-width:0;flex:1}.file strong{display:block;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.file small{color:var(--muted);font-size:10px}.file button{border:0;background:transparent;color:#ff8c96;font-size:18px}.empty{color:var(--muted);font-size:12px;text-align:center;padding:24px}.field{display:grid;gap:7px;margin:14px 0}.field label{font-size:11px;color:var(--muted)}.field input{background:#101019;border:1px solid var(--line);border-radius:10px;padding:11px;color:var(--text);outline:none}.field input:focus{border-color:#ff6574}.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.btn{border:1px solid var(--line);background:#ffffff09;color:var(--text);border-radius:11px;padding:11px 12px;font-size:12px;font-weight:700}.btn.primary{background:linear-gradient(135deg,#ff3347,#a70b26);border-color:transparent}.btn:disabled{opacity:.45;cursor:not-allowed}.status{margin-top:14px;padding:12px;border-radius:11px;background:#ffffff08;border:1px solid var(--line);font-size:11px;line-height:1.8;color:var(--muted);min-height:44px}.status.ok{color:var(--ok);border-color:#50c99155}.status.error{color:var(--bad);border-color:#ff747455}.progress{height:5px;border-radius:9px;background:#ffffff12;overflow:hidden;margin-top:9px}.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--accent));transition:width .2s}.notice{margin-top:16px;padding:13px;border:1px solid #e1bd7844;background:#e1bd780c;border-radius:12px;color:#d8c9a8;font-size:10px;line-height:1.9}.features{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}.feature{border:1px solid var(--line);background:#ffffff06;border-radius:13px;padding:13px}.feature b{display:block;font-size:11px;margin-bottom:5px}.feature span{font-size:10px;color:var(--muted);line-height:1.7}.footer{text-align:center;color:#777286;font-size:10px;margin-top:25px}
+@media(max-width:780px){.layout{grid-template-columns:1fr}.features{grid-template-columns:1fr}.top{padding:0 14px}.wrap{margin-top:24px}}
+</style></head>
+<body>
+<header class="top"><div class="brand"><span class="mark">N</span><span>NEXUS DOCUMENT ENGINE</span></div><a href="/files.html">العودة إلى مركز الملفات ←</a></header>
+<main class="wrap">
+<section class="hero"><div class="eyebrow">LOCAL-FIRST • FREE PDF WORKSPACE</div><h1>استوديو المستندات</h1><p>ادمج ملفات PDF، استخرج صفحات محددة، أو أدر صفحات الملف. تتم المعالجة داخل متصفحك؛ ملفاتك لا تُرفع إلى خوادم NEXUS في هذه النسخة.</p></section>
+<section class="layout">
+<div class="panel"><h2>① أضف ملفات PDF</h2>
+<div class="drop" id="drop"><div style="font-size:30px">＋</div><b>اسحب ملفات PDF إلى هنا</b><small>أو اضغط لاختيار ملفات من جهازك<br>يمكنك إضافة أكثر من ملف للدمج</small><input id="picker" type="file" accept="application/pdf,.pdf" multiple hidden></div>
+<div class="files" id="files"><div class="empty">لم تتم إضافة ملفات بعد.</div></div>
+<div class="notice">خصوصيتك أولًا: تتم قراءة الملفات ومعالجتها محليًا في المتصفح. لا يوجد رفع تلقائي أو حفظ سحابي في هذه المرحلة. احتفظ بنسخة أصلية من ملفاتك قبل أي تعديل.</div></div>
+<div class="panel"><h2>② اختر العملية</h2>
+<div class="actions"><button class="btn primary" id="merge">دمج كل الملفات</button><button class="btn" id="rotate">تدوير صفحات الملف</button></div>
+<div class="field"><label for="range">نطاق الصفحات للملف الأول (مثال: 1-8,10,12-15)</label><input id="range" placeholder="1-5,8"></div>
+<button class="btn" id="extract" style="width:100%">استخراج الصفحات المحددة إلى PDF</button><button class="btn" id="deletePages" style="width:100%;margin-top:9px">حذف الصفحات المحددة وإنتاج نسخة جديدة</button>
+<div class="status" id="status" role="status" aria-live="polite">جاهز. اختر ملفًا واحدًا على الأقل للبدء.</div><div class="progress"><i id="progress"></i></div>
+<div class="notice">ملفات PDF المحمية بكلمة مرور أو التي تحتوي على بنية تالفة قد لا يمكن معالجتها. الملفات الكبيرة جدًا تعتمد سرعتها على ذاكرة جهازك والمتصفح.</div></div></section>
+<section class="features"><div class="feature"><b>معالجة محلية</b><span>لا نرسل مستنداتك إلى خدمة خارجية.</span></div><div class="feature"><b>بدون اشتراك</b><span>لا توجد رسوم أو علامة مائية على الملفات الناتجة.</span></div><div class="feature"><b>محرك قابل للتوسع</b><span>هذه نواة العمليات المحلية، وستضاف أدوات التنسيق وإعادة التصميم في مراحل لاحقة.</span></div></section>
+<div class="footer">NEXUS DOCUMENT ENGINE · إصدار تأسيسي · راجع المخرجات قبل الطباعة.</div></main>
+<script type="module">
+import { PDFDocument, degrees } from "https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/+esm";
+import { parsePageRange, formatBytes, getRemainingPageIndexes } from "./document-utils.js";
+const $ = id => document.getElementById(id); let files = [], busy = false;
+function setStatus(message, kind = "") { $("status").textContent = message; $("status").className = "status " + kind; }
+function setProgress(value) { $("progress").style.width = Math.max(0, Math.min(100, value)) + "%"; }
+function renderFiles() {
+ const root = $("files"); if (!files.length) { root.innerHTML = '<div class="empty">لم تتم إضافة ملفات بعد.</div>'; return; }
+ root.replaceChildren(); files.forEach((item,index) => {
+  const row=document.createElement("div");row.className="file";const icon=document.createElement("div");icon.className="pdf";icon.textContent="PDF";
+  const meta=document.createElement("div");meta.className="meta";const name=document.createElement("strong");name.textContent=item.file.name;
+  const detail=document.createElement("small");detail.textContent=item.pages+" صفحة · "+formatBytes(item.file.size);
+  const remove=document.createElement("button");remove.type="button";remove.textContent="×";remove.setAttribute("aria-label","إزالة "+item.file.name);
+  remove.addEventListener("click",()=>{files.splice(index,1);renderFiles();setStatus("تم تحديث قائمة الملفات.");});meta.append(name,detail);row.append(icon,meta,remove);root.append(row);
+ });
+}
+async function addFiles(list) {
+ if(busy)return;const incoming=[...list].filter(f=>f.type==="application/pdf"||f.name.toLowerCase().endsWith(".pdf"));
+ if(!incoming.length){setStatus("اختر ملفات PDF صالحة فقط.","error");return;}setStatus("جارٍ فحص الملفات وقراءة عدد الصفحات...");
+ for(const file of incoming){if(files.some(x=>x.file.name===file.name&&x.file.size===file.size&&x.file.lastModified===file.lastModified))continue;
+  try{const doc=await PDFDocument.load(await file.arrayBuffer(),{updateMetadata:false});files.push({file,pages:doc.getPageCount()});}
+  catch{setStatus("تعذر فتح "+file.name+". قد يكون محميًا بكلمة مرور أو تالفًا.","error");}
+ }
+ renderFiles();if(files.length)setStatus("تم تجهيز "+files.length+" ملف. اختر العملية المطلوبة.","ok");
+}
+function download(bytes,filename){const blob=new Blob([bytes],{type:"application/pdf"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);}
+async function run(task){if(busy)return;busy=true;setProgress(5);for(const id of ["merge","rotate","extract","deletePages"])$(id).disabled=true;
+ try{await task();setProgress(100);}catch(error){console.error(error);setStatus(error?.message||"حدث خطأ أثناء معالجة الملف.","error");setProgress(0);}
+ finally{busy=false;for(const id of ["merge","rotate","extract","deletePages"])$(id).disabled=false;}}
+$("merge").addEventListener("click",()=>run(async()=>{
+ if(files.length<2)throw new Error("أضف ملفين على الأقل لعملية الدمج.");const output=await PDFDocument.create();
+ for(let i=0;i<files.length;i++){setStatus("جارٍ دمج الملف "+(i+1)+" من "+files.length+": "+files[i].file.name);
+  const source=await PDFDocument.load(await files[i].file.arrayBuffer(),{updateMetadata:false});const pages=await output.copyPages(source,source.getPageIndices());pages.forEach(p=>output.addPage(p));setProgress(10+Math.round((i+1)/files.length*80));}
+ const bytes=await output.save({useObjectStreams:true});download(bytes,"NEXUS-merged.pdf");setStatus("اكتمل الدمج: "+output.getPageCount()+" صفحة · "+formatBytes(bytes.length),"ok");
+}));
+$("extract").addEventListener("click",()=>run(async()=>{
+ if(!files.length)throw new Error("أضف ملف PDF أولاً.");const source=await PDFDocument.load(await files[0].file.arrayBuffer(),{updateMetadata:false});
+ const indices=parsePageRange($("range").value,source.getPageCount());const output=await PDFDocument.create();const pages=await output.copyPages(source,indices);pages.forEach(p=>output.addPage(p));
+ const bytes=await output.save({useObjectStreams:true});download(bytes,"NEXUS-extracted-pages.pdf");setStatus("تم استخراج "+indices.length+" صفحة من الملف الأول.","ok");
+}));
+
+$("deletePages").addEventListener("click",()=>run(async()=>{
+ if(!files.length)throw new Error("أضف ملف PDF أولاً.");
+ const source=await PDFDocument.load(await files[0].file.arrayBuffer(),{updateMetadata:false});
+ const removed=parsePageRange($("range").value,source.getPageCount());
+ const keep=getRemainingPageIndexes($("range").value,source.getPageCount());
+ const output=await PDFDocument.create();
+ const pages=await output.copyPages(source,keep);pages.forEach(p=>output.addPage(p));
+ const bytes=await output.save({useObjectStreams:true});
+ download(bytes,"NEXUS-pages-removed.pdf");
+ setStatus("تم إنشاء نسخة جديدة بعد حذف "+removed.length+" صفحة. بقيت "+keep.length+" صفحة؛ الملف الأصلي لم يتغير.","ok");
+}));
+\n$("rotate").addEventListener("click",()=>run(async()=>{
+ if(!files.length)throw new Error("أضف ملف PDF أولاً.");const source=await PDFDocument.load(await files[0].file.arrayBuffer(),{updateMetadata:false});
+ source.getPages().forEach(p=>p.setRotation(degrees((p.getRotation().angle+90)%360)));const bytes=await source.save({useObjectStreams:true});
+ download(bytes,"NEXUS-rotated.pdf");setStatus("تم تدوير صفحات الملف الأول 90 درجة.","ok");
+}));
+$("drop").addEventListener("click",()=>$("picker").click());$("picker").addEventListener("change",e=>{addFiles(e.target.files);e.target.value="";});
+$("drop").addEventListener("dragover",e=>{e.preventDefault();$("drop").classList.add("over");});$("drop").addEventListener("dragleave",()=>$("drop").classList.remove("over"));
+$("drop").addEventListener("drop",e=>{e.preventDefault();$("drop").classList.remove("over");addFiles(e.dataTransfer.files);});
+</script></body></html>
