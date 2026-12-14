@@ -573,7 +573,7 @@ async function handle(request: Request, env: Env): Promise<Response> {
     const projectId = (url.searchParams.get("project_id") || "").trim();
     const safeQuery = query.replace(/[%_]/g, "");
     const pattern = safeQuery ? `%${safeQuery}%` : "%";
-    let memoryQuery = "SELECT id,project_id,title,content,source_type,tags_json,created_at,updated_at FROM memory_items WHERE owner_id=? AND (title LIKE ? OR content LIKE ? OR tags_json LIKE ?)";
+    let memoryQuery = "SELECT id,project_id,title,SUBSTR(content,1,500) AS excerpt,source_type,tags_json,created_at,updated_at FROM memory_items WHERE owner_id=? AND (title LIKE ? OR content LIKE ? OR tags_json LIKE ?)";
     const bindings: unknown[] = [user.id, pattern, pattern, pattern];
     if (projectId) {
       memoryQuery += " AND project_id=?";
@@ -589,9 +589,14 @@ async function handle(request: Request, env: Env): Promise<Response> {
       ).bind(user.id, match, match).all<any>();
       conversations = found.results.map((item: any) => ({ ...item, kind: "conversation" }));
     }
+    const projectPattern = query ? `%${query}%` : "%";
+    const projectRows = await env.DB.prepare(
+      "SELECT id,name,description,created_at FROM projects WHERE owner_id=? AND (name LIKE ? OR description LIKE ?) ORDER BY created_at DESC LIMIT 20"
+    ).bind(user.id, projectPattern, projectPattern).all<any>();
     return json({
       items: stored.results.map((item: any) => ({ ...item, kind: "memory", tags: JSON.parse(item.tags_json || "[]") })),
-      conversations
+      conversations,
+      projects: projectRows.results.map((item: any) => ({ ...item, title: item.name, excerpt: item.description, kind: "project" }))
     });
   }
 
