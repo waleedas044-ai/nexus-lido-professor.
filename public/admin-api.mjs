@@ -477,7 +477,8 @@ async function handleApiInner(req, env, ctx) {
     // public
     if (p === "/api/track" && req.method === "POST") return await track(req, env, ctx);
     if (p === "/api/contact" && req.method === "POST") return await contact(req, env);
-    if (p === "/api/public/settings" && req.method === "GET") return await publicSettings(env);\n    if (p === "/api/public/content" && req.method === "GET") return await publicContent(env, url);
+    if (p === "/api/public/settings" && req.method === "GET") return await publicSettings(env);
+    if (p === "/api/public/content" && req.method === "GET") return await publicContent(env, url);
     if (parts[1] === "public" && parts[2] === "col" && req.method === "GET") return await publicCol(env, parts[3]);
     if (parts[1] === "media" && req.method === "GET" && parts[2]) return await mediaServe(env, parts[2]);
 
