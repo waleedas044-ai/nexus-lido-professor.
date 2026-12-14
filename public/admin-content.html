@@ -24,7 +24,7 @@ label{display:block;font-size:12px;color:#e9d8f0;margin:12px 0 6px}input,select,
 <label for="title">العنوان</label><input id="title" maxlength="140" placeholder="عنوان يظهر للزوار">
 <label for="text">النص أو الوصف</label><textarea id="text" maxlength="5000" placeholder="اكتب المحتوى الذي تريد عرضه..."></textarea>
 <div id="urlWrap"><label for="url">الرابط (فيديو أو برنامج أو وجهة الرابط)</label><input id="url" type="text" placeholder="https://... أو /page.html"></div>
-<div id="imageWrap" hidden><label for="image">رفع صورة من جهازك</label><input id="image" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><div class="muted">تُحوّل الصورة إلى WebP مضغوط قبل رفعها إلى مكتبة NEXUS.</div><input id="media" type="hidden"></div>
+<div id="imageWrap" hidden><label id="mediaLabel" for="image">رفع صورة أو فيديو من جهازك</label><input id="image" type="file" accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm,video/ogg"><div class="muted" id="mediaHelp">الصور تُضغط تلقائيًا. الفيديوهات MP4 / WEBM / OGG حتى 8MB وتُرفع مباشرة إلى مكتبة NEXUS.</div><input id="media" type="hidden"></div>
 <label style="display:flex;align-items:center;gap:8px"><input id="published" type="checkbox" checked style="width:auto"> نشر العنصر فور الحفظ</label>
 <div class="actions"><button class="btn primary" id="save" type="submit">حفظ ونشر مباشرة</button><button class="btn" id="reset" type="button">عنصر جديد</button></div><div class="status" id="status" role="status"></div>
 </form>
