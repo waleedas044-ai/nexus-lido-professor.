@@ -500,7 +500,9 @@ async function handleApiInner(req, env, ctx) {
       });
     }
 
-    if (route === "content") return await contentRoute(req, env, parts[3]);\n\n    if (route === "settings" && req.method === "PUT") {
+    if (route === "content") return await contentRoute(req, env, parts[3]);
+
+    if (route === "settings" && req.method === "PUT") {
       const clean = validateSettings(await readJson(req, 20_000));
       await kv(env).put("settings", JSON.stringify(clean));
       return json({ settings: clean });
