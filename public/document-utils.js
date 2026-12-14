@@ -21,3 +21,13 @@ export function formatBytes(bytes) {
   for (let i = 1; value >= 1024 && i < units.length - 1; i += 1) { value /= 1024; unit = units[i]; }
   return value.toFixed(value >= 100 ? 0 : 1) + " " + unit;
 }
+
+export function getRemainingPageIndexes(input, pageCount) {
+  const removed = new Set(parsePageRange(input, pageCount));
+  const remaining = [];
+  for (let index = 0; index < pageCount; index += 1) {
+    if (!removed.has(index)) remaining.push(index);
+  }
+  if (!remaining.length) throw new Error("لا يمكن حذف كل صفحات الملف. اترك صفحة واحدة على الأقل.");
+  return remaining;
+}
