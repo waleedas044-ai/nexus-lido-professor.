@@ -244,35 +244,33 @@ $("zipInspect").addEventListener("click",async()=>{
 $("zipAnalyze").addEventListener("click",async()=>{
  if(!codeforgeFiles.length)return;
  const chosen=codeforgeFiles.slice().sort((a,b)=>{
-  const rank=x=>/package\.json$|readme|wrangler|vite\.config|tsconfig|requirements\.txt|pyproject\.toml/i.test(x.path)?0:1;
+  const rank=x=>["package.json","readme","wrangler","vite.config","tsconfig","requirements.txt","pyproject.toml"].some(k=>x.path.toLowerCase().includes(k))?0:1;
   return rank(a)-rank(b);
- }).slice(0,14);
- let bundle="",budget=6100;
+ }).slice(0,40);
+ const batches=[];let batch="",used=[];
  for(const file of chosen){
-  if(budget<=0)break;
-  const part=file.content.slice(0,budget);
-  bundle+="\n\n===== FILE: "+file.path+" =====\n"+part;
-  budget-=part.length;
+  const content=file.content.slice(0,Math.min(file.content.length,2200));
+  const part="\n\n===== FILE: "+file.path+" =====\n"+content;
+  if(batch.length+part.length>5400&&batch){batches.push({text:batch,files:used});batch="";used=[]}
+  if(batches.length>=5)break;
+  batch+=part;used.push(file.path);
  }
- const b=$("zipAnalyze");busy(b,true,"جارٍ تحليل المشروع...");
+ if(batch&&batches.length<5)batches.push({text:batch,files:used});
+ if(!batches.length){status("zipStatus","لا توجد مقتطفات كافية للتحليل.","error");return}
+ const b=$("zipAnalyze");busy(b,true,"جارٍ تحليل المشروع على مراحل...");
+ const reports=[];
  try{
-  $("zipReport").textContent=await ask("أنت مهندس برمجيات خبير داخل NEXUS CodeForge Pro. حلّل شجرة المشروع والملفات النصية التالية. قدّم: 1) ملخص البنية والتقنيات 2) تدفق التشغيل ونقاط الدخول 3) أخطاء مؤكدة مقابل احتمالات 4) مخاطر الاعتماديات والإعدادات 5) أولويات إصلاح مرتبة مع مسارات الملفات. لا تدّع فحص ملفات لم تُعرض، ولا تقترح تشغيل محتوى غير موثوق.\n\n"+bundle);
-  status("zipStatus","اكتمل تحليل الملفات المختارة؛ راجع حدود التغطية في التقرير.","ok");
+  for(let i=0;i<batches.length;i++){
+   status("zipStatus","تحليل الدفعة "+(i+1)+" من "+batches.length+" · "+batches[i].files.length+" ملفات...");
+   const report=await ask("أنت مهندس برمجيات خبير في NEXUS CodeForge Pro. افحص هذه الدفعة من مشروع برمجي. اذكر الأخطاء الواضحة والاحتمالات منفصلة، الاعتماديات والإعدادات، ومسارات الملفات المتأثرة. لا تفترض وجود ملفات غير معروضة ولا تقترح تشغيل محتوى غير موثوق.\n\n"+batches[i].text);
+   reports.push("BATCH "+(i+1)+" · FILES: "+batches[i].files.join(", ")+"\n"+report);
+  }
+  status("zipStatus","تجميع نتائج الفحص...");
+  const manifest=codeforgeFiles.map(x=>x.path).join("\n").slice(0,2200);
+  $("zipReport").textContent=await ask("أنت قائد مراجعة هندسية. اجمع تقارير الفحص التالية في تقرير واحد لمشروع ZIP. وضّح نطاق التغطية بدقة، بنية المشروع والتقنيات التي ظهرت في الملفات فقط، الأخطاء المؤكدة مقابل الاحتمالات، المخاطر، وأولويات الإصلاح مع المسارات. لا تدّع فحص الملفات التي لم تدخل الدفعات.\n\nقائمة الملفات النصية المستخرجة:\n"+manifest+"\n\nنتائج الدفعات:\n"+reports.join("\n\n").slice(0,5200));
+  status("zipStatus","اكتمل الفحص المرحلي: "+batches.length+" دفعات، "+batches.reduce((n,x)=>n+x.files.length,0)+" ملفات مرشحة للتحليل. راجع نطاق التغطية بالتقرير.","ok");
  }catch(e){status("zipStatus",e.message,"error")}finally{busy(b,false)}
 });
-function makePatchDiff(before,after){
- const a=before.split("\n"),b=after.split("\n");
- if(a.length>220||b.length>220)return "الملف كبير لعرض فرق سطري دقيق هنا؛ راجع عمودي Before وAfter.";
- const dp=Array.from({length:a.length+1},()=>new Uint16Array(b.length+1));
- for(let i=a.length-1;i>=0;i--)for(let j=b.length-1;j>=0;j--)dp[i][j]=a[i]===b[j]?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
- let i=0,j=0,out=[];
- while(i<a.length||j<b.length){
-  if(i<a.length&&j<b.length&&a[i]===b[j]){out.push("  "+a[i]);i++;j++}
-  else if(j<b.length&&(i===a.length||dp[i][j+1]>=dp[i+1][j])){out.push("+ "+b[j]);j++}
-  else{out.push("- "+a[i]);i++}
- }
- return out.join("\n")||"لا توجد تغييرات.";
-}
 $("patchGenerate").addEventListener("click",async()=>{
  const i=Number($("patchFile").value),file=codeforgeFiles[i];if(!file)return;
  $("patchBefore").value=file.content;
