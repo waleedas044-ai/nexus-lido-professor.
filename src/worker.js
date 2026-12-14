@@ -922,7 +922,7 @@ async function adminLogout(request, env) {
 async function adminApi(request, env, path) {
   const origin = request.headers.get("Origin");
   if (origin && origin !== new URL(request.url).origin) return json({ error: "Origin not allowed." }, 403);
-  if (request.method === "PUT" && Number(request.headers.get("Content-Length") || 0) > 8192) return json({ error: "Request too large." }, 413);
+  const maxPutBytes = path.startsWith("/api/admin/content/") ? 20000 : 8192;\n  if (request.method === "PUT" && Number(request.headers.get("Content-Length") || 0) > maxPutBytes) return json({ error: "Request too large." }, 413);
   if (request.method === "PUT" && !(request.headers.get("Content-Type") || "").toLowerCase().includes("application/json")) return json({ error: "Content-Type must be application/json." }, 415);
   if (request.method !== "GET" && origin !== new URL(request.url).origin) return json({ error: "Origin not allowed." }, 403);
   if (!env.ADMIN_KV) return json({ error: "Cloudflare KV binding ADMIN_KV is required." }, 503);
