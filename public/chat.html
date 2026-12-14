@@ -78,8 +78,8 @@ pendingFile=null;current.messages.push({role:'user',text:userText});if(current.m
 $('prompt').value='';$('prompt').style.height='';files=[];renderFiles();save();renderHistory();
 const wait=addMessage('جاري تجهيز الرد…','assistant');wait.classList.add('streaming');$('send').disabled=true;
 try{
-const recent=current.messages.slice(-3);const context=recent.map((m,i)=>(m.role==='user'?'المستخدم: ':'PROFESSOR LIDO: ')+String(m.text||'').slice(i===recent.length-1?-6500:-500)).join('\n');
-const res=await fetch('/api/chat/stream',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({goal:context,language:'ar',attachments:filePayload})});
+const recent=current.messages.slice(-12);const context=recent.map((m,i)=>(m.role==='user'?'المستخدم: ':'PROFESSOR LIDO: ')+String(m.text||'').slice(i===recent.length-1?-6500:-1800)).join('\n');
+const res=await fetch('/api/chat/stream',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({goal:context,history:recent.map(m=>({role:m.role==='assistant'?'assistant':'user',text:String(m.text||'').slice(-6000)})),language:'ar',attachments:filePayload})});
 if(!res.ok){const err=await res.json().catch(()=>({}));throw new Error((err.error||'تعذر إكمال الطلب')+(err.providerStatus?' ('+err.providerStatus+')':''))}
 let answer='',paintQueued=false,streamError='';
 if(res.headers.get('content-type')?.includes('text/event-stream')){
