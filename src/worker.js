@@ -285,28 +285,6 @@ async function reserveVoiceQuota(request, env) {
   }
 }
 
-function pcmToWav(pcm, sampleRate = 24000, channels = 1, bitsPerSample = 16) {
-  const header = new ArrayBuffer(44);
-  const view = new DataView(header);
-  const write = (offset, value) => {
-    for (let i = 0; i < value.length; i++) view.setUint8(offset + i, value.charCodeAt(i));
-  };
-  write(0, "RIFF");
-  view.setUint32(4, 36 + pcm.byteLength, true);
-  write(8, "WAVE");
-  write(12, "fmt ");
-  view.setUint32(16, 16, true);
-  view.setUint16(20, 1, true);
-  view.setUint16(22, channels, true);
-  view.setUint32(24, sampleRate, true);
-  view.setUint32(28, sampleRate * channels * bitsPerSample / 8, true);
-  view.setUint16(32, channels * bitsPerSample / 8, true);
-  view.setUint16(34, bitsPerSample, true);
-  write(36, "data");
-  view.setUint32(40, pcm.byteLength, true);
-  return new Blob([header, pcm], { type: "audio/wav" });
-}
-
 async function generateVoice(request, env, url) {
   const origin = request.headers.get("Origin");
   if (origin && origin !== url.origin) return json({ error: "Origin not allowed." }, 403);
@@ -330,7 +308,7 @@ async function generateVoice(request, env, url) {
 
   const text = typeof body?.text === "string" ? body.text.trim() : "";
   const voice = typeof body?.voice === "string" ? body.voice : "Kore";
-  const language = ["ar-EG", "ar-XA", "en-US"].includes(body?.language) ? body.language : "ar-EG";
+  const language = ["ar-EG", "ar-001", "en-US"].includes(body?.language) ? body.language : "ar-EG";
   const style = ["natural", "conversation", "narration", "expressive"].includes(body?.style) ? body.style : "natural";
   if (!text) return json({ error: "اكتب النص المراد تحويله إلى صوت." }, 400);
   if (text.length > 2500) return json({ error: "الحد الأقصى 2500 حرف في العملية الواحدة." }, 413);
@@ -342,7 +320,7 @@ async function generateVoice(request, env, url) {
   const languageInstruction = language === "ar-EG"
     ? "Speak in authentic, natural Egyptian Arabic (Masri), with clear Egyptian pronunciation."
     : language === "ar-XA"
-      ? "Speak in clear Modern Standard Arabic, with accurate Arabic pronunciation."
+      ? "Speak in clear Modern Standard Arabic (Arabic World), with accurate Arabic pronunciation."
       : "Speak in natural American English, with clear pronunciation.";
   const styleInstruction = {
     natural: "Use a natural, balanced speaking style and comfortable pacing.",
