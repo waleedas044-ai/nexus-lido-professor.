@@ -571,8 +571,9 @@ async function handle(request: Request, env: Env): Promise<Response> {
   if (path === "/api/memory" && method === "GET") {
     const query = (url.searchParams.get("q") || "").trim().slice(0, 120);
     const projectId = (url.searchParams.get("project_id") || "").trim();
-    const pattern = query ? `%${query.replace(/[\\%_]/g, "\\  return fail("المسار غير موجود.", 404);")}%` : "%";
-    let memoryQuery = "SELECT id,project_id,title,content,source_type,tags_json,created_at,updated_at FROM memory_items WHERE owner_id=? AND (title LIKE ? ESCAPE '\\\\' OR content LIKE ? ESCAPE '\\\\' OR tags_json LIKE ? ESCAPE '\\\\')";
+    const safeQuery = query.replace(/[%_]/g, "");
+    const pattern = safeQuery ? `%${safeQuery}%` : "%";
+    let memoryQuery = "SELECT id,project_id,title,content,source_type,tags_json,created_at,updated_at FROM memory_items WHERE owner_id=? AND (title LIKE ? OR content LIKE ? OR tags_json LIKE ?)";
     const bindings: unknown[] = [user.id, pattern, pattern, pattern];
     if (projectId) {
       memoryQuery += " AND project_id=?";
