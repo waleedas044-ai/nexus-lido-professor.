@@ -340,7 +340,7 @@ async function generateVoice(request, env, url) {
   if (quota) return quota;
 
   const languageInstruction = language === "ar-EG"
-    ? "Speak in authentic, natural Egyptian Arabic (Masri), with clear Egyptian pronunciation and natural phrasing."
+    ? "Speak in authentic, natural Egyptian Arabic (Masri), with clear Egyptian pronunciation."
     : language === "ar-XA"
       ? "Speak in clear Modern Standard Arabic, with accurate Arabic pronunciation."
       : "Speak in natural American English, with clear pronunciation.";
@@ -350,30 +350,26 @@ async function generateVoice(request, env, url) {
     narration: "Use polished narration with measured pacing and clear sentence endings.",
     expressive: "Use expressive but controlled delivery, with natural emphasis where the text calls for it."
   }[style];
-  const prompt = [
-    "You are a professional text-to-speech narrator.",
-    languageInstruction,
-    styleInstruction,
-    "Read the supplied text faithfully. Do not translate it, summarize it, add words, omit content, or speak these instructions.",
-    "TEXT TO READ:",
-    text
-  ].join("\n");
+  const deliveryStyle = languageInstruction + " " + styleInstruction;
 
   try {
-    const upstream = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-tts:generateContent",
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
-        body: JSON.stringify({
-          contents: [{ role: "user", parts: [{ text: prompt }] }],
-          generationConfig: {
-            responseModalities: ["AUDIO"],
-            speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } }
-          }
-        })
-      }
-    );
+    const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
+      body: JSON.stringify({
+        model: "gemini-3.8-flash-tts",
+        input: [{
+          type: "user_input",
+          content: [{
+            type: "text",
+            text,
+            annotations: [{ type: "speech_metadata", style: deliveryStyle }]
+          }]
+        }],
+        response_format: { type: "audio" },
+        generation_config: { speech_config: [{ voice }] }
+      })
+    });
 
     const data = await upstream.json().catch(() => ({}));
     if (!upstream.ok) {
@@ -392,24 +388,24 @@ async function generateVoice(request, env, url) {
       return json({ error: message, providerStatus: upstream.status }, upstream.status === 429 ? 429 : 502);
     }
 
-    const parts = data?.candidates?.[0]?.content?.parts || [];
-    const audioPart = parts.find(part => part?.inlineData?.data);
-    if (!audioPart) {
-      console.error("Gemini TTS returned no audio:", {
-        finishReason: data?.candidates?.[0]?.finishReason || "unknown"
-      });
+    const audio = (Array.isArray(data?.steps) ? data.steps : [])
+      .filter(step => step?.type === "model_output")
+      .flatMap(step => Array.isArray(step?.content) ? step.content : [])
+      .find(item => item?.type === "audio" && typeof item?.data === "string" && item.data.length > 0);
+    if (!audio) {
+      console.error("Gemini TTS returned no audio:", { status: data?.status || "unknown" });
       return json({ error: "وصل رد من Gemini لكن لم يحتوِ على بيانات صوت قابلة للتشغيل. لم ننشئ ملفًا وهميًا." }, 502);
     }
 
-    const encoded = audioPart.inlineData.data;
-    const binary = atob(encoded);
-    const pcm = new Uint8Array(binary.length);
-    for (let i = 0; i < binary.length; i++) pcm[i] = binary.charCodeAt(i);
-    const mime = String(audioPart.inlineData.mimeType || "").toLowerCase();
-    const wav = mime.includes("wav")
-      ? new Blob([pcm], { type: "audio/wav" })
-      : pcmToWav(pcm, 24000, 1, 16);
-    return new Response(wav, {
+    const binary = atob(audio.data);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    if (bytes.length < 48 || String.fromCharCode(bytes[0], bytes[1], bytes[2], bytes[3]) !== "RIFF") {
+      console.error("Gemini TTS returned an unexpected audio container.");
+      return json({ error: "أعاد محرك Gemini ملفًا صوتيًا بتنسيق غير متوقع؛ لم يتم تقديم ملف تالف." }, 502);
+    }
+
+    return new Response(bytes, {
       status: 200,
       headers: {
         "Content-Type": "audio/wav",
