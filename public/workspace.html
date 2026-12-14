@@ -71,6 +71,7 @@
   <div class="divider" style="height:1px;background:var(--line);margin:20px 0"></div>
   <b>أضف إلى ذاكرة NEXUS</b>
   <div class="field" style="margin-top:12px"><label for="memoryTitle">عنوان العنصر</label><input id="memoryTitle" maxlength="180" placeholder="مثال: قرارات مشروع NEXUS"></div>
+  <div class="field"><label for="memoryProject">اربط العنصر بمشروع</label><select id="memoryProject"><option value="">بدون مشروع</option></select></div>
   <div class="field"><label for="memoryContent">محتوى أو ملاحظات أو نص ملف</label><textarea id="memoryContent" placeholder="احفظ القرارات المهمة، تفاصيل المشروع، أو محتوى ملف نصي..."></textarea></div>
   <div class="field"><label for="memoryFile">استيراد ملف نصي إلى الذاكرة</label><input id="memoryFile" type="file" accept=".txt,.md,.json,.csv,.log,.html,.css,.js,.ts,.py"></div>
   <div class="row"><button class="btn primary" id="memorySave">حفظ دائم</button><span class="status" id="memorySaveStatus" aria-live="polite"></span></div>
@@ -295,10 +296,16 @@ function renderMemory(data){
   host.append(card);
  });
 }
+async function loadMemoryProjects(){
+ const select=$("memoryProject");if(select.dataset.loaded==="1")return;
+ const projects=await memoryFetch("/api/projects");
+ (Array.isArray(projects)?projects:[]).forEach(project=>{const option=document.createElement("option");option.value=project.id;option.textContent=project.name;select.append(option)});
+ select.dataset.loaded="1";
+}
 async function runMemorySearch(){
  const q=$("memorySearch").value.trim();
  status("memoryStatus","جارٍ البحث...");
- try{const data=await memoryFetch("/api/memory"+(q?"?q="+encodeURIComponent(q):""));renderMemory(data);status("memoryStatus","تم تحديث نتائج الذاكرة.","ok")}
+ try{await loadMemoryProjects();const data=await memoryFetch("/api/memory"+(q?"?q="+encodeURIComponent(q):""));renderMemory(data);status("memoryStatus","تم تحديث نتائج الذاكرة.","ok")}
  catch(e){status("memoryStatus",e.message,"error");$("memoryResults").textContent=e.message}
 }
 $("memorySearchRun").addEventListener("click",runMemorySearch);
@@ -313,7 +320,7 @@ $("memorySave").addEventListener("click",async()=>{
  const title=$("memoryTitle").value.trim(),content=$("memoryContent").value.trim();
  if(!title||!content){status("memorySaveStatus","أدخل عنوانًا ومحتوى للحفظ.","error");return}
  const b=$("memorySave");busy(b,true,"جارٍ الحفظ...");
- try{await memoryFetch("/api/memory",{method:"POST",body:JSON.stringify({title,content,source_type:$("memoryFile").files?.length?"file":"note",tags:[]})});$("memoryContent").value="";$("memoryFile").value="";status("memorySaveStatus","تم الحفظ في قاعدة بيانات حسابك.","ok");await runMemorySearch()}
+ try{await memoryFetch("/api/memory",{method:"POST",body:JSON.stringify({title,content,source_type:$("memoryFile").files?.length?"file":"note",project_id:$("memoryProject").value||null,tags:[]})});$("memoryContent").value="";$("memoryFile").value="";status("memorySaveStatus","تم الحفظ في قاعدة بيانات حسابك.","ok");await runMemorySearch()}
  catch(e){status("memorySaveStatus",e.message,"error")}finally{busy(b,false)}
 });
 
