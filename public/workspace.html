@@ -8,7 +8,7 @@
 <title>NEXUS AI Workspace</title>
 <style>
 :root{color-scheme:dark;--bg:#0a0a10;--panel:#14141d;--panel2:#1b1b27;--line:#ffffff18;--text:#f4f1ec;--muted:#a09caf;--gold:#d7a84f;--violet:#8b6ef2;--mint:#5fd6a8;--danger:#ef7777;font-family:Cairo,system-ui,sans-serif}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% 0%,#6c4fe322,transparent 40%),var(--bg);color:var(--text);min-height:100vh}button,input,textarea,select{font:inherit;color:inherit}button,a{cursor:pointer}a{color:inherit;text-decoration:none}.shell{width:min(1240px,calc(100% - 32px));margin:auto}.top{position:sticky;top:0;z-index:5;background:#0a0a10df;backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}.topin{min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:14px}.brand{font-weight:900;letter-spacing:.04em}.brand small{display:block;font-size:10px;color:var(--muted);letter-spacing:.16em}.back{border:1px solid var(--line);border-radius:10px;padding:9px 13px;color:var(--muted)}.hero{padding:40px 0 24px}.eyebrow{color:var(--gold);font-size:11px;font-weight:800;letter-spacing:.1em}.hero h1{font-size:clamp(30px,5vw,52px);margin:10px 0}.hero p{color:var(--muted);max-width:720px;line-height:1.9;margin:0}.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:20px 0 24px}.tile{border:1px solid var(--line);background:linear-gradient(145deg,var(--panel2),var(--panel));border-radius:16px;padding:17px;min-height:145px;text-align:right;transition:.2s}.tile:hover,.tile.active{border-color:#8b6ef288;transform:translateY(-2px)}.tile .ico{font-size:23px}.tile b{display:block;margin:10px 0 4px}.tile span:last-child{font-size:11px;color:var(--muted);line-height:1.7}.workspace{border:1px solid var(--line);background:#11111a;border-radius:20px;overflow:hidden;margin-bottom:50px}.workhead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px;border-bottom:1px solid var(--line)}.workhead h2{margin:0;font-size:19px}.workhead p{margin:4px 0 0;color:var(--muted);font-size:11px}.pill{font-size:10px;padding:5px 9px;border-radius:20px;background:#8b6ef222;color:#c6b8ff}.panel{display:none;padding:22px}.panel.active{display:block}.field{display:grid;gap:7px;margin-bottom:14px}.field label{font-size:12px;color:#d6d1df}.field input,.field textarea,.field select{width:100%;background:#090910;border:1px solid var(--line);border-radius:11px;padding:12px;outline:none}.field textarea{min-height:145px;resize:vertical;line-height:1.7}.field input:focus,.field textarea:focus{border-color:var(--violet)}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.btn{border:1px solid var(--line);background:#222131;border-radius:10px;padding:10px 15px;font-weight:700}.btn.primary{background:linear-gradient(120deg,var(--violet),#6746d6);border:0}.btn:disabled{opacity:.5;cursor:wait}.hint{font-size:11px;color:var(--muted);line-height:1.8}.result{white-space:pre-wrap;overflow-wrap:anywhere;background:#090910;border:1px solid var(--line);border-radius:12px;padding:15px;min-height:70px;line-height:1.8;font-size:13px;margin-top:14px}.result:empty{display:none}.split{display:grid;grid-template-columns:1fr 1fr;gap:14px}.agent-list{display:grid;gap:8px;margin-top:14px}.agent{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px;border:1px solid var(--line);border-radius:11px}.agent small{display:block;color:var(--muted)}.preview{width:100%;height:440px;border:1px solid var(--line);border-radius:12px;background:#fff}.status{font-size:11px;color:var(--muted);min-height:20px}.status.error{color:var(--danger)}.status.ok{color:var(--mint)}.disabled-note{border:1px dashed #d7a84f66;background:#d7a84f0c;border-radius:12px;padding:13px;color:#e6c98f;font-size:12px;line-height:1.8;margin-bottom:16px}.footer{color:var(--muted);font-size:11px;padding:0 0 28px;text-align:center}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% 0%,#6c4fe322,transparent 40%),var(--bg);color:var(--text);min-height:100vh}button,input,textarea,select{font:inherit;color:inherit}button,a{cursor:pointer}a{color:inherit;text-decoration:none}.shell{width:min(1240px,calc(100% - 32px));margin:auto}.top{position:sticky;top:0;z-index:5;background:#0a0a10df;backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}.topin{min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:14px}.brand{font-weight:900;letter-spacing:.04em}.brand small{display:block;font-size:10px;color:var(--muted);letter-spacing:.16em}.back{border:1px solid var(--line);border-radius:10px;padding:9px 13px;color:var(--muted)}.hero{padding:40px 0 24px}.eyebrow{color:var(--gold);font-size:11px;font-weight:800;letter-spacing:.1em}.hero h1{font-size:clamp(30px,5vw,52px);margin:10px 0}.hero p{color:var(--muted);max-width:720px;line-height:1.9;margin:0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;margin:20px 0 24px}.tile{border:1px solid var(--line);background:linear-gradient(145deg,var(--panel2),var(--panel));border-radius:16px;padding:17px;min-height:145px;text-align:right;transition:.2s}.tile:hover,.tile.active{border-color:#8b6ef288;transform:translateY(-2px)}.tile .ico{font-size:23px}.tile b{display:block;margin:10px 0 4px}.tile span:last-child{font-size:11px;color:var(--muted);line-height:1.7}.workspace{border:1px solid var(--line);background:#11111a;border-radius:20px;overflow:hidden;margin-bottom:50px}.workhead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px;border-bottom:1px solid var(--line)}.workhead h2{margin:0;font-size:19px}.workhead p{margin:4px 0 0;color:var(--muted);font-size:11px}.pill{font-size:10px;padding:5px 9px;border-radius:20px;background:#8b6ef222;color:#c6b8ff}.panel{display:none;padding:22px}.panel.active{display:block}.field{display:grid;gap:7px;margin-bottom:14px}.field label{font-size:12px;color:#d6d1df}.field input,.field textarea,.field select{width:100%;background:#090910;border:1px solid var(--line);border-radius:11px;padding:12px;outline:none}.field textarea{min-height:145px;resize:vertical;line-height:1.7}.field input:focus,.field textarea:focus{border-color:var(--violet)}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.btn{border:1px solid var(--line);background:#222131;border-radius:10px;padding:10px 15px;font-weight:700}.btn.primary{background:linear-gradient(120deg,var(--violet),#6746d6);border:0}.btn:disabled{opacity:.5;cursor:wait}.hint{font-size:11px;color:var(--muted);line-height:1.8}.result{white-space:pre-wrap;overflow-wrap:anywhere;background:#090910;border:1px solid var(--line);border-radius:12px;padding:15px;min-height:70px;line-height:1.8;font-size:13px;margin-top:14px}.result:empty{display:none}.split{display:grid;grid-template-columns:1fr 1fr;gap:14px}.agent-list{display:grid;gap:8px;margin-top:14px}.agent{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px;border:1px solid var(--line);border-radius:11px}.agent small{display:block;color:var(--muted)}.preview{width:100%;height:440px;border:1px solid var(--line);border-radius:12px;background:#fff}.status{font-size:11px;color:var(--muted);min-height:20px}.status.error{color:var(--danger)}.status.ok{color:var(--mint)}.disabled-note{border:1px dashed #d7a84f66;background:#d7a84f0c;border-radius:12px;padding:13px;color:#e6c98f;font-size:12px;line-height:1.8;margin-bottom:16px}.footer{color:var(--muted);font-size:11px;padding:0 0 28px;text-align:center}
 @media(max-width:900px){.grid{grid-template-columns:repeat(3,1fr)}}@media(max-width:620px){.grid{grid-template-columns:repeat(2,1fr)}.split{grid-template-columns:1fr}.hero{padding-top:28px}.panel{padding:15px}.workhead{align-items:flex-start;flex-direction:column}.preview{height:350px}}
 </style>
 </head>
@@ -20,6 +20,8 @@
 <button class="tile active" data-tab="intel"><span class="ico">⌕</span><b>Intelligence Lab</b><span>تحليل الملفات واستخراج التقارير</span></button>
 <button class="tile" data-tab="agents"><span class="ico">◈</span><b>Agent Studio</b><span>إنشاء وكلاء وحفظ إعداداتهم</span></button>
 <button class="tile" data-tab="code"><span class="ico">⌘</span><b>CodeForge</b><span>مراجعة الكود واقتراح الإصلاحات</span></button>
+<button class="tile" data-tab="codeforge"><span class="ico">⌘+</span><b>CodeForge Pro</b><span>تحليل ZIP وبنية المشروع ومقترحات التعديل</span></button>
+<button class="tile" data-tab="memory"><span class="ico">▤</span><b>Memory Core</b><span>ذاكرة دائمة وبحث في المحادثات والملفات</span></button>
 <button class="tile" data-tab="arena"><span class="ico">⚖</span><b>Model Arena</b><span>مقارنة أساليب الإجابة حاليًا</span></button>
 <button class="tile" data-tab="site"><span class="ico">▧</span><b>SiteForge</b><span>إنشاء صفحات من وصفك ومعاينتها</span></button>
 </nav>
@@ -47,6 +49,33 @@
 <div class="row"><button class="btn primary" id="codeRun">ابدأ المراجعة</button><span class="status" id="codeStatus" aria-live="polite"></span></div><div class="result" id="codeResult"></div>
 <p class="hint">المراجعة تحليل نصي فقط؛ لا يتم تشغيل الكود أو تثبيت اعتماديات أو تنفيذ ملفات مرفوعة.</p>
 </div>
+
+<div class="panel" id="codeforge">
+  <div class="disabled-note"><b>CodeForge Pro · Project Intelligence</b><br>تحليل آمن داخل المتصفح: يتم فك ضغط الملفات النصية واستخراج البنية فقط. لا يتم تشغيل أي سكربت أو تثبيت اعتماديات أو تنفيذ أوامر من المشروع.</div>
+  <div class="field"><label for="zipProject">ارفع مشروع ZIP</label><input id="zipProject" type="file" accept=".zip,application/zip"></div>
+  <div class="row"><button class="btn" id="zipInspect">فحص بنية المشروع</button><button class="btn primary" id="zipAnalyze" disabled>تحليل المشروع بالذكاء الاصطناعي</button><span class="status" id="zipStatus" aria-live="polite"></span></div>
+  <div class="split" style="margin-top:16px">
+    <div><b>Project Explorer</b><div class="result" id="zipTree">لم يتم تحميل مشروع بعد.</div></div>
+    <div><b>Project Intelligence</b><div class="result" id="zipReport">سيظهر تقرير البنية والمشكلات هنا.</div></div>
+  </div>
+  <div class="field" style="margin-top:18px"><label for="patchFile">اختر ملفًا لاقتراح تعديل عليه</label><select id="patchFile" disabled><option value="">ارفع مشروعًا أولًا</option></select></div>
+  <div class="row"><button class="btn primary" id="patchGenerate" disabled>اقتراح تعديل ومقارنة قبل / بعد</button><span class="status" id="patchStatus" aria-live="polite"></span></div>
+  <div class="split" style="margin-top:12px"><div><b>Before · الملف الأصلي</b><textarea id="patchBefore" readonly style="min-height:230px;direction:ltr;text-align:left"></textarea></div><div><b>After · النسخة المقترحة</b><textarea id="patchAfter" readonly style="min-height:230px;direction:ltr;text-align:left"></textarea></div></div>
+  <p class="hint">التعديلات المقترحة للمعاينة والمراجعة فقط؛ لا يتم استبدال ملفات ZIP الأصلية تلقائيًا.</p>
+</div>
+<div class="panel" id="memory">
+  <div class="disabled-note"><b>Persistent Memory Core</b><br>تُحفظ العناصر في قاعدة بيانات NEXUS المرتبطة بحسابك. البحث يشمل العناصر المحفوظة ومحتوى المحادثات المسجلة. يلزم تسجيل الدخول، ولا يتم إظهار بيانات مستخدم آخر.</div>
+  <div class="field"><label for="memorySearch">ابحث في الذاكرة والمحادثات</label><input id="memorySearch" placeholder="اسم مشروع، فكرة، ملف، أو كلمة من محادثة..."></div>
+  <div class="row"><button class="btn primary" id="memorySearchRun">بحث في الذاكرة</button><span class="status" id="memoryStatus" aria-live="polite"></span></div>
+  <div class="result" id="memoryResults">اكتب كلمة للبحث أو احفظ عنصرًا جديدًا.</div>
+  <div class="divider" style="height:1px;background:var(--line);margin:20px 0"></div>
+  <b>أضف إلى ذاكرة NEXUS</b>
+  <div class="field" style="margin-top:12px"><label for="memoryTitle">عنوان العنصر</label><input id="memoryTitle" maxlength="180" placeholder="مثال: قرارات مشروع NEXUS"></div>
+  <div class="field"><label for="memoryContent">محتوى أو ملاحظات أو نص ملف</label><textarea id="memoryContent" placeholder="احفظ القرارات المهمة، تفاصيل المشروع، أو محتوى ملف نصي..."></textarea></div>
+  <div class="field"><label for="memoryFile">استيراد ملف نصي إلى الذاكرة</label><input id="memoryFile" type="file" accept=".txt,.md,.json,.csv,.log,.html,.css,.js,.ts,.py"></div>
+  <div class="row"><button class="btn primary" id="memorySave">حفظ دائم</button><span class="status" id="memorySaveStatus" aria-live="polite"></span></div>
+</div>
+
 <div class="panel" id="arena">
 <div class="disabled-note"><b>تنبيه دقيق حول المقارنة:</b> اتصال NEXUS الحالي يوفّر محرك Gemini واحدًا. لذلك هذه النسخة تقارن طريقتين لصياغة الإجابة باستخدام المحرك نفسه، ولا تدّعي أنها تقارن نماذج مختلفة. توصيل مزوّدين مستقلين سيأتي كمرحلة backend منفصلة.</div>
 <div class="field"><label for="arenaPrompt">المهمة التي تريد مقارنتها</label><textarea id="arenaPrompt" placeholder="اكتب سؤالًا أو مهمة..."></textarea></div>
@@ -67,11 +96,13 @@
 (() => {
 "use strict";
 const $ = id => document.getElementById(id);
-const panels = ["intel","agents","code","arena","site"];
+const panels = ["intel","agents","code","codeforge","memory","arena","site"];
 const meta = {
  intel:["Intelligence Lab","ارفع ملفًا نصيًا أو الصق محتواه لتحصل على تحليل منظم."],
  agents:["Agent Studio","أنشئ وكلاء متخصصين واحفظ إعداداتهم محليًا."],
- code:["CodeForge","راجع الكود نصيًا واكتشف الأخطاء دون تشغيله."],
+ code:["Code Review","راجع مقاطع الكود بسرعة."],
+ codeforge:["CodeForge Pro","ارفع ZIP، افهم بنية المشروع، واكتشف المشكلات واقترح تعديلات."],
+ memory:["Memory Core","ابحث في ذكرياتك وملاحظاتك وملفاتك ومحادثاتك المحفوظة."],
  arena:["Model Arena","قارن أسلوبي إجابة باستخدام محرك NEXUS الحالي."],
  site:["SiteForge","حوّل وصفك إلى HTML واعرض معاينة معزولة."]
 };
@@ -144,6 +175,148 @@ $("arenaRun").addEventListener("click",async()=>{
   $("arenaA").textContent=a;$("arenaB").textContent=bAnswer;status("arenaStatus","اكتملت مقارنة الأسلوبين على محرك Gemini نفسه.","ok");
  }catch(e){status("arenaStatus",e.message,"error")}finally{busy(b,false)}
 });
+
+const zipTextExtensions = new Set([".js",".mjs",".cjs",".ts",".tsx",".jsx",".json",".md",".txt",".html",".htm",".css",".scss",".less",".py",".java",".kt",".go",".rs",".php",".rb",".sql",".yml",".yaml",".toml",".xml",".sh",".ps1",".env.example",".vue",".svelte"]);
+let codeforgeFiles = [];
+function extOf(path){const name=path.toLowerCase();const dot=name.lastIndexOf(".");return dot>=0?name.slice(dot):""}
+async function readZipProject(file){
+ if(!file||file.size>15*1024*1024)throw new Error("حجم ZIP يجب ألا يتجاوز 15MB.");
+ const bytes=await file.arrayBuffer(),view=new DataView(bytes),u8=new Uint8Array(bytes);
+ let eocd=-1;
+ for(let i=Math.max(0,bytes.byteLength-65557);i<=bytes.byteLength-22;i++){
+  if(view.getUint32(i,true)===0x06054b50)eocd=i;
+ }
+ if(eocd<0)throw new Error("ملف ZIP غير صالح أو لا يحتوي على فهرس مركزي.");
+ const count=view.getUint16(eocd+10,true),centralOffset=view.getUint32(eocd+16,true);
+ if(count>500)throw new Error("المشروع يحتوي على أكثر من 500 عنصر؛ قلّص الملف وحاول مجددًا.");
+ let cursor=centralOffset,total=0,files=[];
+ for(let n=0;n<count;n++){
+  if(view.getUint32(cursor,true)!==0x02014b50)throw new Error("تعذر قراءة فهرس ZIP.");
+  const flags=view.getUint16(cursor+8,true),method=view.getUint16(cursor+10,true);
+  const compressed=view.getUint32(cursor+20,true),size=view.getUint32(cursor+24,true);
+  const nameLen=view.getUint16(cursor+28,true),extraLen=view.getUint16(cursor+30,true),commentLen=view.getUint16(cursor+32,true);
+  const localOffset=view.getUint32(cursor+42,true);
+  const name=new TextDecoder().decode(u8.slice(cursor+46,cursor+46+nameLen));
+  cursor+=46+nameLen+extraLen+commentLen;
+  if(!name||name.endsWith("/")||name.includes("\\")||name.startsWith("/")||name.split("/").includes(".."))continue;
+  if(flags&1)continue;
+  const ext=extOf(name);
+  if(!zipTextExtensions.has(ext)||size===0||size>240000)continue;
+  total+=size;if(total>4*1024*1024)throw new Error("إجمالي الملفات النصية يتجاوز حد الفحص الآمن 4MB.");
+  if(view.getUint32(localOffset,true)!==0x04034b50)continue;
+  const localName=view.getUint16(localOffset+26,true),localExtra=view.getUint16(localOffset+28,true);
+  const start=localOffset+30+localName+localExtra;
+  const compressedBytes=u8.slice(start,start+compressed);
+  let raw;
+  if(method===0)raw=compressedBytes;
+  else if(method===8){
+   if(typeof DecompressionStream==="undefined")throw new Error("المتصفح لا يدعم فك ضغط ZIP الآمن؛ حدّث المتصفح.");
+   const stream=new Blob([compressedBytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+   raw=new Uint8Array(await new Response(stream).arrayBuffer());
+  }else continue;
+  if(raw.byteLength!==size)continue;
+  const textValue=new TextDecoder("utf-8",{fatal:false}).decode(raw);
+  if(textValue.includes("\u0000"))continue;
+  files.push({path:name,content:textValue,size:size});
+  if(files.length>=100)break;
+ }
+ if(!files.length)throw new Error("لم يتم العثور على ملفات نصية مدعومة داخل ZIP.");
+ return files.sort((a,b)=>a.path.localeCompare(b.path));
+}
+$("zipInspect").addEventListener("click",async()=>{
+ const file=$("zipProject").files?.[0];if(!file){status("zipStatus","اختر ملف ZIP أولًا.","error");return}
+ const b=$("zipInspect");busy(b,true,"جارٍ فحص ZIP...");
+ try{
+  codeforgeFiles=await readZipProject(file);
+  $("zipTree").textContent=codeforgeFiles.map(x=>x.path+"  ·  "+x.size.toLocaleString()+" bytes").join("\n");
+  const select=$("patchFile");select.replaceChildren();
+  codeforgeFiles.forEach((x,i)=>{const option=document.createElement("option");option.value=String(i);option.textContent=x.path;select.append(option)});
+  select.disabled=false;$("patchGenerate").disabled=false;$("zipAnalyze").disabled=false;
+  $("zipReport").textContent="تم استخراج "+codeforgeFiles.length+" ملف نصي. جاهز للتحليل.";
+  status("zipStatus","اكتمل فحص البنية دون تشغيل ملفات المشروع.","ok");
+ }catch(e){codeforgeFiles=[];$("zipAnalyze").disabled=true;$("patchGenerate").disabled=true;status("zipStatus",e.message,"error")}
+ finally{busy(b,false)}
+});
+$("zipAnalyze").addEventListener("click",async()=>{
+ if(!codeforgeFiles.length)return;
+ const chosen=codeforgeFiles.slice().sort((a,b)=>{
+  const rank=x=>/package\.json$|readme|wrangler|vite\.config|tsconfig|requirements\.txt|pyproject\.toml/i.test(x.path)?0:1;
+  return rank(a)-rank(b);
+ }).slice(0,14);
+ let bundle="",budget=6100;
+ for(const file of chosen){
+  if(budget<=0)break;
+  const part=file.content.slice(0,budget);
+  bundle+="\n\n===== FILE: "+file.path+" =====\n"+part;
+  budget-=part.length;
+ }
+ const b=$("zipAnalyze");busy(b,true,"جارٍ تحليل المشروع...");
+ try{
+  $("zipReport").textContent=await ask("أنت مهندس برمجيات خبير داخل NEXUS CodeForge Pro. حلّل شجرة المشروع والملفات النصية التالية. قدّم: 1) ملخص البنية والتقنيات 2) تدفق التشغيل ونقاط الدخول 3) أخطاء مؤكدة مقابل احتمالات 4) مخاطر الاعتماديات والإعدادات 5) أولويات إصلاح مرتبة مع مسارات الملفات. لا تدّع فحص ملفات لم تُعرض، ولا تقترح تشغيل محتوى غير موثوق.\n\n"+bundle);
+  status("zipStatus","اكتمل تحليل الملفات المختارة؛ راجع حدود التغطية في التقرير.","ok");
+ }catch(e){status("zipStatus",e.message,"error")}finally{busy(b,false)}
+});
+$("patchGenerate").addEventListener("click",async()=>{
+ const i=Number($("patchFile").value),file=codeforgeFiles[i];if(!file)return;
+ $("patchBefore").value=file.content;
+ const b=$("patchGenerate");busy(b,true,"جارٍ إعداد التعديل...");
+ try{
+  let proposal=await ask("أنت CodeForge Pro. راجع الملف التالي واقترح نسخة محسنة فقط إذا وجدت سببًا واضحًا. حافظ على واجهاته وسلوكه، لا تخترع اعتماديات. أخرج محتوى الملف كاملًا داخل كتلة كود واحدة، دون شرح خارجها.\nالمسار: "+file.path+"\n\n"+file.content.slice(0,5000));
+  proposal=proposal.replace(/^\s*```[^\n]*\n?/,"").replace(/\n?```\s*$/,"");
+  $("patchAfter").value=proposal;
+  status("patchStatus","ظهرت النسخة المقترحة. قارنها بالأصل قبل اعتماد أي تغيير.","ok");
+ }catch(e){status("patchStatus",e.message,"error")}finally{busy(b,false)}
+});
+const MEMORY_API="https://professor-lido-api.waleedas044.workers.dev";
+async function memoryFetch(path,init){
+ const headers=new Headers(init?.headers||{});
+ if(init?.body)headers.set("Content-Type","application/json");
+ const response=await fetch(MEMORY_API+path,{...init,headers,credentials:"include",cache:"no-store"});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(response.status===401?"سجّل الدخول إلى NEXUS أولًا لاستخدام الذاكرة الدائمة.":(data.error||"تعذر الاتصال بذاكرة NEXUS."));
+ return data;
+}
+function renderMemory(data){
+ const host=$("memoryResults");host.replaceChildren();
+ const entries=[...(data.items||[]),...(data.conversations||[])];
+ if(!entries.length){host.textContent="لا توجد نتائج مطابقة.";return}
+ entries.forEach(item=>{
+  const card=document.createElement("div");card.className="agent";
+  const info=document.createElement("div");
+  const title=document.createElement("b");title.textContent=item.title||"محادثة محفوظة";
+  const small=document.createElement("small");small.textContent=item.kind==="conversation"?"محادثة · "+(item.updated_at||""):(item.source_type||"ذاكرة")+" · "+(item.updated_at||"");
+  const excerpt=document.createElement("p");excerpt.className="hint";excerpt.textContent=(item.excerpt||item.content||"").slice(0,260);
+  info.append(title,small,excerpt);card.append(info);
+  if(item.kind==="memory"){
+   const del=document.createElement("button");del.className="btn";del.textContent="حذف";
+   del.addEventListener("click",async()=>{if(!confirm("حذف هذا العنصر من ذاكرة حسابك؟"))return;try{await memoryFetch("/api/memory/"+item.id,{method:"DELETE"});await runMemorySearch()}catch(e){status("memoryStatus",e.message,"error")}});
+   card.append(del);
+  }
+  host.append(card);
+ });
+}
+async function runMemorySearch(){
+ const q=$("memorySearch").value.trim();
+ status("memoryStatus","جارٍ البحث...");
+ try{const data=await memoryFetch("/api/memory"+(q?"?q="+encodeURIComponent(q):""));renderMemory(data);status("memoryStatus","تم تحديث نتائج الذاكرة.","ok")}
+ catch(e){status("memoryStatus",e.message,"error");$("memoryResults").textContent=e.message}
+}
+$("memorySearchRun").addEventListener("click",runMemorySearch);
+$("memorySearch").addEventListener("keydown",e=>{if(e.key==="Enter")runMemorySearch()});
+$("memoryFile").addEventListener("change",async e=>{
+ const file=e.target.files?.[0];if(!file)return;
+ if(file.size>38000){status("memorySaveStatus","الحد الأقصى لملف الذاكرة النصي 38KB.","error");e.target.value="";return}
+ try{$("memoryTitle").value=file.name;$("memoryContent").value=await file.text();status("memorySaveStatus","تم تحميل النص محليًا؛ اضغط حفظ دائم لتخزينه.","ok")}
+ catch{status("memorySaveStatus","تعذرت قراءة الملف النصي.","error")}
+});
+$("memorySave").addEventListener("click",async()=>{
+ const title=$("memoryTitle").value.trim(),content=$("memoryContent").value.trim();
+ if(!title||!content){status("memorySaveStatus","أدخل عنوانًا ومحتوى للحفظ.","error");return}
+ const b=$("memorySave");busy(b,true,"جارٍ الحفظ...");
+ try{await memoryFetch("/api/memory",{method:"POST",body:JSON.stringify({title,content,source_type:$("memoryFile").files?.length?"file":"note",tags:[]})});$("memoryContent").value="";$("memoryFile").value="";status("memorySaveStatus","تم الحفظ في قاعدة بيانات حسابك.","ok");await runMemorySearch()}
+ catch(e){status("memorySaveStatus",e.message,"error")}finally{busy(b,false)}
+});
+
 function previewSite(){
  const code=$("siteCode").value.trim();if(!code)return;
  const policy='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data: blob:; style-src \'unsafe-inline\'; font-src data:;">';
