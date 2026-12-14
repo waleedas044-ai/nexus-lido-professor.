@@ -139,3 +139,13 @@ body{background:radial-gradient(ellipse at 50% -20%,#27325b66,transparent 50%),v
  .contact-whatsapp{transition:transform .2s ease,border-color .2s ease,background .2s ease}
  .contact-whatsapp:hover{transform:translateY(-2px);border-color:#25d36688;background:#25d36612}
 }
+
+/* NEXUS V2 — full original artwork and restrained motion */
+.hero-art{object-fit:contain;object-position:center;transform:none;animation:heroArtworkFloat 24s ease-in-out infinite alternate;filter:saturate(.94) contrast(1.06) drop-shadow(0 18px 55px #0008)}
+@keyframes heroArtworkFloat{from{transform:translate3d(0,0,0)}to{transform:translate3d(-7px,-5px,0)}}
+.hero:before{background:linear-gradient(90deg,#070a12ed 0%,#070a12c9 30%,#070a125c 60%,#070a121c 100%),linear-gradient(0deg,#070a12a8,transparent 58%)}
+.hero:after{opacity:.72}
+.voice-tool{background:radial-gradient(ellipse at 90% 0,#e8bd7622,transparent 58%),linear-gradient(145deg,#1a1b28,#101521);border-color:#e8bd7650}
+.voice-tool .tool-icon{color:#17141a;background:linear-gradient(145deg,#f0d5a0,#9f7a4e);box-shadow:0 0 28px #d8b77730}
+@media(max-width:680px){.hero-art{object-position:center;opacity:.82}.hero:before{background:linear-gradient(90deg,#070a12e8,#070a12a6 72%,#070a126e),linear-gradient(0deg,#070a12d9,transparent 75%)}}
+@media(prefers-reduced-motion:reduce){.hero-art{animation:none!important;transform:none!important}}
