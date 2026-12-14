@@ -1,0 +1,19 @@
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Montserrat:wght@600;700;800;900&display=swap');
+:root{color-scheme:light;--bg:#21d4e3;--bg-raise:#7462a8;--panel:#806db5;--panel-2:#927fc1;--line:#ffffff42;--line-strong:#fff9;--text:#fffaf7;--muted:#f3dce9;--muted-2:#f4c8d8;--gold:#ffe0a8;--violet:#6c579d;--violet-soft:#fff2;--mint:#a8f2e7}
+*{box-sizing:border-box}
+html{background:#21d4e3}
+body{background:linear-gradient(180deg,#20d7e5 0 19%,#7966ad 19% 82%,#20d7e5 82% 100%)!important;color:#fffaf8!important;font-family:Cairo,system-ui,sans-serif!important}
+body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 12% 8%,#fff8 0,transparent 27%),radial-gradient(ellipse at 90% 80%,#f8afc555,transparent 30%)}
+header,.header,.top,.nav,.sidebar{background:#7461a9eF!important;border-color:#fff6!important;color:#fff!important;box-shadow:0 14px 38px #39285b35!important}
+a,button{color:inherit}
+button,input,textarea,select{border-color:#ffffff70!important}
+input,textarea,select{background:#fff2!important;color:#fff!important}
+input::placeholder,textarea::placeholder{color:#f4dfeb!important}
+.card,.panel,.tool,.feature-main,.feature-side,.status-panel,.change,.faq-item,.composer,.stage,.drop,.output,.code{background:linear-gradient(145deg,#927fc1f5,#6f5ca5f5)!important;border-color:#fff6!important;color:#fff!important;box-shadow:0 16px 36px #3a285b2b!important}
+button,.btn,.primary,.send,.new{background:linear-gradient(120deg,#f5aec1,#d88aa9)!important;color:#39294f!important;border:1px solid #fff9!important;box-shadow:0 8px 22px #543a7233}
+button:hover,.btn:hover{filter:brightness(1.06)}
+h1,h2,h3,h4,strong,b{color:#fff!important}
+p,small,label,.muted,.note{color:#f7eaf0!important}
+footer,.footer{color:#fff!important;border-color:#fff6!important}
+.hero{border-color:#fff8!important;box-shadow:0 25px 70px #39285b44!important}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
