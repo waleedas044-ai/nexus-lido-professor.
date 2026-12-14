@@ -66,8 +66,10 @@
 </div>
 <div class="panel" id="memory">
   <div class="disabled-note"><b>Persistent Memory Core</b><br>تُحفظ العناصر في قاعدة بيانات NEXUS المرتبطة بحسابك. البحث يشمل العناصر المحفوظة ومحتوى المحادثات المسجلة. يلزم تسجيل الدخول، ولا يتم إظهار بيانات مستخدم آخر.</div>
-  <div class="field"><label for="memorySearch">ابحث في الذاكرة والمحادثات</label><input id="memorySearch" placeholder="اسم مشروع، فكرة، ملف، أو كلمة من محادثة..."></div>
-  <div class="row"><button class="btn primary" id="memorySearchRun">بحث في الذاكرة</button><span class="status" id="memoryStatus" aria-live="polite"></span></div>
+  <div class="split"><div class="field"><label for="memoryProjectName">أنشئ مساحة مشروع</label><input id="memoryProjectName" maxlength="160" placeholder="اسم المشروع أو المجال"></div><div class="field"><label for="memoryProjectDescription">وصف المشروع</label><input id="memoryProjectDescription" maxlength="4000" placeholder="ما الذي تريد جمعه وتنظيمه؟"></div></div>
+  <div class="row"><button class="btn" id="memoryProjectCreate">إنشاء مشروع</button><span class="status" id="memoryProjectStatus" aria-live="polite"></span></div>
+  <div class="split"><div class="field"><label for="memorySearch">ابحث في المعرفة والمحادثات</label><input id="memorySearch" placeholder="ابحث عن فكرة أو قرار أو معلومة..."></div><div class="field"><label for="memoryFilterProject">تصفية حسب المشروع</label><select id="memoryFilterProject"><option value="">كل المشروعات</option></select></div></div>
+  <div class="row"><button class="btn primary" id="memorySearchRun">بحث في المعرفة</button><span class="status" id="memoryStatus" aria-live="polite"></span></div>
   <div class="result" id="memoryResults">اكتب كلمة للبحث أو احفظ عنصرًا جديدًا.</div>
   <div class="divider" style="height:1px;background:var(--line);margin:20px 0"></div>
   <b>أضف إلى ذاكرة NEXUS</b>
@@ -114,6 +116,7 @@ function switchTab(id){
  $("panelTitle").textContent=meta[id][0];$("panelDesc").textContent=meta[id][1];
 }
 document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>switchTab(b.dataset.tab)));
+const requestedTab=location.hash.slice(1);if(meta[requestedTab])switchTab(requestedTab);
 function status(id,msg,type=""){const el=$(id);el.textContent=msg;el.className="status "+type;}
 async function ask(goal){
  const response=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({goal,language:"ar"})});
@@ -311,19 +314,21 @@ function renderMemory(data){
   host.append(card);
  });
 }
-async function loadMemoryProjects(){
- const select=$("memoryProject");if(select.dataset.loaded==="1")return;
+async function loadMemoryProjects(force=false){
+ const selects=[$("memoryProject"),$("memoryFilterProject")];
+ if(!force&&selects[0].dataset.loaded==="1")return;
  const projects=await memoryFetch("/api/projects");
- (Array.isArray(projects)?projects:[]).forEach(project=>{const option=document.createElement("option");option.value=project.id;option.textContent=project.name;select.append(option)});
- select.dataset.loaded="1";
+ for(const select of selects){const previous=select.value;select.replaceChildren(new Option(select.id==="memoryProject"?"بدون مشروع":"كل المشروعات",""));(Array.isArray(projects)?projects:[]).forEach(project=>{const option=document.createElement("option");option.value=project.id;option.textContent=project.name;select.append(option)});select.value=previous;select.dataset.loaded="1";}
 }
 async function runMemorySearch(){
- const q=$("memorySearch").value.trim();
+ const q=$("memorySearch").value.trim(),project=$("memoryFilterProject").value;
  status("memoryStatus","جارٍ البحث...");
- try{await loadMemoryProjects();const data=await memoryFetch("/api/memory"+(q?"?q="+encodeURIComponent(q):""));renderMemory(data);status("memoryStatus","تم تحديث نتائج الذاكرة.","ok")}
+ try{await loadMemoryProjects();const params=new URLSearchParams();if(q)params.set("q",q);if(project)params.set("project_id",project);const suffix=params.toString()?"?"+params.toString():"";const data=await memoryFetch("/api/memory"+suffix);renderMemory(data);status("memoryStatus","تم تحديث نتائج المعرفة.","ok")}
  catch(e){status("memoryStatus",e.message,"error");$("memoryResults").textContent=e.message}
 }
 $("memorySearchRun").addEventListener("click",runMemorySearch);
+$("memoryFilterProject").addEventListener("change",runMemorySearch);
+$("memoryProjectCreate").addEventListener("click",async()=>{const name=$("memoryProjectName").value.trim(),description=$("memoryProjectDescription").value.trim();if(!name){status("memoryProjectStatus","اكتب اسم المشروع أولًا.","error");return}const b=$("memoryProjectCreate");busy(b,true,"جارٍ إنشاء المشروع...");try{const project=await memoryFetch("/api/projects",{method:"POST",body:JSON.stringify({name,description})});$("memoryProjectName").value="";$("memoryProjectDescription").value="";await loadMemoryProjects(true);$("memoryProject").value=project.id;$("memoryFilterProject").value=project.id;status("memoryProjectStatus","تم إنشاء مساحة المشروع وربطها بذاكرتك.","ok");await runMemorySearch()}catch(e){status("memoryProjectStatus",e.message,"error")}finally{busy(b,false)}});
 $("memorySearch").addEventListener("keydown",e=>{if(e.key==="Enter")runMemorySearch()});
 $("memoryFile").addEventListener("change",async e=>{
  const file=e.target.files?.[0];if(!file)return;
