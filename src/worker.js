@@ -229,11 +229,12 @@ export default {
       if (assetResponse.ok && url.pathname !== "/admin.html") {
         const revision = Number((await readSettings(env)).updatedAt) || 0;
         const liveScript = '<script>(function(){var revision=' + revision + ';var busy=false;setInterval(async function(){if(busy||document.visibilityState==="hidden")return;busy=true;try{var r=await fetch("/api/site-config?live="+Date.now(),{cache:"no-store",credentials:"same-origin"});if(!r.ok)return;var s=await r.json();if((Number(s.revision)||0)!==revision){location.reload();}}catch(e){}finally{busy=false;}},30000);})();</script>';
+        const cmsScript = url.pathname !== "/admin.html" && url.pathname !== "/admin-content.html" ? '<script src="/site-cms.js" defer></script>' : "";
         const html = await assetResponse.text();
         const themedHtml = url.pathname !== "/games.html" && html.includes("</head>")
           ? html.replace("</head>", "<link rel=\"stylesheet\" href=\"/nexus-kamui-theme.css?v=1\"></head>")
           : html;
-        responseBody = themedHtml.includes("</body>") ? themedHtml.replace("</body>", liveScript + "</body>") : themedHtml + liveScript;
+        responseBody = themedHtml.includes("</body>") ? themedHtml.replace("</body>", liveScript + cmsScript + "</body>") : themedHtml + liveScript + cmsScript;
       }
     }
     return new Response(responseBody, {
