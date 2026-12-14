@@ -208,6 +208,18 @@ export default {
       }, 502);
     }
 
+    if (url.pathname === "/admin.html" || url.pathname === "/admin-content.html") {
+      const ownerSession = !!env.ADMIN_KV && await isAdminSession(request, env.ADMIN_KV);
+      if (!ownerSession) {
+        const next = url.pathname === "/admin-content.html" ? "/admin-content.html" : "/admin.html";
+        return Response.redirect(new URL("/owner-login.html?next=" + encodeURIComponent(next), url).toString(), 302);
+      }
+    }
+    if (url.pathname === "/owner-login.html") {
+      const ownerSession = !!env.ADMIN_KV && await isAdminSession(request, env.ADMIN_KV);
+      if (ownerSession) return Response.redirect(new URL("/admin.html", url).toString(), 302);
+    }
+    if (url.pathname === "/admin-api.mjs") return new Response("Not found", { status: 404 });
     const disabledPage = await featureGate(url.pathname, env);
     if (disabledPage) return disabledPage;
     const assetResponse = await env.ASSETS.fetch(request);

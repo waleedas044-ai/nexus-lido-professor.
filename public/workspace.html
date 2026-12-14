@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0a0a10">
-<meta name="description" content="NEXUS AI Workspace — Intelligence Lab, Agent Studio, CodeForge Pro, Memory Core, Model Arena and SiteForge.">
+<meta name="description" content="NEXUS AI Workspace — Agent Studio, Code Review, Knowledge Core, Model Arena and SiteForge.">
 <title>NEXUS AI Workspace</title>
 <style>
-:root{color-scheme:dark;--bg:#0a0a10;--panel:#14141d;--panel2:#1b1b27;--line:#ffffff18;--text:#f4f1ec;--muted:#a09caf;--gold:#d7a84f;--violet:#8b6ef2;--mint:#5fd6a8;--danger:#ef7777;font-family:Cairo,system-ui,sans-serif}
+[hidden]{display:none!important}:root{color-scheme:dark;--bg:#0a0a10;--panel:#14141d;--panel2:#1b1b27;--line:#ffffff18;--text:#f4f1ec;--muted:#a09caf;--gold:#d7a84f;--violet:#8b6ef2;--mint:#5fd6a8;--danger:#ef7777;font-family:Cairo,system-ui,sans-serif}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% 0%,#6c4fe322,transparent 40%),var(--bg);color:var(--text);min-height:100vh}button,input,textarea,select{font:inherit;color:inherit}button,a{cursor:pointer}a{color:inherit;text-decoration:none}.shell{width:min(1240px,calc(100% - 32px));margin:auto}.top{position:sticky;top:0;z-index:5;background:#0a0a10df;backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}.topin{min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:14px}.brand{font-weight:900;letter-spacing:.04em}.brand small{display:block;font-size:10px;color:var(--muted);letter-spacing:.16em}.back{border:1px solid var(--line);border-radius:10px;padding:9px 13px;color:var(--muted)}.hero{padding:40px 0 24px}.eyebrow{color:var(--gold);font-size:11px;font-weight:800;letter-spacing:.1em}.hero h1{font-size:clamp(30px,5vw,52px);margin:10px 0}.hero p{color:var(--muted);max-width:720px;line-height:1.9;margin:0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;margin:20px 0 24px}.tile{border:1px solid var(--line);background:linear-gradient(145deg,var(--panel2),var(--panel));border-radius:16px;padding:17px;min-height:145px;text-align:right;transition:.2s}.tile:hover,.tile.active{border-color:#8b6ef288;transform:translateY(-2px)}.tile .ico{font-size:23px}.tile b{display:block;margin:10px 0 4px}.tile span:last-child{font-size:11px;color:var(--muted);line-height:1.7}.workspace{border:1px solid var(--line);background:#11111a;border-radius:20px;overflow:hidden;margin-bottom:50px}.workhead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px;border-bottom:1px solid var(--line)}.workhead h2{margin:0;font-size:19px}.workhead p{margin:4px 0 0;color:var(--muted);font-size:11px}.pill{font-size:10px;padding:5px 9px;border-radius:20px;background:#8b6ef222;color:#c6b8ff}.panel{display:none;padding:22px}.panel.active{display:block}.field{display:grid;gap:7px;margin-bottom:14px}.field label{font-size:12px;color:#d6d1df}.field input,.field textarea,.field select{width:100%;background:#090910;border:1px solid var(--line);border-radius:11px;padding:12px;outline:none}.field textarea{min-height:145px;resize:vertical;line-height:1.7}.field input:focus,.field textarea:focus{border-color:var(--violet)}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.btn{border:1px solid var(--line);background:#222131;border-radius:10px;padding:10px 15px;font-weight:700}.btn.primary{background:linear-gradient(120deg,var(--violet),#6746d6);border:0}.btn:disabled{opacity:.5;cursor:wait}.hint{font-size:11px;color:var(--muted);line-height:1.8}.result{white-space:pre-wrap;overflow-wrap:anywhere;background:#090910;border:1px solid var(--line);border-radius:12px;padding:15px;min-height:70px;line-height:1.8;font-size:13px;margin-top:14px}.result:empty{display:none}.split{display:grid;grid-template-columns:1fr 1fr;gap:14px}.agent-list{display:grid;gap:8px;margin-top:14px}.agent{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px;border:1px solid var(--line);border-radius:11px}.agent small{display:block;color:var(--muted)}.preview{width:100%;height:440px;border:1px solid var(--line);border-radius:12px;background:#fff}.status{font-size:11px;color:var(--muted);min-height:20px}.status.error{color:var(--danger)}.status.ok{color:var(--mint)}.disabled-note{border:1px dashed #d7a84f66;background:#d7a84f0c;border-radius:12px;padding:13px;color:#e6c98f;font-size:12px;line-height:1.8;margin-bottom:16px}.footer{color:var(--muted);font-size:11px;padding:0 0 28px;text-align:center}
 @media(max-width:900px){.grid{grid-template-columns:repeat(3,1fr)}}@media(max-width:620px){.grid{grid-template-columns:repeat(2,1fr)}.split{grid-template-columns:1fr}.hero{padding-top:28px}.panel{padding:15px}.workhead{align-items:flex-start;flex-direction:column}.preview{height:350px}}
 </style>
@@ -15,19 +15,19 @@
 <body>
 <header class="top"><div class="shell topin"><a class="brand" href="/">NEXUS LIDO<small>PROFESSOR · AI WORKSPACE</small></a><a class="back" href="/">← العودة إلى NEXUS</a></div></header>
 <main class="shell">
-<section class="hero"><div class="eyebrow">ONE CONNECTED WORKSPACE</div><h1>مساحة عمل NEXUS الذكية</h1><p>حلّل ملفاتك، أنشئ وكلاءك، افحص الكود، قارن أساليب الحل، وحوّل وصفك إلى صفحة ويب قابلة للمعاينة — من مكان واحد.</p></section>
+<section class="hero"><div class="eyebrow">ONE CONNECTED WORKSPACE</div><h1>مساحة عمل NEXUS الذكية</h1><p>أنشئ مساحات لمشروعاتك، احتفظ بقراراتك ومعرفتك، طوّر أفكارك، افحص مقاطع الكود، وحوّل وصفك إلى صفحة ويب قابلة للمعاينة — من مكان واحد.</p></section>
 <nav class="grid" aria-label="أدوات مساحة العمل">
-<button class="tile active" data-tab="intel"><span class="ico">⌕</span><b>Intelligence Lab</b><span>تحليل الملفات واستخراج التقارير</span></button>
+<button class="tile" data-tab="intel" hidden><span class="ico">⌕</span><b>Intelligence Lab</b><span>تحليل الملفات واستخراج التقارير</span></button>
 <button class="tile" data-tab="agents"><span class="ico">◈</span><b>Agent Studio</b><span>إنشاء وكلاء وحفظ إعداداتهم</span></button>
 <button class="tile" data-tab="code"><span class="ico">⌘</span><b>Code Review</b><span>مراجعة سريعة لمقاطع الكود</span></button>
-<button class="tile" data-tab="codeforge"><span class="ico">⌘+</span><b>CodeForge Pro</b><span>تحليل ZIP وبنية المشروع ومقترحات التعديل</span></button>
-<button class="tile" data-tab="memory"><span class="ico">▤</span><b>Memory Core</b><span>ذاكرة دائمة وبحث في المحادثات والملفات</span></button>
+<button class="tile" data-tab="codeforge" hidden><span class="ico">⌘+</span><b>CodeForge Pro</b><span>تحليل ZIP وبنية المشروع ومقترحات التعديل</span></button>
+<button class="tile active" data-tab="memory"><span class="ico">▤</span><b>Memory Core</b><span>ذاكرة دائمة وبحث في المحادثات والملفات</span></button>
 <button class="tile" data-tab="arena"><span class="ico">⚖</span><b>Model Arena</b><span>مقارنة أساليب الإجابة حاليًا</span></button>
 <button class="tile" data-tab="site"><span class="ico">▧</span><b>SiteForge</b><span>إنشاء صفحات من وصفك ومعاينتها</span></button>
 </nav>
 <section class="workspace">
 <div class="workhead"><div><h2 id="panelTitle">Intelligence Lab</h2><p id="panelDesc">ارفع ملفًا نصيًا أو الصق محتواه لتحصل على تحليل منظم.</p></div><span class="pill">NEXUS WORKSPACE</span></div>
-<div class="panel active" id="intel">
+<div class="panel" id="intel" hidden>
 <div class="field"><label for="intelFile">اختر ملفًا نصيًا (يبقى داخل متصفحك حتى ترسل التحليل)</label><input id="intelFile" type="file" accept=".txt,.md,.csv,.json,.js,.ts,.html,.css,.py,.log,.xml"></div>
 <div class="field"><label for="intelText">محتوى الملف أو النص المراد تحليله</label><textarea id="intelText" placeholder="الصق النص هنا..."></textarea></div>
 <div class="field"><label for="intelTask">نوع التحليل</label><select id="intelTask"><option>لخّص المحتوى واستخرج أهم النقاط</option><option>استخرج المشكلات والتناقضات والمعلومات الناقصة</option><option>حوّل المحتوى إلى تقرير منظم بعناوين وتوصيات</option><option>اشرح المحتوى بلغة بسيطة</option></select></div>
@@ -50,7 +50,7 @@
 <p class="hint">المراجعة تحليل نصي فقط؛ لا يتم تشغيل الكود أو تثبيت اعتماديات أو تنفيذ ملفات مرفوعة.</p>
 </div>
 
-<div class="panel" id="codeforge">
+<div class="panel" id="codeforge" hidden>
   <div class="disabled-note"><b>CodeForge Pro · Project Intelligence</b><br>تحليل آمن داخل المتصفح: يتم فك ضغط الملفات النصية واستخراج البنية فقط. لا يتم تشغيل أي سكربت أو تثبيت اعتماديات أو تنفيذ أوامر من المشروع.</div>
   <div class="field"><label for="zipProject">ارفع مشروع ZIP</label><input id="zipProject" type="file" accept=".zip,application/zip"></div>
   <div class="row"><button class="btn" id="zipInspect">فحص بنية المشروع</button><button class="btn primary" id="zipAnalyze" disabled>تحليل المشروع بالذكاء الاصطناعي</button><span class="status" id="zipStatus" aria-live="polite"></span></div>
@@ -64,10 +64,12 @@
   <div style="margin-top:14px"><b>Unified Change Preview</b><div class="result" id="patchDiff">سيظهر فرق التغييرات بعد إنشاء المقترح.</div></div>
   <p class="hint">التعديلات المقترحة للمعاينة والمراجعة فقط؛ لا يتم استبدال ملفات ZIP الأصلية تلقائيًا.</p>
 </div>
-<div class="panel" id="memory">
+<div class="panel active" id="memory">
   <div class="disabled-note"><b>Persistent Memory Core</b><br>تُحفظ العناصر في قاعدة بيانات NEXUS المرتبطة بحسابك. البحث يشمل العناصر المحفوظة ومحتوى المحادثات المسجلة. يلزم تسجيل الدخول، ولا يتم إظهار بيانات مستخدم آخر.</div>
-  <div class="field"><label for="memorySearch">ابحث في الذاكرة والمحادثات</label><input id="memorySearch" placeholder="اسم مشروع، فكرة، ملف، أو كلمة من محادثة..."></div>
-  <div class="row"><button class="btn primary" id="memorySearchRun">بحث في الذاكرة</button><span class="status" id="memoryStatus" aria-live="polite"></span></div>
+  <div class="split"><div class="field"><label for="memoryProjectName">أنشئ مساحة مشروع</label><input id="memoryProjectName" maxlength="160" placeholder="اسم المشروع أو المجال"></div><div class="field"><label for="memoryProjectDescription">وصف المشروع</label><input id="memoryProjectDescription" maxlength="4000" placeholder="ما الذي تريد جمعه وتنظيمه؟"></div></div>
+  <div class="row"><button class="btn" id="memoryProjectCreate">إنشاء مشروع</button><span class="status" id="memoryProjectStatus" aria-live="polite"></span></div>
+  <div class="split"><div class="field"><label for="memorySearch">ابحث في المعرفة والمحادثات</label><input id="memorySearch" placeholder="ابحث عن فكرة أو قرار أو معلومة..."></div><div class="field"><label for="memoryFilterProject">تصفية حسب المشروع</label><select id="memoryFilterProject"><option value="">كل المشروعات</option></select></div></div>
+  <div class="row"><button class="btn primary" id="memorySearchRun">بحث في المعرفة</button><span class="status" id="memoryStatus" aria-live="polite"></span></div>
   <div class="result" id="memoryResults">اكتب كلمة للبحث أو احفظ عنصرًا جديدًا.</div>
   <div class="divider" style="height:1px;background:var(--line);margin:20px 0"></div>
   <b>أضف إلى ذاكرة NEXUS</b>
@@ -114,6 +116,7 @@ function switchTab(id){
  $("panelTitle").textContent=meta[id][0];$("panelDesc").textContent=meta[id][1];
 }
 document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>switchTab(b.dataset.tab)));
+const requestedTab=location.hash.slice(1);if(meta[requestedTab])switchTab(requestedTab);
 function status(id,msg,type=""){const el=$(id);el.textContent=msg;el.className="status "+type;}
 async function ask(goal){
  const response=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({goal,language:"ar"})});
@@ -311,19 +314,21 @@ function renderMemory(data){
   host.append(card);
  });
 }
-async function loadMemoryProjects(){
- const select=$("memoryProject");if(select.dataset.loaded==="1")return;
+async function loadMemoryProjects(force=false){
+ const selects=[$("memoryProject"),$("memoryFilterProject")];
+ if(!force&&selects[0].dataset.loaded==="1")return;
  const projects=await memoryFetch("/api/projects");
- (Array.isArray(projects)?projects:[]).forEach(project=>{const option=document.createElement("option");option.value=project.id;option.textContent=project.name;select.append(option)});
- select.dataset.loaded="1";
+ for(const select of selects){const previous=select.value;select.replaceChildren(new Option(select.id==="memoryProject"?"بدون مشروع":"كل المشروعات",""));(Array.isArray(projects)?projects:[]).forEach(project=>{const option=document.createElement("option");option.value=project.id;option.textContent=project.name;select.append(option)});select.value=previous;select.dataset.loaded="1";}
 }
 async function runMemorySearch(){
- const q=$("memorySearch").value.trim();
+ const q=$("memorySearch").value.trim(),project=$("memoryFilterProject").value;
  status("memoryStatus","جارٍ البحث...");
- try{await loadMemoryProjects();const data=await memoryFetch("/api/memory"+(q?"?q="+encodeURIComponent(q):""));renderMemory(data);status("memoryStatus","تم تحديث نتائج الذاكرة.","ok")}
+ try{await loadMemoryProjects();const params=new URLSearchParams();if(q)params.set("q",q);if(project)params.set("project_id",project);const suffix=params.toString()?"?"+params.toString():"";const data=await memoryFetch("/api/memory"+suffix);renderMemory(data);status("memoryStatus","تم تحديث نتائج المعرفة.","ok")}
  catch(e){status("memoryStatus",e.message,"error");$("memoryResults").textContent=e.message}
 }
 $("memorySearchRun").addEventListener("click",runMemorySearch);
+$("memoryFilterProject").addEventListener("change",runMemorySearch);
+$("memoryProjectCreate").addEventListener("click",async()=>{const name=$("memoryProjectName").value.trim(),description=$("memoryProjectDescription").value.trim();if(!name){status("memoryProjectStatus","اكتب اسم المشروع أولًا.","error");return}const b=$("memoryProjectCreate");busy(b,true,"جارٍ إنشاء المشروع...");try{const project=await memoryFetch("/api/projects",{method:"POST",body:JSON.stringify({name,description})});$("memoryProjectName").value="";$("memoryProjectDescription").value="";await loadMemoryProjects(true);$("memoryProject").value=project.id;$("memoryFilterProject").value=project.id;status("memoryProjectStatus","تم إنشاء مساحة المشروع وربطها بذاكرتك.","ok");await runMemorySearch()}catch(e){status("memoryProjectStatus",e.message,"error")}finally{busy(b,false)}});
 $("memorySearch").addEventListener("keydown",e=>{if(e.key==="Enter")runMemorySearch()});
 $("memoryFile").addEventListener("change",async e=>{
  const file=e.target.files?.[0];if(!file)return;

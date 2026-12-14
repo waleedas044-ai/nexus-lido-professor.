@@ -41,7 +41,8 @@ const SCHEMAS = {
 };
 const MAX_ITEMS = 500;
 const MAX_IMG_BYTES = 900 * 1024;
-const IMG_TYPES = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp", "image/gif": "gif" };
+const MAX_VIDEO_BYTES = 8 * 1024 * 1024;
+const MEDIA_TYPES = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp", "image/gif": "gif", "video/mp4": "mp4", "video/webm": "webm", "video/ogg": "ogv" };
 const VISITOR_TTL = 60 * 86400;
 const LOGIN_TTL = 90 * 86400;
 
@@ -229,14 +230,16 @@ function b64ToBytes(b64) {
   return out;
 }
 async function mediaUpload(req, env) {
-  const b = await readJson(req, 1_500_000);
-  const m = /^data:(image\/(?:png|jpeg|webp|gif));base64,([A-Za-z0-9+/=]+)$/.exec(String(b.data || ""));
-  if (!m) return fail("الصيغ المسموحة: PNG, JPG, WEBP, GIF.");
+  const b = await readJson(req, 12_000_000);
+  const m = /^data:(image\/(?:png|jpeg|webp|gif)|video\/(?:mp4|webm|ogg));base64,([A-Za-z0-9+/=]+)$/.exec(String(b.data || ""));
+  if (!m) return fail("الصيغ المسموحة: PNG, JPG, WEBP, GIF, MP4, WEBM, OGG.");
   const bytes = b64ToBytes(m[2]);
-  if (bytes.length > MAX_IMG_BYTES) return fail("الصورة أكبر من 900KB.", 413);
+  const type = m[1];
+  const maxBytes = type.startsWith("video/") ? MAX_VIDEO_BYTES : MAX_IMG_BYTES;
+  if (bytes.length > maxBytes) return fail(type.startsWith("video/") ? "الفيديو أكبر من 8MB." : "الصورة أكبر من 900KB.", 413);
   const items = await getCol(env, "media");
   if (items.length >= MAX_ITEMS) return fail("وصلت للحد الأقصى من الصور.", 409);
-  const id = rid(), type = m[1];
+  const id = rid();
   await kv(env).put("media:" + id, bytes, { metadata: { type } });
   const item = { id, name: clip(b.name || "image", 80), type, size: bytes.length, url: "/api/media/" + id, createdAt: Date.now(), updatedAt: Date.now() };
   items.push(item); await putCol(env, "media", items);
@@ -252,7 +255,7 @@ async function mediaServe(env, id) {
   if (!/^[a-f0-9]{16}$/.test(id)) return fail("غير موجود", 404);
   const { value, metadata } = await kv(env).getWithMetadata("media:" + id, { type: "arrayBuffer" });
   if (!value) return fail("غير موجود", 404);
-  const type = metadata && IMG_TYPES[metadata.type] ? metadata.type : "application/octet-stream";
+  const type = metadata && MEDIA_TYPES[metadata.type] ? metadata.type : "application/octet-stream";
   return new Response(value, { headers: {
     "Content-Type": type, "Cache-Control": "public, max-age=31536000, immutable",
     "X-Content-Type-Options": "nosniff", "Content-Security-Policy": "default-src 'none'"
@@ -412,7 +415,8 @@ function cleanContentBlock(body) {
   if (url && !/^(https?:\/\/|\/)/i.test(url)) throw Error("الرابط يجب أن يبدأ بـ https:// أو /.");
   if (media && !/^\/api\/media\/[a-f0-9]{16}$/.test(media)) throw Error("ملف الوسائط غير صالح.");
   if (type === "image" && !media && !url) throw Error("اختر صورة من مكتبة الوسائط أو أضف رابطًا.");
-  if (["video","program","link"].includes(type) && !url) throw Error("أضف رابطًا لهذا العنصر.");
+  if (type === "video" && !media && !url) throw Error("ارفع فيديو من جهازك أو أضف رابطًا.");
+  if (["program","link"].includes(type) && !url) throw Error("أضف رابطًا لهذا العنصر.");
   if (type === "text" && !title && !text) throw Error("أضف عنوانًا أو نصًا.");
   return { page, selector, type, placement, title, text, url, media, published: body.published !== false };
 }
