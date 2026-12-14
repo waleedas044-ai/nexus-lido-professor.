@@ -350,7 +350,6 @@ async function generateVoice(request, env, url) {
     narration: "Use polished narration with measured pacing and clear sentence endings.",
     expressive: "Use expressive but controlled delivery, with natural emphasis where the text calls for it."
   }[style];
-  const deliveryStyle = languageInstruction + " " + styleInstruction;
 
   try {
     const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
@@ -363,7 +362,10 @@ async function generateVoice(request, env, url) {
           content: [{
             type: "text",
             text,
-            annotations: [{ type: "speech_metadata", style: deliveryStyle }]
+            annotations: [{
+              type: "speech_metadata",
+              style: languageInstruction + " " + styleInstruction
+            }]
           }]
         }],
         response_format: { type: "audio" },
