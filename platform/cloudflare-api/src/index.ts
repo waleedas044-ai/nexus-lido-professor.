@@ -619,7 +619,7 @@ async function handle(request: Request, env: Env): Promise<Response> {
     return json({ id, project_id: projectId, title, content, source_type: sourceType, tags, created_at: now, updated_at: now }, 201);
   }
 
-  const memoryMatch = path.match(/^\\/api\\/memory\\/([0-9a-f-]+)$/i);
+  const memoryMatch = path.match(/^\/api\/memory\/([0-9a-f-]+)$/i);
   if (memoryMatch && method === "GET") {
     const item = await env.DB.prepare(
       "SELECT id,project_id,title,content,source_type,tags_json,created_at,updated_at FROM memory_items WHERE id=? AND owner_id=?"
