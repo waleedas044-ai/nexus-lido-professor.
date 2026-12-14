@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080b13"><meta name="description" content="NEXUS Voice Studio — تحويل النص إلى كلام باستخدام الأصوات المتاحة على جهازك.">
+<title>NEXUS Voice Studio | LIDO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#080b13;--line:#dce7ff22;--text:#f4f6fb;--muted:#aab5c6;--gold:#e8bd76;--violet:#8995ff;--mint:#72e0c0}*{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--text);background:radial-gradient(ellipse at 12% 0,#6474ff22,transparent 42%),radial-gradient(ellipse at 92% 80%,#d6ad6716,transparent 40%),var(--bg);font-family:Cairo,system-ui,sans-serif}a{color:inherit;text-decoration:none}.shell{width:min(1080px,calc(100% - 32px));margin:auto;padding:24px 0 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 0 26px}.brand{font:900 15px Montserrat,Cairo;letter-spacing:.04em}.brand span{color:var(--gold)}.back{color:var(--muted);font-size:12px;border:1px solid var(--line);border-radius:12px;padding:9px 13px}.hero{padding:clamp(24px,5vw,48px);border:1px solid var(--line);border-radius:28px;background:linear-gradient(135deg,#151d2eeb,#0d121eea);box-shadow:0 30px 90px #0005;position:relative;overflow:hidden}.kicker{color:var(--gold);font:800 10px Montserrat;letter-spacing:.16em}.hero h1{font-size:clamp(30px,5vw,52px);line-height:1.2;margin:12px 0}.hero p{max-width:680px;color:var(--muted);line-height:2;margin:0}.layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(260px,.75fr);gap:16px;margin-top:18px}.card{border:1px solid var(--line);border-radius:22px;background:#111827d9;padding:22px;min-width:0}.card h2{font-size:16px;margin:0 0 16px}.field{display:grid;gap:8px;margin-bottom:16px}.field label{font-size:12px;color:#d5dceb;font-weight:700}textarea,select{width:100%;border:1px solid var(--line);background:#090f1b;color:var(--text);border-radius:13px;padding:13px;font:13px/1.9 Cairo,system-ui;outline:none}textarea{min-height:220px;resize:vertical}textarea:focus,select:focus{border-color:#8995ff88;box-shadow:0 0 0 3px #8995ff18}.controls{display:grid;grid-template-columns:1fr 1fr;gap:12px}.range-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:11px;color:var(--muted)}input[type=range]{width:100%;accent-color:var(--gold);margin-top:10px}.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}.btn{border:1px solid var(--line);border-radius:12px;padding:11px 16px;background:#ffffff0a;color:var(--text);font:700 12px Cairo;cursor:pointer;transition:transform .2s,border-color .2s}.btn:hover{transform:translateY(-2px);border-color:#e8bd7680}.btn.primary{background:linear-gradient(120deg,#8995ff,#6559bc);border:0;color:#fff}.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}.status{margin-top:14px;padding:11px 13px;border-radius:12px;background:#ffffff08;color:var(--muted);font-size:11px;line-height:1.8;min-height:42px}.status[data-kind=ok]{color:var(--mint)}.status[data-kind=error]{color:#ff9999}.voice-list{display:grid;gap:9px}.voice-item{padding:12px;border:1px solid var(--line);border-radius:13px;background:#ffffff05}.voice-item b{display:block;font-size:12px}.voice-item span{font-size:10px;color:var(--muted)}.note{font-size:11px;line-height:1.9;color:var(--muted);padding:13px;border:1px dashed var(--line);border-radius:13px;margin-top:14px}@media(max-width:760px){.layout{grid-template-columns:1fr}.controls{grid-template-columns:1fr 1fr}.shell{width:min(100% - 20px,1080px)}.hero{border-radius:21px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body><main class="shell">
+<header class="top"><a class="brand" href="/">NEXUS <span>LIDO</span> / VOICE</a><a class="back" href="/">العودة للرئيسية ←</a></header>
+<section class="hero"><span class="kicker">NEXUS AUDIO EXPERIENCE</span><h1>حوّل كلماتك إلى صوت.</h1><p>اكتب النص، اختر صوتًا متاحًا على جهازك، واضبط الإلقاء. يعمل التحويل محليًا عبر محرك النطق في المتصفح دون إرسال النص إلى خادم خارجي.</p></section>
+<div class="layout">
+<section class="card"><h2>استوديو التحويل</h2>
+<div class="field"><label for="text">النص المراد نطقه</label><textarea id="text" maxlength="5000" placeholder="اكتب هنا بالعربية أو الإنجليزية..."></textarea><div class="range-row"><span>حد النص: 5000 حرف</span><span id="count">0 / 5000</span></div></div>
+<div class="controls">
+<div class="field"><label for="language">لغة النطق</label><select id="language"><option value="ar">العربية</option><option value="en">English</option><option value="all">كل الأصوات</option></select></div>
+<div class="field"><label for="voice">الصوت المتاح</label><select id="voice"><option value="">تحميل الأصوات...</option></select></div>
+<div class="field"><label>سرعة الكلام <span id="rateValue">1.00×</span></label><input id="rate" type="range" min=".65" max="1.35" step=".05" value="1"></div>
+<div class="field"><label>طبقة الصوت <span id="pitchValue">1.00</span></label><input id="pitch" type="range" min=".7" max="1.3" step=".05" value="1"></div>
+</div>
+<div class="actions"><button class="btn primary" id="speak">▶ ابدأ النطق</button><button class="btn" id="pause" disabled>إيقاف مؤقت</button><button class="btn" id="resume" disabled>استكمال</button><button class="btn" id="stop" disabled>إيقاف</button></div>
+<div class="status" id="status" role="status" aria-live="polite">جارٍ تجهيز الأصوات المتاحة في هذا المتصفح...</div></section>
+<aside class="card"><h2>الأصوات المكتشفة</h2><div class="voice-list" id="voiceInfo"><div class="voice-item"><b>يتم البحث عن الأصوات...</b><span>قد يستغرق تحميلها لحظات.</span></div></div><div class="note">جودة الصوت واللهجة وأسماء الأصوات تعتمد على نظام التشغيل والمتصفح والأصوات المثبتة. هذه نسخة مجانية محلية؛ واجهة المتصفح لا تتيح تصدير النتيجة كملف صوتي، ولا تضمن محاكاة الأداء البشري أو التشكيل الدقيق لكل الكلمات.</div></aside>
+</div></main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),supported="speechSynthesis"in window&&"SpeechSynthesisUtterance"in window;
+let voices=[],active=false;
+function status(message,kind=""){const el=$("status");el.textContent=message;el.dataset.kind=kind}
+function filtered(){const lang=$("language").value;return voices.filter(v=>lang==="all"||v.lang.toLowerCase().startsWith(lang))}
+function renderVoices(){
+ voices=window.speechSynthesis?.getVoices?.()||[];const list=filtered(),select=$("voice"),previous=select.value;select.replaceChildren();
+ if(!list.length){const o=document.createElement("option");o.value="";o.textContent="لا توجد أصوات مطابقة";select.append(o)}
+ else list.forEach((v,i)=>{const o=document.createElement("option");o.value=String(i);o.textContent=v.name+" — "+v.lang;select.append(o)});
+ if(previous&&list.some(v=>v.name+"|"+v.lang===previous))select.value=previous;else if(list.length)select.selectedIndex=0;
+ const info=$("voiceInfo");info.replaceChildren();
+ if(!voices.length){const item=document.createElement("div"),b=document.createElement("b"),s=document.createElement("span");item.className="voice-item";b.textContent="لم يعثر المتصفح على أصوات";s.textContent="تحقق من إعدادات تحويل النص إلى كلام في جهازك.";item.append(b,s);info.append(item);return}
+ [["الأصوات العربية",voices.filter(v=>v.lang.toLowerCase().startsWith("ar")).length],["الأصوات الإنجليزية",voices.filter(v=>v.lang.toLowerCase().startsWith("en")).length],["إجمالي الأصوات",voices.length]].forEach(([name,count])=>{const item=document.createElement("div"),b=document.createElement("b"),s=document.createElement("span");item.className="voice-item";b.textContent=name;s.textContent=count+" صوت متاح";item.append(b,s);info.append(item)});
+ status("تم العثور على "+voices.length+" صوت. اختر الصوت المناسب وابدأ المعاينة.","ok");
+}
+function sync(){$("pause").disabled=!active||!window.speechSynthesis.speaking||window.speechSynthesis.paused;$("resume").disabled=!window.speechSynthesis.paused;$("stop").disabled=!active}
+function stop(){window.speechSynthesis.cancel();active=false;sync()}
+$("text").addEventListener("input",()=>$("count").textContent=$("text").value.length+" / 5000");
+$("language").addEventListener("change",renderVoices);
+$("rate").addEventListener("input",()=>$("rateValue").textContent=Number($("rate").value).toFixed(2)+"×");
+$("pitch").addEventListener("input",()=>$("pitchValue").textContent=Number($("pitch").value).toFixed(2));
+$("speak").addEventListener("click",()=>{
+ const text=$("text").value.trim();if(!text){status("اكتب نصًا أولًا.","error");return}
+ if(!supported){status("المتصفح لا يدعم تحويل النص إلى كلام. جرّب إصدارًا حديثًا من Chrome أو Edge.","error");return}
+ stop();const utterance=new SpeechSynthesisUtterance(text),list=filtered(),selected=list[Number($("voice").value)];
+ if(selected){utterance.voice=selected;utterance.lang=selected.lang}else utterance.lang=$("language").value==="en"?"en-US":"ar";
+ utterance.rate=Number($("rate").value);utterance.pitch=Number($("pitch").value);
+ utterance.onstart=()=>{active=true;sync();status("يجري النطق باستخدام: "+(selected?.name||utterance.lang),"ok")};
+ utterance.onend=()=>{active=false;sync();status("انتهى نطق النص.","ok")};
+ utterance.onerror=e=>{active=false;sync();status("تعذر تشغيل الصوت: "+e.error,"error")};
+ utterance.onboundary=e=>{if(e.name==="word")status("يجري النطق... موضع القراءة: "+e.charIndex+" من "+text.length)};
+ window.speechSynthesis.speak(utterance);
+});
+$("pause").addEventListener("click",()=>{window.speechSynthesis.pause();sync();status("تم إيقاف النطق مؤقتًا.")});
+$("resume").addEventListener("click",()=>{window.speechSynthesis.resume();sync();status("تم استكمال النطق.")});
+$("stop").addEventListener("click",()=>{stop();status("تم إيقاف النطق.")});
+if(!supported)status("ميزة النطق غير مدعومة في هذا المتصفح.","error");else{renderVoices();window.speechSynthesis.addEventListener?.("voiceschanged",renderVoices);setTimeout(renderVoices,500)}
+window.addEventListener("pagehide",stop);
+})();
+</script></body></html>
