@@ -296,13 +296,13 @@ async function memoryFetch(path,init){
 }
 function renderMemory(data){
  const host=$("memoryResults");host.replaceChildren();
- const entries=[...(data.items||[]),...(data.conversations||[])];
+ const entries=[...(data.items||[]),...(data.conversations||[]),...(data.projects||[])];
  if(!entries.length){host.textContent="لا توجد نتائج مطابقة.";return}
  entries.forEach(item=>{
   const card=document.createElement("div");card.className="agent";
   const info=document.createElement("div");
   const title=document.createElement("b");title.textContent=item.title||"محادثة محفوظة";
-  const small=document.createElement("small");small.textContent=item.kind==="conversation"?"محادثة · "+(item.updated_at||""):(item.source_type||"ذاكرة")+" · "+(item.updated_at||"");
+  const small=document.createElement("small");small.textContent=item.kind==="conversation"?"محادثة · "+(item.updated_at||""):item.kind==="project"?"مشروع NEXUS · "+(item.created_at||""):(item.source_type||"ذاكرة")+" · "+(item.updated_at||"");
   const excerpt=document.createElement("p");excerpt.className="hint";excerpt.textContent=(item.excerpt||item.content||"").slice(0,260);
   info.append(title,small,excerpt);card.append(info);
   if(item.kind==="memory"){
