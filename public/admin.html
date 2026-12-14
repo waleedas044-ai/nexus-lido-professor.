@@ -1537,6 +1537,10 @@ function renderNavBadges() {
 }
 function buildNav() {
   $("nav").innerHTML = VIEWS.map(v => v.sep ? '<div class="nav-label">' + esc(v.sep) + "</div>" : '<button type="button" data-id="' + v.id + '"><span class="ico">' + v.ico + "</span>" + esc(v.name) + "</button>").join("");
+  const cms = document.createElement("button");
+  cms.type = "button"; cms.innerHTML = '<span class="ico">🛠</span>محرر الموقع المباشر';
+  cms.addEventListener("click", () => { location.href = "/admin-content.html"; });
+  $("nav").appendChild(cms);
   $("nav").addEventListener("click", e => { const b = e.target.closest("button[data-id]"); if (!b) return; go(b.dataset.id); $("sidebar").classList.remove("open"); });
 }
 function go(id) { location.hash = "#/" + id; }

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#201a38">
+<title>محرر الموقع المباشر | NEXUS</title>
+<style>
+:root{color-scheme:dark;--bg:#100e20;--panel:#1c1830;--line:#ffffff22;--text:#f8f5ff;--muted:#c1b8d9;--aqua:#26d6df;--pink:#f2b5ce}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0,#28616b66,transparent 38%),linear-gradient(145deg,#100e20,#292047);color:var(--text);font-family:Cairo,system-ui,sans-serif}
+a{color:var(--aqua)}.wrap{width:min(1180px,calc(100% - 28px));margin:28px auto}.head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}.head h1{margin:0;font-size:clamp(22px,4vw,34px)}.muted{color:var(--muted);font-size:12px;line-height:1.8}
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(300px,.9fr);gap:14px}.panel{background:linear-gradient(145deg,#2b2446,#19162d);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 18px 45px #0003}
+label{display:block;font-size:12px;color:#e9d8f0;margin:12px 0 6px}input,select,textarea{width:100%;background:#100e20;color:white;border:1px solid #ffffff30;border-radius:10px;padding:11px 12px;font:inherit;font-size:13px}textarea{min-height:100px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn{border:1px solid #ffffff40;background:#ffffff14;color:white;border-radius:10px;padding:10px 14px;font:700 12px inherit;cursor:pointer}.primary{background:linear-gradient(120deg,#f3b5cc,#22d1dc);color:#251c3b;border:0}.danger{color:#ff9cad}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.status{min-height:22px;color:var(--aqua);font-size:12px;margin-top:10px}.items{display:grid;gap:9px;margin-top:12px}.item{padding:12px;border:1px solid var(--line);border-radius:12px;background:#ffffff09;display:flex;align-items:center;gap:10px}.item img{width:62px;height:54px;object-fit:cover;border-radius:8px}.item .info{flex:1;min-width:0}.item b,.item small{display:block;overflow-wrap:anywhere}.item small{font-size:11px;color:var(--muted)}.item .actions{margin:0}.preview{min-height:190px;border:1px dashed #ffffff3d;border-radius:13px;padding:15px;background:#0e0c1c}.preview img{max-width:100%;max-height:180px;border-radius:10px}.preview video,.preview iframe{max-width:100%;width:100%;aspect-ratio:16/9;border:0;border-radius:10px}.pill{display:inline-block;padding:3px 9px;border-radius:30px;background:#26d6df22;color:#8ff5f3;font-size:10px}
+@media(max-width:800px){.grid{grid-template-columns:1fr}.row{grid-template-columns:1fr}.wrap{width:calc(100% - 18px);margin:12px auto}.panel{padding:15px}}
+</style></head>
+<body><main class="wrap">
+<header class="head"><div><h1>محرر NEXUS المباشر</h1><div class="muted">أضف محتوى إلى أي صفحة ومكان باستخدام محدد العنصر. التعديلات المنشورة تظهر للزوار تلقائيًا.</div></div><div class="actions"><a href="/admin.html">العودة للوحة الإدارة ↗</a><a href="/" target="_blank" rel="noopener">فتح الموقع ↗</a></div></header>
+<div class="grid">
+<section class="panel">
+<h2 id="formTitle">إضافة عنصر جديد</h2>
+<form id="editor">
+<div class="row"><div><label for="page">الصفحة المستهدفة</label><input id="page" value="/kamui-life.html" required placeholder="/kamui-life.html أو *"></div><div><label for="selector">مكان الإضافة (CSS selector)</label><input id="selector" value="main" required placeholder=".hero أو #focus أو main"></div></div>
+<div class="row"><div><label for="placement">موضع العنصر</label><select id="placement"><option value="append">داخل العنصر — في النهاية</option><option value="prepend">داخل العنصر — في البداية</option><option value="before">قبل العنصر</option><option value="after">بعد العنصر</option></select></div><div><label for="type">نوع المحتوى</label><select id="type"><option value="text">نص / إعلان</option><option value="image">صورة</option><option value="video">فيديو</option><option value="program">برنامج / أداة</option><option value="link">رابط</option></select></div></div>
+<label for="title">العنوان</label><input id="title" maxlength="140" placeholder="عنوان يظهر للزوار">
+<label for="text">النص أو الوصف</label><textarea id="text" maxlength="5000" placeholder="اكتب المحتوى الذي تريد عرضه..."></textarea>
+<div id="urlWrap"><label for="url">الرابط (فيديو أو برنامج أو وجهة الرابط)</label><input id="url" type="text" placeholder="https://... أو /page.html"></div>
+<div id="imageWrap" hidden><label for="image">رفع صورة من جهازك</label><input id="image" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><div class="muted">تُحوّل الصورة إلى WebP مضغوط قبل رفعها إلى مكتبة NEXUS.</div><input id="media" type="hidden"></div>
+<label style="display:flex;align-items:center;gap:8px"><input id="published" type="checkbox" checked style="width:auto"> نشر العنصر فور الحفظ</label>
+<div class="actions"><button class="btn primary" id="save" type="submit">حفظ ونشر مباشرة</button><button class="btn" id="reset" type="button">عنصر جديد</button></div><div class="status" id="status" role="status"></div>
+</form>
+</section>
+<aside class="panel"><div class="head"><h2>معاينة</h2><span class="pill">قبل النشر</span></div><div class="preview" id="preview">ستظهر معاينة العنصر هنا.</div><h3 style="margin-top:22px">كيف تحدد المكان؟</h3><p class="muted">اكتب اسم القسم أو العنصر في الصفحة: <code>main</code> أو <code>.hero</code> أو <code>#focus</code>. اختر هل تريد وضع المحتوى بداخله أو قبله أو بعده. استخدم <code>*</code> في خانة الصفحة لعرض العنصر على كل الصفحات التي تحتوي هذا المحدد.</p><p class="muted">المحتوى النصي يُعرض كنص آمن، ولا يسمح بإدخال أكواد HTML أو JavaScript. الفيديوهات المضمنة تقتصر على YouTube وVimeo أو رابط فيديو مباشر.</p></aside>
+</div>
+<section class="panel" style="margin-top:14px"><div class="head"><h2>المحتوى المنشور والمسودات</h2><button class="btn" id="refresh">تحديث القائمة</button></div><div class="items" id="items"><div class="muted">جارٍ التحميل…</div></div></section>
+</main><script src="/admin-content.js" defer></script></body></html>
