@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a0a10">
+<meta name="description" content="NEXUS AI Workspace — مساحة عمل ذكية للتحليل والوكلاء والبرمجة وبناء المواقع.">
+<title>NEXUS AI Workspace</title>
+<style>
+:root{color-scheme:dark;--bg:#0a0a10;--panel:#14141d;--panel2:#1b1b27;--line:#ffffff18;--text:#f4f1ec;--muted:#a09caf;--gold:#d7a84f;--violet:#8b6ef2;--mint:#5fd6a8;--danger:#ef7777;font-family:Cairo,system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% 0%,#6c4fe322,transparent 40%),var(--bg);color:var(--text);min-height:100vh}button,input,textarea,select{font:inherit;color:inherit}button,a{cursor:pointer}a{color:inherit;text-decoration:none}.shell{width:min(1240px,calc(100% - 32px));margin:auto}.top{position:sticky;top:0;z-index:5;background:#0a0a10df;backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}.topin{min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:14px}.brand{font-weight:900;letter-spacing:.04em}.brand small{display:block;font-size:10px;color:var(--muted);letter-spacing:.16em}.back{border:1px solid var(--line);border-radius:10px;padding:9px 13px;color:var(--muted)}.hero{padding:40px 0 24px}.eyebrow{color:var(--gold);font-size:11px;font-weight:800;letter-spacing:.1em}.hero h1{font-size:clamp(30px,5vw,52px);margin:10px 0}.hero p{color:var(--muted);max-width:720px;line-height:1.9;margin:0}.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:20px 0 24px}.tile{border:1px solid var(--line);background:linear-gradient(145deg,var(--panel2),var(--panel));border-radius:16px;padding:17px;min-height:145px;text-align:right;transition:.2s}.tile:hover,.tile.active{border-color:#8b6ef288;transform:translateY(-2px)}.tile .ico{font-size:23px}.tile b{display:block;margin:10px 0 4px}.tile span:last-child{font-size:11px;color:var(--muted);line-height:1.7}.workspace{border:1px solid var(--line);background:#11111a;border-radius:20px;overflow:hidden;margin-bottom:50px}.workhead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px;border-bottom:1px solid var(--line)}.workhead h2{margin:0;font-size:19px}.workhead p{margin:4px 0 0;color:var(--muted);font-size:11px}.pill{font-size:10px;padding:5px 9px;border-radius:20px;background:#8b6ef222;color:#c6b8ff}.panel{display:none;padding:22px}.panel.active{display:block}.field{display:grid;gap:7px;margin-bottom:14px}.field label{font-size:12px;color:#d6d1df}.field input,.field textarea,.field select{width:100%;background:#090910;border:1px solid var(--line);border-radius:11px;padding:12px;outline:none}.field textarea{min-height:145px;resize:vertical;line-height:1.7}.field input:focus,.field textarea:focus{border-color:var(--violet)}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.btn{border:1px solid var(--line);background:#222131;border-radius:10px;padding:10px 15px;font-weight:700}.btn.primary{background:linear-gradient(120deg,var(--violet),#6746d6);border:0}.btn:disabled{opacity:.5;cursor:wait}.hint{font-size:11px;color:var(--muted);line-height:1.8}.result{white-space:pre-wrap;overflow-wrap:anywhere;background:#090910;border:1px solid var(--line);border-radius:12px;padding:15px;min-height:70px;line-height:1.8;font-size:13px;margin-top:14px}.result:empty{display:none}.split{display:grid;grid-template-columns:1fr 1fr;gap:14px}.agent-list{display:grid;gap:8px;margin-top:14px}.agent{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px;border:1px solid var(--line);border-radius:11px}.agent small{display:block;color:var(--muted)}.preview{width:100%;height:440px;border:1px solid var(--line);border-radius:12px;background:#fff}.status{font-size:11px;color:var(--muted);min-height:20px}.status.error{color:var(--danger)}.status.ok{color:var(--mint)}.disabled-note{border:1px dashed #d7a84f66;background:#d7a84f0c;border-radius:12px;padding:13px;color:#e6c98f;font-size:12px;line-height:1.8;margin-bottom:16px}.footer{color:var(--muted);font-size:11px;padding:0 0 28px;text-align:center}
+@media(max-width:900px){.grid{grid-template-columns:repeat(3,1fr)}}@media(max-width:620px){.grid{grid-template-columns:repeat(2,1fr)}.split{grid-template-columns:1fr}.hero{padding-top:28px}.panel{padding:15px}.workhead{align-items:flex-start;flex-direction:column}.preview{height:350px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="shell topin"><a class="brand" href="/">NEXUS LIDO<small>PROFESSOR · AI WORKSPACE</small></a><a class="back" href="/">← العودة إلى NEXUS</a></div></header>
+<main class="shell">
+<section class="hero"><div class="eyebrow">ONE CONNECTED WORKSPACE</div><h1>مساحة عمل NEXUS الذكية</h1><p>حلّل ملفاتك، أنشئ وكلاءك، افحص الكود، قارن أساليب الحل، وحوّل وصفك إلى صفحة ويب قابلة للمعاينة — من مكان واحد.</p></section>
+<nav class="grid" aria-label="أدوات مساحة العمل">
+<button class="tile active" data-tab="intel"><span class="ico">⌕</span><b>Intelligence Lab</b><span>تحليل الملفات واستخراج التقارير</span></button>
+<button class="tile" data-tab="agents"><span class="ico">◈</span><b>Agent Studio</b><span>إنشاء وكلاء وحفظ إعداداتهم</span></button>
+<button class="tile" data-tab="code"><span class="ico">⌘</span><b>CodeForge</b><span>مراجعة الكود واقتراح الإصلاحات</span></button>
+<button class="tile" data-tab="arena"><span class="ico">⚖</span><b>Model Arena</b><span>مقارنة أساليب الإجابة حاليًا</span></button>
+<button class="tile" data-tab="site"><span class="ico">▧</span><b>SiteForge</b><span>إنشاء صفحات من وصفك ومعاينتها</span></button>
+</nav>
+<section class="workspace">
+<div class="workhead"><div><h2 id="panelTitle">Intelligence Lab</h2><p id="panelDesc">ارفع ملفًا نصيًا أو الصق محتواه لتحصل على تحليل منظم.</p></div><span class="pill">NEXUS WORKSPACE</span></div>
+<div class="panel active" id="intel">
+<div class="field"><label for="intelFile">اختر ملفًا نصيًا (يبقى داخل متصفحك حتى ترسل التحليل)</label><input id="intelFile" type="file" accept=".txt,.md,.csv,.json,.js,.ts,.html,.css,.py,.log,.xml"></div>
+<div class="field"><label for="intelText">محتوى الملف أو النص المراد تحليله</label><textarea id="intelText" placeholder="الصق النص هنا..."></textarea></div>
+<div class="field"><label for="intelTask">نوع التحليل</label><select id="intelTask"><option>لخّص المحتوى واستخرج أهم النقاط</option><option>استخرج المشكلات والتناقضات والمعلومات الناقصة</option><option>حوّل المحتوى إلى تقرير منظم بعناوين وتوصيات</option><option>اشرح المحتوى بلغة بسيطة</option></select></div>
+<div class="row"><button class="btn primary" id="intelRun">حلّل المحتوى</button><span class="status" id="intelStatus" aria-live="polite"></span></div><div class="result" id="intelResult"></div>
+</div>
+<div class="panel" id="agents">
+<div class="split"><div>
+<div class="field"><label for="agentName">اسم الوكيل</label><input id="agentName" maxlength="60" placeholder="مثال: مساعد البرمجة"></div>
+<div class="field"><label for="agentRole">مهمة الوكيل وتعليماته</label><textarea id="agentRole" placeholder="اكتب التخصص، أسلوب الرد، والمهام المطلوبة..."></textarea></div>
+<button class="btn primary" id="saveAgent">حفظ الوكيل على هذا الجهاز</button><p class="hint">الإصدار الأول يحفظ إعدادات الوكلاء محليًا في متصفحك. لا توجد مزامنة سحابية أو صلاحيات أدوات مستقلة بعد.</p>
+</div><div>
+<div class="field"><label for="agentPrompt">جرّب الوكيل</label><textarea id="agentPrompt" placeholder="اكتب طلبًا لتجربة الوكيل..."></textarea></div>
+<button class="btn" id="runAgent">تشغيل الوكيل</button><div class="result" id="agentResult"></div>
+</div></div><div class="agent-list" id="agentList"></div><span class="status" id="agentStatus" aria-live="polite"></span>
+</div>
+<div class="panel" id="code">
+<div class="field"><label for="codeText">الصق الكود المراد مراجعته</label><textarea id="codeText" style="min-height:230px" spellcheck="false" placeholder="// الصق الكود هنا"></textarea></div>
+<div class="field"><label for="codeGoal">ما الذي تريد فحصه؟</label><select id="codeGoal"><option>راجع الكود واكتشف الأخطاء المحتملة واشرحها</option><option>اقترح تحسينات للأمان وجودة الكود دون تنفيذ أي شيء</option><option>اشرح بنية الكود ووظائفه</option><option>اقترح نسخة مصححة مع توضيح التغييرات</option></select></div>
+<div class="row"><button class="btn primary" id="codeRun">ابدأ المراجعة</button><span class="status" id="codeStatus" aria-live="polite"></span></div><div class="result" id="codeResult"></div>
+<p class="hint">المراجعة تحليل نصي فقط؛ لا يتم تشغيل الكود أو تثبيت اعتماديات أو تنفيذ ملفات مرفوعة.</p>
+</div>
+<div class="panel" id="arena">
+<div class="disabled-note"><b>تنبيه دقيق حول المقارنة:</b> اتصال NEXUS الحالي يوفّر محرك Gemini واحدًا. لذلك هذه النسخة تقارن طريقتين لصياغة الإجابة باستخدام المحرك نفسه، ولا تدّعي أنها تقارن نماذج مختلفة. توصيل مزوّدين مستقلين سيأتي كمرحلة backend منفصلة.</div>
+<div class="field"><label for="arenaPrompt">المهمة التي تريد مقارنتها</label><textarea id="arenaPrompt" placeholder="اكتب سؤالًا أو مهمة..."></textarea></div>
+<div class="row"><button class="btn primary" id="arenaRun">قارن أسلوبي الإجابة</button><span class="status" id="arenaStatus" aria-live="polite"></span></div>
+<div class="split"><div><b>الأسلوب A · إجابة مباشرة</b><div class="result" id="arenaA"></div></div><div><b>الأسلوب B · تحليل منظم</b><div class="result" id="arenaB"></div></div></div>
+</div>
+<div class="panel" id="site">
+<div class="field"><label for="sitePrompt">صف الموقع الذي تريد إنشاءه</label><textarea id="sitePrompt" placeholder="مثال: صفحة تعريفية لمقهى، بألوان دافئة، قسم رئيسي وقائمة خدمات ومعلومات تواصل..."></textarea></div>
+<div class="row"><button class="btn primary" id="siteRun">أنشئ صفحة الموقع</button><button class="btn" id="sitePreview" disabled>تحديث المعاينة</button><span class="status" id="siteStatus" aria-live="polite"></span></div>
+<div class="field" style="margin-top:16px"><label for="siteCode">كود HTML الناتج — يمكنك تعديله</label><textarea id="siteCode" style="min-height:220px;direction:ltr;text-align:left" spellcheck="false" placeholder="سيظهر كود HTML هنا..."></textarea></div>
+<iframe class="preview" id="siteFrame" title="معاينة الموقع الناتج" sandbox="" referrerpolicy="no-referrer"></iframe>
+<p class="hint">المعاينة معزولة: لا تسمح بتشغيل JavaScript أو الوصول إلى بيانات NEXUS، ويُفضّل مراجعة الكود قبل استخدامه في موقع منشور.</p>
+</div>
+</section>
+</main>
+<footer class="shell footer">NEXUS LIDO PROFESSOR · AI WORKSPACE</footer>
+<script>
+(() => {
+"use strict";
+const $ = id => document.getElementById(id);
+const panels = ["intel","agents","code","arena","site"];
+const meta = {
+ intel:["Intelligence Lab","ارفع ملفًا نصيًا أو الصق محتواه لتحصل على تحليل منظم."],
+ agents:["Agent Studio","أنشئ وكلاء متخصصين واحفظ إعداداتهم محليًا."],
+ code:["CodeForge","راجع الكود نصيًا واكتشف الأخطاء دون تشغيله."],
+ arena:["Model Arena","قارن أسلوبي إجابة باستخدام محرك NEXUS الحالي."],
+ site:["SiteForge","حوّل وصفك إلى HTML واعرض معاينة معزولة."]
+};
+function switchTab(id){
+ panels.forEach(p=>$(p).classList.toggle("active",p===id));
+ document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));
+ $("panelTitle").textContent=meta[id][0];$("panelDesc").textContent=meta[id][1];
+}
+document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>switchTab(b.dataset.tab)));
+function status(id,msg,type=""){const el=$(id);el.textContent=msg;el.className="status "+type;}
+async function ask(goal){
+ const response=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({goal,language:"ar"})});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(data.error||"تعذّر إكمال الطلب.");
+ return data.answer||"لم يصل رد نصي.";
+}
+function busy(button,on,label){button.disabled=on;if(on){button.dataset.old=button.textContent;button.textContent=label||"جارٍ العمل..."}else{button.textContent=button.dataset.old||button.textContent}}
+$("intelFile").addEventListener("change",async e=>{
+ const file=e.target.files?.[0];if(!file)return;
+ if(file.size>1024*1024){status("intelStatus","الحد الأقصى للملف 1MB.","error");e.target.value="";return;}
+ try{$("intelText").value=await file.text();status("intelStatus","تم تحميل النص محليًا: "+file.name,"ok")}catch{status("intelStatus","تعذرت قراءة الملف.","error")}
+});
+$("intelRun").addEventListener("click",async()=>{
+ const text=$("intelText").value.trim();if(!text){status("intelStatus","أضف نصًا أو اختر ملفًا أولًا.","error");return}
+ const b=$("intelRun");busy(b,true,"جارٍ التحليل...");
+ try{$("intelResult").textContent=await ask("أنت محلل محتوى في NEXUS Intelligence Lab. المهمة: "+$("intelTask").value+"\nحلّل النص التالي فقط ولا تخترع معلومات غير موجودة فيه.\n\n"+text.slice(0,24000));status("intelStatus","اكتمل التحليل.","ok")}
+ catch(e){status("intelStatus",e.message,"error")}finally{busy(b,false)}
+});
+function getAgents(){try{const x=JSON.parse(localStorage.getItem("nexus.agents")||"[]");return Array.isArray(x)?x:[]}catch{return[]}}
+function saveAgents(a){localStorage.setItem("nexus.agents",JSON.stringify(a))}
+function renderAgents(){
+ const list=$("agentList");list.replaceChildren();
+ getAgents().forEach((a,i)=>{
+  const row=document.createElement("div");row.className="agent";
+  const info=document.createElement("div");const name=document.createElement("b");name.textContent=a.name;const role=document.createElement("small");role.textContent=a.role.slice(0,100);info.append(name,role);
+  const actions=document.createElement("div");actions.className="row";
+  const use=document.createElement("button");use.className="btn";use.textContent="استخدام";use.addEventListener("click",()=>{window.currentAgent=i;$("agentName").value=a.name;$("agentRole").value=a.role});
+  const del=document.createElement("button");del.className="btn";del.textContent="حذف";del.addEventListener("click",()=>{const all=getAgents();all.splice(i,1);saveAgents(all);renderAgents()});
+  actions.append(use,del);row.append(info,actions);list.append(row);
+ });
+ if(!list.children.length){const p=document.createElement("p");p.className="hint";p.textContent="لم تحفظ أي وكلاء بعد.";list.append(p)}
+}
+window.currentAgent=-1;
+$("saveAgent").addEventListener("click",()=>{
+ const name=$("agentName").value.trim(),role=$("agentRole").value.trim();if(!name||!role){status("agentStatus","أدخل الاسم والتعليمات.","error");return}
+ const all=getAgents(),i=window.currentAgent;if(i>=0&&i<all.length)all[i]={name,role};else all.push({name,role});
+ saveAgents(all);window.currentAgent=all.length-1;renderAgents();status("agentStatus","تم حفظ إعدادات الوكيل على هذا الجهاز.","ok");
+});
+$("runAgent").addEventListener("click",async()=>{
+ const role=$("agentRole").value.trim(),prompt=$("agentPrompt").value.trim();if(!role||!prompt){status("agentStatus","أدخل تعليمات الوكيل وطلب التجربة.","error");return}
+ const b=$("runAgent");busy(b,true);
+ try{$("agentResult").textContent=await ask("نفّذ دور الوكيل التالي مع الالتزام بتعليماته ضمن حدود السلامة: "+role+"\n\nطلب المستخدم: "+prompt);status("agentStatus","انتهى تشغيل الوكيل.","ok")}
+ catch(e){status("agentStatus",e.message,"error")}finally{busy(b,false)}
+});
+renderAgents();
+$("codeRun").addEventListener("click",async()=>{
+ const code=$("codeText").value.trim();if(!code){status("codeStatus","الصق الكود أولًا.","error");return}
+ const b=$("codeRun");busy(b,true,"جارٍ الفحص...");
+ try{$("codeResult").textContent=await ask("أنت CodeForge. "+$("codeGoal").value+". لا تشغّل الكود ولا تفترض بيئة غير مذكورة. اذكر مواضع المشكلات، سببها، واقتراح الإصلاح.\n\n"+code.slice(0,22000));status("codeStatus","اكتملت المراجعة النصية.","ok")}
+ catch(e){status("codeStatus",e.message,"error")}finally{busy(b,false)}
+});
+$("arenaRun").addEventListener("click",async()=>{
+ const prompt=$("arenaPrompt").value.trim();if(!prompt){status("arenaStatus","اكتب المهمة أولًا.","error");return}
+ const b=$("arenaRun");busy(b,true,"جارٍ تشغيل المقارنة...");
+ try{
+  const [a,bAnswer]=await Promise.all([
+   ask("أجب عن المهمة التالية بإيجاز ووضوح وبشكل مباشر.\n\n"+prompt),
+   ask("حلّل المهمة التالية أولًا، ثم قدّم إجابة منظمة بعناوين وخطوات وأمثلة عند الحاجة.\n\n"+prompt)
+  ]);
+  $("arenaA").textContent=a;$("arenaB").textContent=bAnswer;status("arenaStatus","اكتملت مقارنة الأسلوبين على محرك Gemini نفسه.","ok");
+ }catch(e){status("arenaStatus",e.message,"error")}finally{busy(b,false)}
+});
+function previewSite(){
+ const code=$("siteCode").value.trim();if(!code)return;
+ const policy='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data: blob:; style-src \'unsafe-inline\'; font-src data:;">';
+ const html=/<!doctype html/i.test(code)?code.replace(/<head([^>]*)>/i,"<head$1>"+policy):"<!doctype html><html><head><meta charset=\"utf-8\">"+policy+"</head><body>"+code+"</body></html>";
+ $("siteFrame").srcdoc=html;$("sitePreview").disabled=false;
+}
+$("sitePreview").addEventListener("click",previewSite);
+$("siteRun").addEventListener("click",async()=>{
+ const prompt=$("sitePrompt").value.trim();if(!prompt){status("siteStatus","صف الموقع أولًا.","error");return}
+ const b=$("siteRun");busy(b,true,"جارٍ إنشاء الصفحة...");
+ try{
+  let answer=await ask("أنشئ صفحة ويب HTML كاملة باللغة العربية RTL وفق هذا الوصف: "+prompt+"\nأعد كود HTML فقط دون Markdown. استخدم CSS داخليًا وتصميمًا متجاوبًا. لا تضف JavaScript. لا تستخدم مكتبات خارجية أو روابط تتبع. اجعل الصفحة مكتملة ويمكن معاينتها داخل iframe معزول.");
+  answer=answer.replace(/^\s*```(?:html)?\s*/i,"").replace(/\s*```\s*$/,"");
+  $("siteCode").value=answer;previewSite();status("siteStatus","تم إنشاء HTML وتحديث المعاينة. راجع الكود قبل النشر.","ok");
+ }catch(e){status("siteStatus",e.message,"error")}finally{busy(b,false)}
+});
+})();
+</script>
+</body>
+</html>
