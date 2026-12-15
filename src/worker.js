@@ -9,6 +9,64 @@ export default {
     if (url.pathname === "/api/health") return handleHealth(request, env);
     if (url.pathname === "/api/admin/session") return adminSession(request, env);
     if (url.pathname === "/api/admin/logout") return adminLogout(request, env);
+    // Stream the original 8K background from R2, including byte ranges for video playback.
+    if (url.pathname === "/media/obito-background.mp4") {
+      if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method not allowed", { status: 405 });
+      if (!env.NEXUS_MEDIA) return new Response("Background media storage is not configured.", { status: 503 });
+      try {
+        const key = "obito-background.mp4";
+        const rangeHeader = request.headers.get("Range");
+        let object;
+        let status = 200;
+        if (rangeHeader) {
+          const match = /^bytes=(\\d*)-(\\d*)$/.exec(rangeHeader.trim());
+          if (!match) return new Response(null, { status: 416 });
+          const meta = await env.NEXUS_MEDIA.head(key);
+          if (!meta) return new Response("Background video not found.", { status: 404 });
+          const total = meta.size;
+          let offset, length;
+          if (match[1] === "") {
+            const suffix = Number(match[2]);
+            if (!Number.isSafeInteger(suffix) || suffix <= 0) return new Response(null, { status: 416, headers: { "Content-Range": "bytes */" + total } });
+            length = Math.min(suffix, total);
+            offset = total - length;
+          } else {
+            offset = Number(match[1]);
+            const end = match[2] === "" ? total - 1 : Number(match[2]);
+            if (!Number.isSafeInteger(offset) || !Number.isSafeInteger(end) || offset < 0 || end < offset || offset >= total) {
+              return new Response(null, { status: 416, headers: { "Content-Range": "bytes */" + total } });
+            }
+            length = Math.min(end, total - 1) - offset + 1;
+          }
+          object = await env.NEXUS_MEDIA.get(key, { range: { offset, length } });
+          if (!object) return new Response("Background video not found.", { status: 404 });
+          status = 206;
+        } else {
+          object = request.method === "HEAD" ? await env.NEXUS_MEDIA.head(key) : await env.NEXUS_MEDIA.get(key);
+          if (!object) return new Response("Background video not found.", { status: 404 });
+        }
+        const headers = new Headers();
+        object.writeHttpMetadata(headers);
+        headers.set("Content-Type", "video/mp4");
+        headers.set("Content-Disposition", "inline; filename=obito-background.mp4");
+        headers.set("Accept-Ranges", "bytes");
+        headers.set("Cache-Control", "public, max-age=31536000, immutable");
+        headers.set("X-Content-Type-Options", "nosniff");
+        if (status === 206) {
+          const actual = object.range || {};
+          const offset = Number(actual.offset ?? 0);
+          const length = Number(actual.length ?? object.size);
+          headers.set("Content-Range", "bytes " + offset + "-" + (offset + length - 1) + "/" + object.size);
+          headers.set("Content-Length", String(length));
+        } else {
+          headers.set("Content-Length", String(object.size));
+        }
+        return new Response(request.method === "HEAD" ? null : object.body, { status, headers });
+      } catch (error) {
+        console.error("NEXUS background stream failed:", error?.message || error);
+        return new Response("Background video unavailable.", { status: 502 });
+      }
+    }
     // Serve the original hero image and Cairo font through this origin so crawlers do not have to follow third-party redirects.
     const mediaSources = {
       "/media/hero.webp": ["https://github.com/user-attachments/assets/7b0ef153-70ca-4dfb-b56c-e25927f07a7c", "image/webp"],
