@@ -37,6 +37,15 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 .output,.noteitem{background:rgba(0,0,0,.65)!important;border-color:#ff000022!important;color:#eee!important}
 .timer{color:#ff2525!important}.foot{background:rgba(0,0,0,.8)!important;border-color:#ff000022!important;color:#aaa!important}
 @media(max-width:760px){body{background-attachment:scroll!important;background-position:center top!important}.hero{min-height:65vh!important}}
+
+/* Exact source-video background: preserve original 1080p/30fps motion */
+html{background:#030000!important}
+body{position:relative!important;isolation:isolate;background:#030000!important;background-image:none!important;background-attachment:scroll!important}
+.nexus-bg-video{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;object-position:center center;z-index:-2;pointer-events:none;background:#030000}
+.nexus-bg-shade{position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.58),rgba(3,0,0,.60) 48%,rgba(3,0,0,.86)),radial-gradient(ellipse at 50% 34%,rgba(120,0,0,.13),transparent 66%)}
+@media(max-width:760px){.nexus-bg-video{object-position:center center}}
+@media(prefers-reduced-motion:reduce){.nexus-bg-video{display:none}}
+
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://nexus-lido-professor.waleedas044.workers.dev/#website","url":"https://nexus-lido-professor.waleedas044.workers.dev/","name":"NEXUS LIDO PROFESSOR","alternateName":["ليدو","Professor Lido"],"inLanguage":"ar","publisher":{"@id":"https://nexus-lido-professor.waleedas044.workers.dev/#organization"}},{"@type":"Organization","@id":"https://nexus-lido-professor.waleedas044.workers.dev/#organization","name":"NEXUS LIDO PROFESSOR","url":"https://nexus-lido-professor.waleedas044.workers.dev/","logo":{"@type":"ImageObject","url":"https://nexus-lido-professor.waleedas044.workers.dev/professor-lido-mark.webp"},"founder":{"@type":"Person","name":"وليد أشرف"}}]}</script><style>
 .v3Coming{position:relative;overflow:hidden;margin:25px auto 12px;padding:24px 27px 18px;border:1px solid #ff30305c;border-radius:22px;background:radial-gradient(ellipse at 85% 20%,#a9000033,transparent 38%),linear-gradient(120deg,#180606f5,#080505f5);box-shadow:0 20px 65px #0009,inset 0 1px #ffffff12}
@@ -143,6 +152,9 @@ body:before{display:none!important}
 @media(prefers-reduced-motion:reduce){.hero-cinematic .lido-scene-art{animation:none!important}}
 </style></head>
 <body>
+<video class="nexus-bg-video" autoplay muted loop playsinline preload="metadata" aria-hidden="true"><source src="/nexus-background-1080p.mp4" type="video/mp4"></video>
+<div class="nexus-bg-shade" aria-hidden="true"></div>
+
 <header class="nav shell"><a class="brand" href="/"><span class="mark">N</span><span>NEXUS LIDO<br><small style="font-size:10px;letter-spacing:.16em">PROFESSOR</small></span></a><nav class="navlinks"><a href="#workspace">مساحة العمل</a><a href="#forge">صانع الأوامر</a><a href="#vault">خزنة المعرفة</a><a href="#focus">مركز التركيز</a><a class="linkbtn" href="/admin.html">الإدارة</a></nav></header>
 <main>
 <section class="hero shell hero-cinematic">
