@@ -19,7 +19,7 @@ export default {
         let object;
         let status = 200;
         if (rangeHeader) {
-          const match = /^bytes=(\\d*)-(\\d*)$/.exec(rangeHeader.trim());
+          const match = /^bytes=([0-9]*)-([0-9]*)$/.exec(rangeHeader.trim());
           if (!match) return new Response(null, { status: 416 });
           const meta = await env.NEXUS_MEDIA.head(key);
           if (!meta) return new Response("Background video not found.", { status: 404 });
