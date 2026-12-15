@@ -11,6 +11,12 @@
       "preview_id": "0ecf0a32d78d46ddbe50cdedfad991f2"
     }
   ],
+  "r2_buckets": [
+    {
+      "binding": "NEXUS_MEDIA",
+      "bucket_name": "nexus-lido-media"
+    }
+  ],
   "ratelimits": [
     {
       "name": "DOWNLOAD_LIMIT",
