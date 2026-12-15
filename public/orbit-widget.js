@@ -3,7 +3,7 @@
   if (window.__NEXUS_ORBIT_WIDGET__) return;
   window.__NEXUS_ORBIT_WIDGET__ = true;
 
-  // Set this after creating the Render service, e.g. https://nexus-orbit-ai.onrender.com
+  // Set this to the deployed Cloudflare Worker URL
   const API = (window.NEXUS_ORBIT_API || document.querySelector('meta[name="nexus-orbit-api"]')?.content || "").replace(/\/$/, "");
   const root = document.createElement("div");
   root.id = "nexus-orbit-root";
@@ -88,7 +88,7 @@
     $("orbit-send").disabled = true;
     const pending = addMessage("ORBIT بيجهز الرد...", "bot");
     if (!API) {
-      pending.textContent = "البوت جاهز من ناحية الواجهة، لكن عنوان خدمة Render لم يُضف بعد. بعد نشر خدمة Python، أضف رابطها في متغير NEXUS_ORBIT_API داخل إعداد الموقع.";
+      pending.textContent = "البوت جاهز من ناحية الواجهة، لكن عنوان Cloudflare Worker لم يُضف بعد. بعد نشر خدمة Python، أضف رابطها في متغير NEXUS_ORBIT_API داخل إعداد الموقع.";
       $("orbit-send").disabled = false;
       return;
     }
@@ -121,7 +121,7 @@
   $("orbit-support-form").addEventListener("submit", async event => {
     event.preventDefault();
     const result = $("orbit-support-result");
-    if (!API) {result.textContent = "خدمة Render لم تُربط بعد."; return;}
+    if (!API) {result.textContent = "خدمة Cloudflare Worker لم تُربط بعد."; return;}
     const form = new FormData(event.currentTarget);
     const payload = Object.fromEntries(form.entries());
     try {
