@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: nexus-orbit-ai
+    runtime: python
+    plan: free
+    rootDir: orbit-python
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: ORBIT_ALLOWED_ORIGINS
+        value: https://nexus-lido-professor.waleedas044.workers.dev
+      - key: ORBIT_DB_PATH
+        value: /tmp/nexus-orbit.sqlite3
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+      - key: GEMINI_API_KEY
+        sync: false
