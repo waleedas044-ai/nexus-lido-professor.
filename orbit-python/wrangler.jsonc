@@ -1,0 +1,18 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "nexus-orbit-ai",
+  "main": "worker.py",
+  "compatibility_date": "2026-12-15",
+  "compatibility_flags": ["python_workers"],
+  "workers_dev": true,
+  "vars": {
+    "GEMINI_MODEL": "gemini-2.5-flash",
+    "ORBIT_ALLOWED_ORIGINS": "https://nexus-lido-professor.waleedas044.workers.dev"
+  },
+  "kv_namespaces": [
+    {
+      "binding": "ORBIT_SUPPORT",
+      "id": "REPLACE_WITH_ORBIT_SUPPORT_KV_NAMESPACE_ID"
+    }
+  ]
+}
