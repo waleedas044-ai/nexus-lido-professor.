@@ -60,6 +60,10 @@ Do not run database migrations or deploy against production until the database I
 - `GET /api/admin/users` — administrators only.
 - `GET /api/smm/catalog` — authenticated users; lists only services enabled by an administrator.
 - `/api/smm/admin/*` — administrator-only provider configuration, balance test, service synchronization, and service pricing/visibility.
+- `POST /api/smm/admin/provider/status` — query one order or up to 100 orders.
+- `POST /api/smm/admin/provider/refill` — create one or multiple provider refill requests.
+- `POST /api/smm/admin/provider/refill-status` — query one or multiple refill statuses.
+- `POST /api/smm/admin/provider/cancel` — request cancellation for up to 100 provider orders.
 
 ## Admin bootstrap
 
