@@ -110,14 +110,18 @@ export async function handleSmm(request: Request, env: SmmEnv, user: SmmUser): P
       if (!Array.isArray(data)) return smmFail("قائمة الخدمات الواردة من المزود غير صالحة.", 502);
       const now = new Date().toISOString();
       let synced = 0, skipped = 0;
+      const statements: D1PreparedStatement[] = [];
       for (const raw of data.slice(0, 3000)) {
         const item = safeService(raw as ProviderService);
         if (!item) { skipped++; continue; }
-        await env.DB.prepare(
+        statements.push(env.DB.prepare(
           "INSERT INTO smm_services (service_id,name,type,category,provider_rate,min_quantity,max_quantity,refill_enabled,cancel_enabled,active,sell_rate,synced_at) VALUES (?,?,?,?,?,?,?,?,?,0,NULL,?) ON CONFLICT(service_id) DO UPDATE SET name=excluded.name,type=excluded.type,category=excluded.category,provider_rate=excluded.provider_rate,min_quantity=excluded.min_quantity,max_quantity=excluded.max_quantity,refill_enabled=excluded.refill_enabled,cancel_enabled=excluded.cancel_enabled,synced_at=excluded.synced_at"
-        ).bind(item.serviceId,item.name,item.type,item.category,item.rate,item.min,item.max,item.refill?1:0,item.cancel?1:0,now).run();
-        synced++;
+        ).bind(item.serviceId,item.name,item.type,item.category,item.rate,item.min,item.max,item.refill?1:0,item.cancel?1:0,now));
       }
+      for (let offset = 0; offset < statements.length; offset += 100) {
+        await env.DB.batch(statements.slice(offset, offset + 100));
+      }
+      synced = statements.length;
       return smmJson({ success: true, synced, skipped, message: "تمت المزامنة. الخدمات الجديدة مخفية حتى يراجعها الأدمن ويحدد أسعارها." });
     } catch (error) { return smmFail(error instanceof Error ? error.message : "فشلت المزامنة.", 502); }
   }
