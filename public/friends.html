@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090a10">
+<meta name="description" content="مدير جهات اتصال محلي داخل NEXUS LIDO PROFESSOR. استيراد CSV وإدارة التصنيفات والملاحظات والتصدير.">
+<title>Friends Manager | NEXUS LIDO PROFESSOR</title>
+<style>
+:root{color-scheme:dark;--bg:#090a10;--panel:#11131d;--panel2:#171a27;--line:#ffffff20;--text:#f5f3ee;--muted:#a5a3b1;--gold:#d7a84f;--violet:#8b6ef2;--mint:#5fd6a8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Cairo,system-ui,sans-serif}.wrap{width:min(1100px,calc(100% - 28px));margin:24px auto}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}.brand{font-weight:900}.brand small{display:block;color:var(--muted);font:700 10px Montserrat,sans-serif;letter-spacing:.12em}.actions{display:flex;gap:8px;flex-wrap:wrap}.btn,button{font:inherit;border:1px solid var(--line);background:#191b29;color:var(--text);padding:9px 13px;border-radius:10px;cursor:pointer}.btn.primary,button.primary{background:linear-gradient(120deg,var(--violet),#674bd1);border:0}.btn:hover,button:hover{filter:brightness(1.12)}h1{font-size:clamp(25px,4vw,38px);margin:0 0 8px}.sub{color:var(--muted);line-height:1.9;font-size:13px;margin:0 0 18px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}.stat,.panel{background:linear-gradient(145deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:15px;padding:16px}.stat span{display:block;color:var(--muted);font-size:11px}.stat strong{display:block;font-size:25px;margin-top:4px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.toolbar input,.toolbar select,.field input,.field textarea{font:inherit;background:#0b0d16;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px;min-width:0}.toolbar input{flex:1;min-width:180px}.toolbar select{min-width:140px}.tablebox{overflow:auto;border:1px solid var(--line);border-radius:14px;background:var(--panel)}table{border-collapse:collapse;width:100%;min-width:620px}th,td{text-align:right;padding:12px;border-bottom:1px solid var(--line);font-size:12px}th{color:var(--gold);font-weight:800}td{color:var(--text)}tr:last-child td{border-bottom:0}.muted{color:var(--muted)}.tag{display:inline-block;padding:3px 8px;margin:2px;border-radius:20px;background:#8b6ef222;color:#cbbfff;font-size:10px}.row-actions{display:flex;gap:5px}.row-actions button{padding:5px 8px;font-size:11px}.empty{text-align:center;color:var(--muted);padding:32px}.notice{margin:15px 0;padding:12px 14px;border:1px solid #d7a84f55;background:#d7a84f12;border-radius:11px;color:#e9d7b0;font-size:11px;line-height:1.9}.modal{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;padding:16px;z-index:5}.modal.open{display:flex}.dialog{width:min(500px,100%);background:#151724;border:1px solid var(--line);border-radius:16px;padding:18px}.dialog h2{margin:0 0 14px;font-size:19px}.fields{display:grid;gap:10px}.field label{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}.field input,.field textarea{width:100%}.field textarea{min-height:85px;resize:vertical}.dialog-actions{display:flex;justify-content:flex-start;gap:8px;margin-top:14px}.foot{color:var(--muted);font-size:10px;margin-top:18px;text-align:center}@media(max-width:600px){.stats{grid-template-columns:1fr 1fr}.stat:last-child{grid-column:1/-1}.wrap{margin-top:14px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="top"><a class="brand" href="/">NEXUS LIDO <small>PROFESSOR · FRIENDS MANAGER</small></a><div class="actions"><a class="btn" href="/">الرئيسية</a><button id="addBtn" class="primary">+ إضافة جهة اتصال</button></div></header>
+<h1>مدير جهات الاتصال</h1>
+<p class="sub">نظّم قائمة جهات الاتصال التي تضيفها بنفسك أو تستوردها من ملف CSV. البيانات تبقى داخل هذا المتصفح ولا تُرسل إلى خادم الموقع.</p>
+<section class="stats"><div class="stat"><span>إجمالي السجلات</span><strong id="total">0</strong></div><div class="stat"><span>المصنّفة</span><strong id="tagged">0</strong></div><div class="stat"><span>غير المصنّفة</span><strong id="untagged">0</strong></div></section>
+<section class="panel">
+<div class="toolbar"><input id="search" type="search" placeholder="ابحث بالاسم أو التصنيف أو الملاحظات"><select id="filter"><option value="">كل التصنيفات</option></select><button id="importBtn">استيراد CSV</button><input id="file" type="file" accept=".csv,text/csv" hidden><button id="exportBtn">تصدير CSV</button><button id="jsonBtn">تصدير JSON</button></div>
+<div class="tablebox"><table><thead><tr><th>الاسم</th><th>الرابط</th><th>التصنيفات</th><th>الملاحظات</th><th>إجراءات</th></tr></thead><tbody id="rows"></tbody></table><div id="empty" class="empty">لا توجد سجلات بعد. أضف جهة اتصال أو استورد ملف CSV.</div></div>
+<div class="notice">هذه الصفحة لا تسجّل الدخول إلى Facebook، ولا تجمع بياناته تلقائيًا، ولا ترسل طلبات صداقة أو دعوات. استخدم فقط بيانات تملك حق استخدامها، وتجنّب إدخال معلومات خاصة أو حساسة.</div>
+</section>
+<p class="foot">NEXUS LIDO PROFESSOR · التخزين محلي في المتصفح · لا يوجد اتصال بخدمة خارجية</p>
+</main>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="dialogTitle"><div class="dialog"><h2 id="dialogTitle">إضافة جهة اتصال</h2><form id="form" class="fields"><input id="editId" type="hidden"><div class="field"><label for="name">الاسم *</label><input id="name" maxlength="120" required></div><div class="field"><label for="url">رابط الملف الشخصي (اختياري)</label><input id="url" type="url" placeholder="https://..."></div><div class="field"><label for="tags">التصنيفات (افصل بينها بفاصلة)</label><input id="tags" placeholder="أصدقاء، دراسة، عمل"></div><div class="field"><label for="notes">ملاحظات</label><textarea id="notes" maxlength="1000"></textarea></div><div class="dialog-actions"><button class="primary" type="submit">حفظ</button><button type="button" id="cancelBtn">إلغاء</button></div></form></div></div>
+<script>
+(()=>{'use strict';
+const KEY='nexus_friends_manager_v1';
+const $=s=>document.querySelector(s);
+let people=read();
+function read(){try{const x=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(x)?x:[]}catch{return[]}}
+function save(){localStorage.setItem(KEY,JSON.stringify(people));render()}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function tagsOf(p){return Array.isArray(p.tags)?p.tags:[]}
+function render(){
+ $('#total').textContent=people.length;$('#tagged').textContent=people.filter(p=>tagsOf(p).length).length;$('#untagged').textContent=people.filter(p=>!tagsOf(p).length).length;
+ const selected=$('#filter').value;const all=[...new Set(people.flatMap(tagsOf))].sort((a,b)=>a.localeCompare(b));$('#filter').innerHTML='<option value="">كل التصنيفات</option>'+all.map(t=>'<option value="'+esc(t)+'">'+esc(t)+'</option>').join('');$('#filter').value=all.includes(selected)?selected:'';
+ const q=$('#search').value.trim().toLowerCase();const list=people.filter(p=>(!$('#filter').value||tagsOf(p).includes($('#filter').value))&&[p.name,p.notes,...tagsOf(p)].join(' ').toLowerCase().includes(q));
+ $('#rows').innerHTML=list.map(p=>'<tr><td><strong>'+esc(p.name)+'</strong></td><td>'+(p.url?'<a href="'+esc(p.url)+'" target="_blank" rel="noopener noreferrer">فتح الرابط ↗</a>':'<span class="muted">—</span>')+'</td><td>'+tagsOf(p).map(t=>'<span class="tag">'+esc(t)+'</span>').join(' ')+'</td><td>'+esc(p.notes||'—')+'</td><td><div class="row-actions"><button data-edit="'+esc(p.id)+'">تعديل</button><button data-del="'+esc(p.id)+'">حذف</button></div></td></tr>').join('');
+ $('#empty').style.display=list.length?'none':'block';
+}
+function openForm(p){$('#form').reset();$('#editId').value=p?.id||'';$('#name').value=p?.name||'';$('#url').value=p?.url||'';$('#tags').value=tagsOf(p||{}).join(', ');$('#notes').value=p?.notes||'';$('#dialogTitle').textContent=p?'تعديل جهة اتصال':'إضافة جهة اتصال';$('#modal').classList.add('open');$('#name').focus()}
+function closeForm(){$('#modal').classList.remove('open')}
+$('#addBtn').onclick=()=>openForm();$('#cancelBtn').onclick=closeForm;$('#modal').addEventListener('click',e=>{if(e.target===$('#modal'))closeForm()});
+$('#form').onsubmit=e=>{e.preventDefault();const id=$('#editId').value||crypto.randomUUID();const url=$('#url').value.trim();if(url){try{const u=new URL(url);if(!['http:','https:'].includes(u.protocol))throw 0}catch{$('#url').setCustomValidity('أدخل رابط HTTP أو HTTPS صحيحًا');$('#url').reportValidity();return}}$('#url').setCustomValidity('');const item={id,name:$('#name').value.trim(),url,tags:$('#tags').value.split(',').map(x=>x.trim()).filter(Boolean).slice(0,20),notes:$('#notes').value.trim(),updatedAt:Date.now()};const i=people.findIndex(p=>p.id===id);if(i>=0)people[i]=item;else people.push(item);save();closeForm()};
+$('#rows').onclick=e=>{const edit=e.target.closest('[data-edit]');const del=e.target.closest('[data-del]');if(edit){const p=people.find(x=>x.id===edit.dataset.edit);if(p)openForm(p)}if(del&&confirm('هل تريد حذف هذا السجل؟')){people=people.filter(x=>x.id!==del.dataset.del);save()}};
+$('#search').oninput=render;$('#filter').onchange=render;$('#importBtn').onclick=()=>$('#file').click();
+function parseCSV(text){const rows=[];let row=[],cell='',quoted=false;for(let i=0;i<text.length;i++){const c=text[i];if(quoted){if(c==='"'&&text[i+1]==='"'){cell+='"';i++}else if(c==='"')quoted=false;else cell+=c}else if(c==='"')quoted=true;else if(c===','){row.push(cell);cell=''}else if(c==='\n'){row.push(cell);rows.push(row);row=[];cell=''}else if(c!=='\r')cell+=c}row.push(cell);if(row.some(Boolean))rows.push(row);if(!rows.length)return[];const heads=rows.shift().map(x=>x.trim().toLowerCase());const idx=(...keys)=>heads.findIndex(h=>keys.includes(h));const ni=idx('name','الاسم'),ui=idx('url','profileurl','profile_url','الرابط'),ti=idx('tags','التصنيفات'),mi=idx('notes','ملاحظات');if(ni<0)throw Error('يجب أن يحتوي CSV على عمود name أو الاسم.');return rows.map(r=>({id:crypto.randomUUID(),name:(r[ni]||'').trim(),url:ui>=0?(r[ui]||'').trim():'',tags:ti>=0?(r[ti]||'').split(/[;|]/).map(x=>x.trim()).filter(Boolean):[],notes:mi>=0?(r[mi]||'').trim():'',updatedAt:Date.now()})).filter(p=>p.name)}
+$('#file').onchange=async()=>{const f=$('#file').files[0];if(!f)return;try{const imported=parseCSV(await f.text());const known=new Set(people.map(p=>(p.name+'|'+p.url).toLowerCase()));let added=0;for(const p of imported){const k=(p.name+'|'+p.url).toLowerCase();if(!known.has(k)){people.push(p);known.add(k);added++}}save();alert('تم استيراد '+added+' سجل جديد.')}catch(err){alert(err.message||'تعذّر قراءة الملف.')}finally{$('#file').value=''}};
+function download(name,data,type){const blob=new Blob([data],{type});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function csvCell(v){return '"'+String(v??'').replace(/"/g,'""')+'"'}
+$('#exportBtn').onclick=()=>{const rows=[['name','url','tags','notes'],...people.map(p=>[p.name,p.url,tagsOf(p).join('; '),p.notes])];download('nexus-friends.csv','\uFEFF'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n'),'text/csv;charset=utf-8')};
+$('#jsonBtn').onclick=()=>download('nexus-friends.json',JSON.stringify(people,null,2),'application/json');
+render();
+})();
+</script>
+</body>
+</html>
