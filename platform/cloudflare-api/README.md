@@ -36,6 +36,7 @@ These are first-layer protections, not a claim that the platform is fully penetr
 4. Add/update Worker secrets through Wrangler (never commit them):
    - `npx wrangler secret put GEMINI_API_KEY`
    - `npx wrangler secret put JWT_SECRET` (unique random value, at least 32 characters).
+   - `npx wrangler secret put SMM_ENCRYPTION_KEY` (a separate unique random value, at least 32 characters; used to encrypt the provider API key at rest).
    - `npx wrangler secret put WHATSAPP_BACKEND_TOKEN` (must match the private Wispbyte service token).
    - `npx wrangler secret put WHATSAPP_IDENTITY_SECRET` (unique random value, at least 32 characters; use the same value on Wispbyte, and keep it separate from both other secrets).
 5. Set `WEB_ORIGIN` to the exact V3 frontend origin (scheme + hostname, no path). For local development, use the local origin in a local-only configuration; do not leave localhost in production.
@@ -44,7 +45,7 @@ These are first-layer protections, not a claim that the platform is fully penetr
 
 Do not run database migrations or deploy against production until the database ID, current schema state, and frontend origin have been verified. The V3 API now uses cookie sessions, so the frontend and API must be deployed as a coordinated release; deploying only this Worker would break older clients that still expect bearer tokens.
 
-## API
+## SMM Center setup (feature branch)\n\n- Apply `0006_smm_center.sql` to the intended D1 database after confirming the migration history.\n- Configure `SMM_ENCRYPTION_KEY` as a Worker secret before saving the provider key.\n- The provider key is encrypted with AES-GCM before it is stored; it is never returned to the browser.\n- Newly synchronized services remain hidden until an administrator sets a sale rate and enables them.\n- The customer UI currently supports browsing and quote calculation only. Order submission is intentionally not enabled until the exact provider Add Order contract and a payment/credit workflow are reviewed.\n\n## API
 
 - `POST /api/auth/register` — creates a standard user and sets an HttpOnly session cookie.
 - `POST /api/auth/login` — verifies credentials and sets an HttpOnly session cookie.
@@ -57,6 +58,8 @@ Do not run database migrations or deploy against production until the database I
 - `POST /api/chat`
 - `GET /api/projects`, `POST /api/projects`, `PATCH/DELETE /api/projects/:id`
 - `GET /api/admin/users` — administrators only.
+- `GET /api/smm/catalog` — authenticated users; lists only services enabled by an administrator.
+- `/api/smm/admin/*` — administrator-only provider configuration, balance test, service synchronization, and service pricing/visibility.
 
 ## Admin bootstrap
 
