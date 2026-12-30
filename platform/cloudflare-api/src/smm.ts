@@ -125,6 +125,45 @@ export async function handleSmm(request: Request, env: SmmEnv, user: SmmUser): P
       return smmJson({ success: true, synced, skipped, message: "تمت المزامنة. الخدمات الجديدة مخفية حتى يراجعها الأدمن ويحدد أسعارها." });
     } catch (error) { return smmFail(error instanceof Error ? error.message : "فشلت المزامنة.", 502); }
   }
+  if (path === "/api/smm/admin/provider/status" && method === "POST") {
+    const body = await request.json().catch(() => null) as { order?: unknown; orders?: unknown } | null;
+    const one = typeof body?.order === "string" || typeof body?.order === "number" ? String(body.order).trim() : "";
+    const many = Array.isArray(body?.orders) ? body.orders.map(String).map(x=>x.trim()).filter(Boolean) : [];
+    if (!!one === (many.length > 0) || (many.length > 100) || (one && !/^\\d{1,30}$/.test(one)) || many.some(x=>!/^\\d{1,30}$/.test(x))) return smmFail("أدخل رقم طلب واحد أو قائمة تصل إلى 100 رقم.");
+    try {
+      const data = await providerCall(env, "status", one ? { order: one } : { orders: many.join(",") });
+      return smmJson({ result: data });
+    } catch (error) { return smmFail(error instanceof Error ? error.message : "تعذر جلب حالة الطلب.", 502); }
+  }
+  if (path === "/api/smm/admin/provider/refill" && method === "POST") {
+    const body = await request.json().catch(() => null) as { order?: unknown; orders?: unknown } | null;
+    const one = typeof body?.order === "string" || typeof body?.order === "number" ? String(body.order).trim() : "";
+    const many = Array.isArray(body?.orders) ? body.orders.map(String).map(x=>x.trim()).filter(Boolean) : [];
+    if (!!one === (many.length > 0) || many.length > 100 || (one && !/^\\d{1,30}$/.test(one)) || many.some(x=>!/^\\d{1,30}$/.test(x))) return smmFail("أدخل رقم طلب واحد أو قائمة تصل إلى 100 رقم.");
+    try {
+      const data = await providerCall(env, "refill", one ? { order: one } : { orders: many.join(",") });
+      return smmJson({ result: data });
+    } catch (error) { return smmFail(error instanceof Error ? error.message : "تعذر إنشاء طلب التعويض.", 502); }
+  }
+  if (path === "/api/smm/admin/provider/refill-status" && method === "POST") {
+    const body = await request.json().catch(() => null) as { refill?: unknown; refills?: unknown } | null;
+    const one = typeof body?.refill === "string" || typeof body?.refill === "number" ? String(body.refill).trim() : "";
+    const many = Array.isArray(body?.refills) ? body.refills.map(String).map(x=>x.trim()).filter(Boolean) : [];
+    if (!!one === (many.length > 0) || many.length > 100 || (one && !/^\\d{1,30}$/.test(one)) || many.some(x=>!/^\\d{1,30}$/.test(x))) return smmFail("أدخل رقم تعويض واحد أو قائمة تصل إلى 100 رقم.");
+    try {
+      const data = await providerCall(env, "refill_status", one ? { refill: one } : { refills: many.join(",") });
+      return smmJson({ result: data });
+    } catch (error) { return smmFail(error instanceof Error ? error.message : "تعذر جلب حالة التعويض.", 502); }
+  }
+  if (path === "/api/smm/admin/provider/cancel" && method === "POST") {
+    const body = await request.json().catch(() => null) as { orders?: unknown } | null;
+    const orders = Array.isArray(body?.orders) ? body.orders.map(String).map(x=>x.trim()).filter(Boolean) : [];
+    if (!orders.length || orders.length > 100 || orders.some(x=>!/^\\d{1,30}$/.test(x))) return smmFail("أدخل قائمة صحيحة من 1 إلى 100 رقم طلب.");
+    try {
+      const data = await providerCall(env, "cancel", { orders: orders.join(",") });
+      return smmJson({ result: data });
+    } catch (error) { return smmFail(error instanceof Error ? error.message : "تعذر إرسال طلب الإلغاء.", 502); }
+  }
   if (path === "/api/smm/admin/services" && method === "GET") {
     const { results } = await env.DB.prepare("SELECT * FROM smm_services ORDER BY category,name LIMIT 3000").all();
     return smmJson({ services: results });
