@@ -1,3 +1,4 @@
+import { handleSmm } from "./smm";
 interface Env {
   DB: D1Database;
   GEMINI_API_KEY: string;
@@ -320,6 +321,9 @@ async function handle(request: Request, env: Env): Promise<Response> {
   const auth = await requireUser(request, env);
   if ("response" in auth) return auth.response;
   const user = auth.user;
+
+  const smmResponse = await handleSmm(request, env, user);
+  if (smmResponse) return smmResponse;
 
   if (path.startsWith("/api/whatsapp/")) {
     // The cron-only tick endpoint must never be exposed through a user session proxy.
