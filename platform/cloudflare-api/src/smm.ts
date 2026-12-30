@@ -134,8 +134,13 @@ export async function handleSmm(request: Request, env: SmmEnv, user: SmmUser): P
     const active = body?.active === true ? 1 : body?.active === false ? 0 : null;
     const sellRate = body?.sell_rate === null || body?.sell_rate === "" || body?.sell_rate === undefined ? null : Number(body.sell_rate);
     if (sellRate !== null && (!Number.isFinite(sellRate) || sellRate < 0 || sellRate > 1_000_000)) return smmFail("سعر البيع غير صالح.");
-    await env.DB.prepare("UPDATE smm_services SET active=COALESCE(?,active),sell_rate=? WHERE service_id=?")
-      .bind(active, sellRate, id).run();
+    if (Object.prototype.hasOwnProperty.call(body || {}, "sell_rate")) {
+      await env.DB.prepare("UPDATE smm_services SET active=COALESCE(?,active),sell_rate=? WHERE service_id=?")
+        .bind(active, sellRate, id).run();
+    } else {
+      await env.DB.prepare("UPDATE smm_services SET active=COALESCE(?,active) WHERE service_id=?")
+        .bind(active, id).run();
+    }
     return smmJson({ success: true });
   }
   return smmFail("المسار غير موجود.", 404);
