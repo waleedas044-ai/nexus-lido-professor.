@@ -129,7 +129,7 @@ export async function handleSmm(request: Request, env: SmmEnv, user: SmmUser): P
     const body = await request.json().catch(() => null) as { order?: unknown; orders?: unknown } | null;
     const one = typeof body?.order === "string" || typeof body?.order === "number" ? String(body.order).trim() : "";
     const many = Array.isArray(body?.orders) ? body.orders.map(String).map(x=>x.trim()).filter(Boolean) : [];
-    if (!!one === (many.length > 0) || (many.length > 100) || (one && !/^\\d{1,30}$/.test(one)) || many.some(x=>!/^\\d{1,30}$/.test(x))) return smmFail("أدخل رقم طلب واحد أو قائمة تصل إلى 100 رقم.");
+    if (!!one === (many.length > 0) || (many.length > 100) || (one && !/^\d{1,30}$/.test(one)) || many.some(x=>!/^\d{1,30}$/.test(x))) return smmFail("أدخل رقم طلب واحد أو قائمة تصل إلى 100 رقم.");
     try {
       const data = await providerCall(env, "status", one ? { order: one } : { orders: many.join(",") });
       return smmJson({ result: data });
@@ -139,7 +139,7 @@ export async function handleSmm(request: Request, env: SmmEnv, user: SmmUser): P
     const body = await request.json().catch(() => null) as { order?: unknown; orders?: unknown } | null;
     const one = typeof body?.order === "string" || typeof body?.order === "number" ? String(body.order).trim() : "";
     const many = Array.isArray(body?.orders) ? body.orders.map(String).map(x=>x.trim()).filter(Boolean) : [];
-    if (!!one === (many.length > 0) || many.length > 100 || (one && !/^\\d{1,30}$/.test(one)) || many.some(x=>!/^\\d{1,30}$/.test(x))) return smmFail("أدخل رقم طلب واحد أو قائمة تصل إلى 100 رقم.");
+    if (!!one === (many.length > 0) || many.length > 100 || (one && !/^\d{1,30}$/.test(one)) || many.some(x=>!/^\d{1,30}$/.test(x))) return smmFail("أدخل رقم طلب واحد أو قائمة تصل إلى 100 رقم.");
     try {
       const data = await providerCall(env, "refill", one ? { order: one } : { orders: many.join(",") });
       return smmJson({ result: data });
@@ -149,7 +149,7 @@ export async function handleSmm(request: Request, env: SmmEnv, user: SmmUser): P
     const body = await request.json().catch(() => null) as { refill?: unknown; refills?: unknown } | null;
     const one = typeof body?.refill === "string" || typeof body?.refill === "number" ? String(body.refill).trim() : "";
     const many = Array.isArray(body?.refills) ? body.refills.map(String).map(x=>x.trim()).filter(Boolean) : [];
-    if (!!one === (many.length > 0) || many.length > 100 || (one && !/^\\d{1,30}$/.test(one)) || many.some(x=>!/^\\d{1,30}$/.test(x))) return smmFail("أدخل رقم تعويض واحد أو قائمة تصل إلى 100 رقم.");
+    if (!!one === (many.length > 0) || many.length > 100 || (one && !/^\d{1,30}$/.test(one)) || many.some(x=>!/^\d{1,30}$/.test(x))) return smmFail("أدخل رقم تعويض واحد أو قائمة تصل إلى 100 رقم.");
     try {
       const data = await providerCall(env, "refill_status", one ? { refill: one } : { refills: many.join(",") });
       return smmJson({ result: data });
@@ -158,7 +158,7 @@ export async function handleSmm(request: Request, env: SmmEnv, user: SmmUser): P
   if (path === "/api/smm/admin/provider/cancel" && method === "POST") {
     const body = await request.json().catch(() => null) as { orders?: unknown } | null;
     const orders = Array.isArray(body?.orders) ? body.orders.map(String).map(x=>x.trim()).filter(Boolean) : [];
-    if (!orders.length || orders.length > 100 || orders.some(x=>!/^\\d{1,30}$/.test(x))) return smmFail("أدخل قائمة صحيحة من 1 إلى 100 رقم طلب.");
+    if (!orders.length || orders.length > 100 || orders.some(x=>!/^\d{1,30}$/.test(x))) return smmFail("أدخل قائمة صحيحة من 1 إلى 100 رقم طلب.");
     try {
       const data = await providerCall(env, "cancel", { orders: orders.join(",") });
       return smmJson({ result: data });
